@@ -24,16 +24,19 @@ room_rent:
 plans:
   Starr Smart Health:
     wording: smart
+    core_code: SMART
     room_limits: { normal: { percent: "1" }, icu: { percent: "2" } }
     sub_limits: [{ clause: "4.3", condition: cataract, per_eye: "40000" }]
     copay: [{ clause: "6.1", percent: "10", min_age: 61 }]
   Starr Family Floater:
     wording: family
+    core_code: FAMILY
     room_limits: { normal: { amount: "6000" }, icu: { amount: "12000" } }
     sub_limits: [{ clause: "4.3", condition: cataract, per_eye: "35000" }]
     copay: []
   Starr Senior Care:
     wording: senior
+    core_code: SENIOR
     room_limits: { normal: { amount: "5000" }, icu: { amount: "10000" } }
     sub_limits: [{ clause: "4.3", condition: cataract, per_eye: "30000" }]
     copay: [{ clause: "6.1", percent: "20" }]

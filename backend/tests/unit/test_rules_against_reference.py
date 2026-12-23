@@ -107,3 +107,41 @@ def test_equals_reference(claim_id: str, days_covered: int) -> None:
             gold["payable_amount"],
             gold["policy_clauses"],
         )
+
+
+CORE: dict[str, Any] = json.loads((REPO / "fixtures" / "core_policies.json").read_text("utf-8"))
+
+
+def test_real_member_records_keep_gold_exact_and_reject_only_waiting_periods() -> None:
+    rules = current_ruleset()
+    rejected = {}
+    for claim_id, claim in CLAIMS.items():
+        record = CORE[claim["policy_number"]]
+        member = {
+            "plan": rules.plan_for_core_code(record["Plan"]),
+            "age": int(record["Age"]),
+            "sum_insured": int(record["SumInsured"]),
+            "first_policy_start": record["FirstPolicyStartDate"],
+        }
+        assert member["plan"] == claim["id_card"]["plan"]
+        expected = REFERENCE.adjudicate(claim_id, CLAIMS, member)
+        actual = adjudicate(
+            to_facts(claim),
+            Policy(
+                plan=member["plan"],
+                age=member["age"],
+                sum_insured=Decimal(member["sum_insured"]),
+                first_start=date.fromisoformat(member["first_policy_start"]),
+            ),
+            rules,
+            fraud_flags=[FraudFlag(flag) for flag in expected["fraud_flags"]],
+        )
+        got = (actual.decision, actual.payable, list(actual.clauses))
+        assert got == (expected["decision"], expected["payable_amount"], expected["policy_clauses"])
+        if claim_id in GOLD:
+            gold = GOLD[claim_id]
+            assert got == (gold["decision"], gold["payable_amount"], gold["policy_clauses"])
+        if actual.decision == "reject":
+            rejected[claim_id] = actual.clauses
+    assert len(rejected) == 9
+    assert set(rejected.values()) == {("3.2",)}

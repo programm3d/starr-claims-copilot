@@ -71,6 +71,8 @@ class Copay(Model):
 
 class Plan(Model):
     wording: str
+    core_code: str
+    """The plan name used by the core system."""
     room_limits: dict[RoomType, Limit]
     sub_limits: tuple[SubLimit, ...]
     copay: tuple[Copay, ...]
@@ -93,6 +95,10 @@ class Ruleset(Model):
     sum_insured_clause: str
     room_rent: RoomRent
     plans: dict[str, Plan]
+
+    def plan_for_core_code(self, code: str) -> str:
+        """KeyError if the core returns a plan we have no rules for."""
+        return {plan.core_code: name for name, plan in self.plans.items()}[code]
 
 
 @lru_cache

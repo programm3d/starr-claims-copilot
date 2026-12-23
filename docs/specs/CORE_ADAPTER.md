@@ -17,6 +17,8 @@ From the service's landing page plus calls made without logging in on 23 Dec 202
 | `SubmitClaimDecision` | SessionToken, ClaimId, Decision, PayableAmount, Remarks, RequestId | ReferenceNumber, Status |
 | `GetClaimStatus` | SessionToken, ClaimId | Status, ReferenceNumber, PayableAmount |
 
+`Plan` is a short code: `SMART`, `FAMILY` or `SENIOR`. Map it with `Ruleset.plan_for_core_code`.
+
 `Decision` is `APPROVE`, `PARTIAL`, `REJECT` or `QUERY`. Responses take 2 to 6 seconds. Sessions last 5 minutes or 25 calls.
 
 Fault as received:

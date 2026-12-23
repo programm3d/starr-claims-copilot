@@ -16,6 +16,9 @@
 | D10 | An admission before the first policy start date is a `query` with payable 0, not a 3.1 reject (T03, 23 Dec) | The documents and the core contradict each other |
 | D11 | If a stay used several rooms and a charge cannot be split, use the lowest ratio and `query` (T03, 23 Dec) | Never overstates the amount shown |
 | D12 | When several co-pay rules apply, each is taken in turn on what is left (T03, 23 Dec) | Only one applies today. Check this against the change request |
+| D13 | A value that may be misread never raises a fraud flag; it adds an issue and the claim is still a `query` (T07, 23 Dec) | A false accusation is worse than a second look |
+| D14 | A missing bill number or printed total, or different stay dates on bill and summary, goes to an officer without a flag (T07, 23 Dec) | The check could not be done, which is not evidence of fraud |
+| D15 | Names match in any word order, with initials, or with a middle name missing (T07, 23 Dec) | These are common on real documents and are not mismatches |
 
 Add new rows here with the date and the task.
 
@@ -37,8 +40,9 @@ Ask the organisers if there is a channel. Until then use the default.
 
 ## Not verified yet
 
-- Successful SOAP responses, and all real policy records. Rules were checked with plan and sum insured from the ID card.
-- Any `reject`: gold has none.
+- SOAP responses for `SubmitClaimDecision` and `GetClaimStatus`. `Login` and `GetPolicy` worked on 23 Dec; samples are in `fixtures/core_samples/`.
+- Any `reject` against an official answer: gold has none. With real start dates nine pack claims are rejected under 3.2, and none of the gold claims is.
+- Five of the seven fraud labels. Gold confirms only CLM008 and CLM016.
 - OCR quality on Linux, LLM accuracy, cost and latency. Nothing has been measured.
 - Bedrock access and quotas on our AWS account.
 

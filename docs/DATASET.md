@@ -60,7 +60,7 @@ Only CLM008 and CLM016 are confirmed by gold. The rest are our reading.
 3. `total_billed` is the sum of the lines.
 4. For impossible dates, gold gives discharge = admission + room days, here 17 Oct.
 5. A fraud flag gives `query`, with the payable amount still computed.
-6. Gold has **no reject**. Waiting periods need `FirstPolicyStartDate`, which only the core has. 23 of the 40 unlabelled claims have a clause 3.2 diagnosis, so expect rejections there.
+6. Gold has **no reject**. Waiting periods need `FirstPolicyStartDate`, which only the core has. 23 of the 40 unlabelled claims have a clause 3.2 diagnosis, so expect rejections there. With the core records (fetched 23 Dec), nine are rejected under 3.2.
 
 ## OCR notes
 

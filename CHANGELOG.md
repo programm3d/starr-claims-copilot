@@ -4,6 +4,8 @@ Newest first. For rule changes give the ruleset version, effective date, who ask
 
 ## Unreleased
 
+- Fraud signals: duplicate bills, impossible dates, total mismatch, name or age mismatch.
+- Member records from the sandbox core. Gold stays 20/20 with real policy start dates.
 - Rules engine, ruleset 2026.1: the three original policy wordings as data, with a clause and reason on every line. Gold 20/20.
 - Project skeleton: API, worker, Postgres, web shell, Compose, CI.
 - Project specification, rules reference (20/20 on gold), claim fixtures, policy fetch script.

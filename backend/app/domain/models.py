@@ -102,6 +102,20 @@ class Issue(Model):
     clause: str | None = None
 
 
+class Severity(StrEnum):
+    FLAG = "flag"
+    """Suspected fraud: returned by the test hook and forces `query`."""
+    INFO = "info"
+    """Shown to the officer; changes nothing."""
+
+
+class Finding(Model):
+    code: str
+    severity: Severity
+    message: str
+    evidence: dict[str, str] = {}
+
+
 class TraceRow(Model):
     label: str
     billed: Decimal

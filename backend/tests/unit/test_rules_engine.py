@@ -20,7 +20,8 @@ from app.domain.models import (
     Room,
     RoomType,
 )
-from app.rules.engine import add_months, adjudicate, rupees
+from app.domain.money import rupees
+from app.rules.engine import add_months, adjudicate
 from app.rules.ruleset import Copay, current_ruleset
 
 SMART, FAMILY, SENIOR = "Starr Smart Health", "Starr Family Floater", "Starr Senior Care"

@@ -47,7 +47,7 @@ If time runs short, cut in this order: Hindi, chat polish, metrics charts, LLM s
 
 ### T00 Human setup
 Status: todo. Only the human can do these.
-- [ ] Copy `.env.example` to `.env`, run `python scripts/fetch_policies.py`, then `python reference/rules_reference.py --policies fixtures/core_policies.json`. Still 20/20? Which claims become `reject`?
+- [x] Policy fetch, 23 Dec. Gold is still 20/20 with real start dates. Nine claims become `reject`, all clause 3.2: CLM029, 030, 037, 038, 040, 045, 051, 055, 059.
 - [ ] Paste the change request from the portal into `docs/CHANGE_REQUEST.md`.
 - [ ] AWS account with Bedrock access to the `LLM_MODEL` profile in `ap-south-1`.
 - [ ] A VM in Mumbai and a domain name.
@@ -84,7 +84,7 @@ Status: todo. Needs T03, T05, T07, T09. Owns: `jobs/steps`, `api/eval`. Start ag
 **Done when** contract tests pass, 10 claims sent one after another all reach `ready`, downloads to private addresses are blocked, and a core outage gives `query` rather than a hang.
 
 ### T07 Fraud
-Status: todo. Needs T01. Owns: `fraud/`.
+Status: done. From fixtures and core records, exactly the seven pack claims are flagged and the other 53 raise no flag and no issue; order and resend tests pass. Use `app.fraud.signals.check`. Left for T06: read and write the bill index under the advisory lock. Left for T05: fill `doubtful` and `amounts_agree`. Needs T01. Owns: `fraud/`.
 **Done when** exactly the seven pack claims are flagged from fixtures, and the order and resend tests pass.
 
 ### T08 Clause explanations

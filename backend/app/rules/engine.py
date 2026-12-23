@@ -23,13 +23,10 @@ from app.domain.models import (
     RoomType,
     TraceRow,
 )
+from app.domain.money import money, rupees
 from app.rules.ruleset import Copay, Plan, Ruleset, WaitingPeriod
 
 ZERO, ONE = Decimal(0), Decimal(1)
-
-
-def rupees(amount: Decimal) -> Decimal:
-    return amount.quantize(ONE, ROUND_HALF_UP)
 
 
 def add_months(day: date, months: int) -> date:
@@ -37,17 +34,6 @@ def add_months(day: date, months: int) -> date:
     years, month = divmod(day.month - 1 + months, 12)
     year, month = day.year + years, month + 1
     return date(year, month, min(day.day, calendar.monthrange(year, month)[1]))
-
-
-def money(amount: Decimal) -> str:
-    """₹ with Indian digit grouping: 1234567 is ₹12,34,567."""
-    digits = str(int(rupees(amount)))
-    head, tail = digits[:-3], digits[-3:]
-    groups: list[str] = []
-    while head:
-        groups.insert(0, head[-2:])
-        head = head[:-2]
-    return "₹" + ",".join([*groups, tail])
 
 
 def _percent(value: Decimal) -> str:

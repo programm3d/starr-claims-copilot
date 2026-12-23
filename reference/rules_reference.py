@@ -27,6 +27,7 @@ PLANS = {
     "Starr Family Floater": dict(room=lambda si: D(6000), icu=lambda si: D(12000), cataract=D(35000)),
     "Starr Senior Care": dict(room=lambda si: D(5000), icu=lambda si: D(10000), cataract=D(30000)),
 }
+CORE_PLANS = {"SMART": "Starr Smart Health", "FAMILY": "Starr Family Floater", "SENIOR": "Starr Senior Care"}
 
 
 def rupees(x):
@@ -123,7 +124,7 @@ def main():
     for cid, c in claims.items():
         if a.policies:
             p = core[c["policy_number"]]
-            m = dict(plan=p["Plan"], age=int(p["Age"]), sum_insured=int(p["SumInsured"]), first_policy_start=p["FirstPolicyStartDate"])
+            m = dict(plan=CORE_PLANS[p["Plan"]], age=int(p["Age"]), sum_insured=int(p["SumInsured"]), first_policy_start=p["FirstPolicyStartDate"])
         else:
             m = dict(plan=c["id_card"]["plan"], age=c["bill"]["age"], sum_insured=c["id_card"]["sum_insured"], first_policy_start=None)
         r = adjudicate(cid, claims, m)
