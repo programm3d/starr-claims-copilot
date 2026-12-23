@@ -1,0 +1,31 @@
+# Names as printed on bills and discharge summaries. Matching ignores case and punctuation.
+# A name that is not here is `unknown` and goes to an officer, unless T08 maps it first.
+items:
+  room_rent: [Room rent, Room charges, Bed charges, ICU charges]
+  nursing: [Nursing charges, Nursing]
+  doctor_visit: [Doctor visit charges, Doctor visits, Consultant visit charges]
+  surgeon: [Surgeon fees, Surgeon fee, Surgeon charges]
+  anaesthetist: [Anaesthetist fees, Anaesthetist fee, Anaesthetist charges, Anesthetist fees]
+  ot: [OT charges, Operation theatre charges]
+  pharmacy: [Pharmacy, Medicines]
+  implants: [Implants, Implant]
+  consumables: [Consumables]
+  diagnostics: [Diagnostics, Investigations, Lab charges]
+  non_payable:
+    - Admission kit
+    - Toiletries
+    - Attendant charges
+    - Documentation charges
+    - Gloves
+    - Diet charges for attendant
+    - Telephone charges
+    - Cosmetic charges
+
+conditions:
+  cataract: [Cataract, Cataract surgery, Senile cataract]
+  inguinal_hernia: [Inguinal hernia, Inguinal hernia repair]
+  knee_replacement: [Knee replacement, Total knee replacement]
+  hysterectomy: [Hysterectomy]
+  kidney_stones: [Kidney stones, Kidney stone, Renal calculus, Renal calculi, Nephrolithiasis]
+  accident: [Fracture of radius]
+  other_illness: [Pneumonia, Typhoid fever, Dengue fever, Acute appendicitis]

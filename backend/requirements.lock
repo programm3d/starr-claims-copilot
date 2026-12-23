@@ -45,7 +45,9 @@ python-dotenv==1.2.4
     #   pydantic-settings
     #   uvicorn
 pyyaml==6.0.5
-    # via uvicorn
+    # via
+    #   claims-copilot (pyproject.toml)
+    #   uvicorn
 sqlalchemy==2.1.10
     # via
     #   claims-copilot (pyproject.toml)

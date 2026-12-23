@@ -103,6 +103,8 @@ pydantic-settings==2.16.4
     #   claims-copilot (pyproject.toml)
 pygments==2.21.1
     # via pytest
+pypdfium2==5.16.0
+    # via claims-copilot (pyproject.toml)
 pytest==9.2.0
     # via claims-copilot (pyproject.toml)
 python-dotenv==1.2.4
@@ -113,6 +115,7 @@ python-dotenv==1.2.4
 pyyaml==6.0.5
     # via
     #   -c requirements.lock
+    #   claims-copilot (pyproject.toml)
     #   uvicorn
 ruff==0.17.8
     # via claims-copilot (pyproject.toml)
@@ -125,6 +128,8 @@ starlette==1.11.2
     # via
     #   -c requirements.lock
     #   fastapi
+types-pyyaml==6.0.12.20261223
+    # via claims-copilot (pyproject.toml)
 typing-extensions==4.16.0
     # via
     #   -c requirements.lock

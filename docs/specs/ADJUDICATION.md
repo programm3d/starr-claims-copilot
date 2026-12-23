@@ -18,7 +18,7 @@
 
 Same for all plans: 30-day initial wait except accidents (3.1), 24-month wait for listed treatments (3.2), proportionate deduction (4.2), non-payables (5.1).
 
-Keep these in `plans.yaml` with `ruleset_version` and `effective_from`. The change request adds a claim type and a co-pay rule, so both must be data the engine evaluates, not new `if` branches.
+These are in `backend/app/rules/data/plans.yaml` with a `ruleset_version`. A co-pay rule can carry conditions: `min_age`, `claim_types`, `network`, `admitted_from`. The change request adds a claim type and a co-pay rule, so both must be data the engine evaluates, not new `if` branches.
 
 ## Order of operations
 
@@ -69,7 +69,7 @@ Each line stores billed, payable, clause IDs and a sentence built by a template,
 - **Explain**: given the finished trace and the policy text, write a short summary. It must return clause IDs and verbatim quotes.
 - **Check the citation in code**: each quote must appear in that plan's wording, after whitespace is normalised, under that clause. If not, drop it and show the template sentence. Every rupee figure in the summary must appear in the trace, or the summary is dropped.
 
-Split the policy PDFs into `clauses.yaml` once (they do have a text layer), keyed by plan and clause, with page numbers.
+`clauses.yaml` holds the policy text by wording and clause, with page numbers. Rebuild it with `python -m tools.build_clauses`; a test fails if it differs from the PDFs.
 
 ## Edge cases to test
 

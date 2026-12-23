@@ -55,7 +55,7 @@ Status: todo. Only the human can do these.
 - [ ] Answer the open questions in `docs/DECISIONS.md` if the organisers reply.
 
 ### T01 Skeleton
-Status: done, except that CI has not run on GitHub yet. A clean checkout with no `.env` reaches a green `/healthz` and `/readyz`; lint, types and 21 tests pass; `/readyz` gives 503 while the database is down and recovers. Owns: repo root, `backend/`, `frontend/` scaffolding, `deploy/`, CI.
+Status: done. CI passes on GitHub. A clean checkout with no `.env` reaches a green `/healthz` and `/readyz`; lint, types and 21 tests pass; `/readyz` gives 503 while the database is down and recovers. Owns: repo root, `backend/`, `frontend/` scaffolding, `deploy/`, CI.
 Compose with `api`, `worker`, `db`, `web`; `Makefile` (`up`, `test`, `lint`, `eval`); settings from env; CI running lint, tests and the rules check.
 **Done when** a clean checkout reaches a green `/healthz` with `make up`, and CI passes. On Windows, give the plain `docker compose` equivalents too.
 
@@ -65,7 +65,7 @@ Tables from ARCHITECTURE, job queue with leases, backoff and step timing, append
 **Done when** tests show a killed worker's job is retried, two workers never run the same job, and updating an audit row fails.
 
 ### T03 Rules engine
-Status: todo. Needs T01. Owns: `rules/`, `domain/`.
+Status: done. Equals the reference on all 60 fixtures at 10 policy ages each (600 cases); every listed edge case has a test; the trace is checked to add up in every engine test, including 300 random claims. Use `app.rules.engine.adjudicate`. Name matching is exact only; fuzzy and LLM mapping is T08. Needs T01. Owns: `rules/`, `domain/`.
 Spec: ADJUDICATION. Plans in YAML, a trace with a reason per line, clause text split from the policy PDFs.
 **Done when** it equals `reference/rules_reference.py` on all 60 fixtures, every edge case listed has a test, and the trace always adds up to the payable amount.
 

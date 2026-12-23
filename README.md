@@ -39,7 +39,7 @@ None yet. Officer accounts arrive with the workbench.
 |---|---|
 | M1 Discovery, architecture, rollout | Draft |
 | M2 Ingestion and extraction | Spec only |
-| M3 Adjudication | Spec and reference script; 20/20 on gold, which is also the set the rules were derived from |
+| M3 Adjudication | Rules engine built and tested, not connected to documents yet. 20/20 on gold, which is also the set the rules were derived from. LLM clause explanations not started |
 | M4 Fraud signals | Spec only |
 | M5 Officer workbench | Spec only |
 | M6 SOAP core adapter | Spec and a read-only policy fetch script |
@@ -54,5 +54,6 @@ None yet. Officer accounts arrive with the workbench.
 |---|---|---|
 | 23 Dec 2026 | An AI coding agent read the claims pack, transcribed the 60 claims, and drafted the specs, rules reference, fixtures and policy fetch script | Rules run against the 20 gold claims; unclear bills re-read from the images; fetch script run against a fake core |
 | 23 Dec 2026 | An AI coding agent wrote the project skeleton (T01): API, worker, web shell, Compose, CI | Lint, types and 21 tests; clean-checkout start; database outage test |
+| 23 Dec 2026 | An AI coding agent wrote the rules engine (T03) and its tests | 994 tests; equal to the reference on all 60 claims; 8 deliberate breakages all caught by the tests |
 
 Add a row whenever AI does a meaningful piece of work.

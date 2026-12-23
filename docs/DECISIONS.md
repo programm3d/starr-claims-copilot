@@ -12,6 +12,10 @@
 | D6 | Officers approve every core submission in the pilot | `SubmitClaimDecision` has no undo |
 | D7 | Core record wins over the ID card | The card can be altered |
 | D8 | Seed pack claims into the duplicate index | Hidden fraud may reuse a pack bill |
+| D9 | An unmatched bill item counts as billed but pays 0 until an officer places it (T03, 23 Dec) | Overpaying is harder to undo than asking. The claim is a `query` either way |
+| D10 | An admission before the first policy start date is a `query` with payable 0, not a 3.1 reject (T03, 23 Dec) | The documents and the core contradict each other |
+| D11 | If a stay used several rooms and a charge cannot be split, use the lowest ratio and `query` (T03, 23 Dec) | Never overstates the amount shown |
+| D12 | When several co-pay rules apply, each is taken in turn on what is left (T03, 23 Dec) | Only one applies today. Check this against the change request |
 
 Add new rows here with the date and the task.
 
