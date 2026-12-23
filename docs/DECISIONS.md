@@ -1,0 +1,45 @@
+# Decisions and open questions
+
+## Decisions
+
+| # | Decision | Why |
+|---|---|---|
+| D1 | The LLM reads and explains; code decides | Amounts must be repeatable and auditable. The same claim must always pay the same |
+| D2 | Two independent readings (OCR and vision LLM), reconciled | A misread digit looks like fraud. Agreement is a confidence measure we can defend |
+| D3 | A vision model through a Bedrock `in.` profile, set by `LLM_MODEL` | Listed by AWS as processed only in Mumbai and Hyderabad, checked 23 Dec 2026. Newer models were not confirmed for India |
+| D4 | Postgres as the queue | At 40,000 claims a month, under one a minute on average, a broker adds failure modes and no benefit |
+| D5 | One VM with Compose | Deployable in the time we have, and the same files are the on-prem install |
+| D6 | Officers approve every core submission in the pilot | `SubmitClaimDecision` has no undo |
+| D7 | Core record wins over the ID card | The card can be altered |
+| D8 | Seed pack claims into the duplicate index | Hidden fraud may reuse a pack bill |
+
+Add new rows here with the date and the task.
+
+## Open questions
+
+Ask the organisers if there is a channel. Until then use the default.
+
+| # | Question | Default | If wrong |
+|---|---|---|---|
+| Q1 | What does the change request say? | None. Needs the human | 12 points |
+| Q2 | When does a small deduction become `partial`? | payable/billed ≥ 0.95 is `approve`. Gold allows any cut-off from about 0.91 to 0.98 | Wrong decision on claims in the gap; amount unaffected |
+| Q3 | Payable amount for a waiting-period reject? | 0, citing only 3.1 or 3.2 | Rejects scored wrong |
+| Q4 | Fraud flag on a claim that would be rejected? | `query`, payable 0 | Rare |
+| Q5 | Does "within 30 days" include day 30? | Days 0 to 29 are excluded; day 30 is covered | One-day boundary |
+| Q6 | How long do the tests wait for `ready`? | Aim for under 60 s | Late claims may count as failures |
+| Q7 | Is `fields.discharge_date` the printed or derived date on `impossible_dates`? | Derived, as gold CLM016 has | One field on those claims |
+| Q8 | Might hidden claims reuse pack claims under new IDs without meaning fraud? | Assume not | False `duplicate_bill` flags. Setting `SEED_PACK=false` turns this off |
+| Q9 | Which age applies for co-pay: the core's, or from DOB? | The core's `Age`. Compare the two after the policy fetch | Smart Health members near 61 |
+
+## Not verified yet
+
+- Successful SOAP responses, and all real policy records. Rules were checked with plan and sum insured from the ID card.
+- Any `reject`: gold has none.
+- OCR quality on Linux, LLM accuracy, cost and latency. Nothing has been measured.
+- Bedrock access and quotas on our AWS account.
+
+## Walkthrough notes
+
+- **Kept out of the LLM**: amounts, limits, waiting periods, fraud flags, decisions. See D1.
+- **Trusting a number**: click any value to see it on the page; every line has a clause; the trace adds up on screen; two readings must agree; unsure means `query`; quotes are checked against the policy text.
+- **Change request**: fill in from CHANGE_REQUEST step 8.

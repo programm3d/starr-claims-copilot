@@ -1,0 +1,130 @@
+# Tasks
+
+Status: `todo`, `doing (who)`, `done`, `blocked (why)`. One agent per task. Stay in the paths a task owns; if you must touch others, say so in your note.
+
+## Order
+
+```mermaid
+flowchart LR
+  T00[T00 Human setup] --> T09
+  T01[T01 Skeleton] --> T02[T02 Schema, queue]
+  T01 --> T03[T03 Rules]
+  T01 --> T04[T04 Render, OCR]
+  T02 --> T05[T05 LLM extraction]
+  T04 --> T05
+  T05 --> T06[T06 Pipeline, test hook]
+  T03 --> T06
+  T01 --> T07[T07 Fraud]
+  T07 --> T06
+  T03 --> T08[T08 Explanations]
+  T02 --> T09[T09 Core adapter]
+  T09 --> T06
+  T06 --> T10[T10 Evals]
+  T02 --> T11[T11 Workbench]
+  T11 --> T12[T12 Decisions, audit, metrics]
+  T09 --> T12
+  T06 --> T13[T13 Deploy]
+  T03 --> T14[T14 Change request]
+  T12 --> T15[T15 Bonus]
+  T13 --> T17[T17 Docs, demo, submit]
+```
+
+After T01, these can run at the same time: T02, T03, T04, T07.
+
+## Schedule
+
+| Day | Goal |
+|---|---|
+| Wed 23 | T00, T01, T02, T03, T07. Read the change request and write its spec |
+| Thu 24 | T04, T05, T06, T09. **First deployment with the test hook working, even if rough** |
+| Fri 25 | T08, T10, T11, T14 |
+| Sat 26 | T12, T13 hardening, T15 (chat), T16 |
+| Sun 27 | Fix what evals show, T17. Freeze by 18:00, submit by 20:00 |
+
+If time runs short, cut in this order: Hindi, chat polish, metrics charts, LLM summaries (templates still give a reason and clause on every line). Never cut the test hook, rules, change request, audit or deployment.
+
+---
+
+### T00 Human setup
+Status: todo. Only the human can do these.
+- [ ] Copy `.env.example` to `.env`, run `python scripts/fetch_policies.py`, then `python reference/rules_reference.py --policies fixtures/core_policies.json`. Still 20/20? Which claims become `reject`?
+- [ ] Paste the change request from the portal into `docs/CHANGE_REQUEST.md`.
+- [ ] AWS account with Bedrock access to the `LLM_MODEL` profile in `ap-south-1`.
+- [ ] A VM in Mumbai and a domain name.
+- [x] A new **public** GitHub repo.
+- [ ] Answer the open questions in `docs/DECISIONS.md` if the organisers reply.
+
+### T01 Skeleton
+Status: todo. Owns: repo root, `backend/`, `frontend/` scaffolding, `deploy/`, CI.
+Compose with `api`, `worker`, `db`, `web`; `Makefile` (`up`, `test`, `lint`, `eval`); settings from env; CI running lint, tests and the rules check.
+**Done when** a clean checkout reaches a green `/healthz` with `make up`, and CI passes. On Windows, give the plain `docker compose` equivalents too.
+
+### T02 Schema, queue, audit
+Status: todo. Needs T01. Owns: `db/`, `jobs/`, `audit/`.
+Tables from ARCHITECTURE, job queue with leases, backoff and step timing, append-only audit.
+**Done when** tests show a killed worker's job is retried, two workers never run the same job, and updating an audit row fails.
+
+### T03 Rules engine
+Status: todo. Needs T01. Owns: `rules/`, `domain/`.
+Spec: ADJUDICATION. Plans in YAML, a trace with a reason per line, clause text split from the policy PDFs.
+**Done when** it equals `reference/rules_reference.py` on all 60 fixtures, every edge case listed has a test, and the trace always adds up to the payable amount.
+
+### T04 Rendering, OCR, classification
+Status: todo. Needs T01. Owns: `extraction/ocr`, `extraction/classify`.
+Compare OCR engines first and record the choice.
+**Done when** all 286 pages are classified correctly, boxes line up with the original image, and the comparison is in DECISIONS.
+
+### T05 LLM extraction and reconciling
+Status: todo. Needs T02, T04. Owns: `llm/`, the rest of `extraction/`.
+Bedrock provider with the India check, a `none` provider, schema, prompts, reconciling, evidence.
+**Done when** it meets the targets in EXTRACTION, a non-India model ID is refused, and claims still process with `LLM_PROVIDER=none`.
+
+### T06 Pipeline and test hook
+Status: todo. Needs T03, T05, T07, T09. Owns: `jobs/steps`, `api/eval`. Start against stubs.
+**Done when** contract tests pass, 10 claims sent one after another all reach `ready`, downloads to private addresses are blocked, and a core outage gives `query` rather than a hang.
+
+### T07 Fraud
+Status: todo. Needs T01. Owns: `fraud/`.
+**Done when** exactly the seven pack claims are flagged from fixtures, and the order and resend tests pass.
+
+### T08 Clause explanations
+Status: todo. Needs T03, T05.
+Item mapping, summary, quote checking.
+**Done when** every quote shown is verbatim in the right plan's wording, and a made-up quote or amount is dropped in a test.
+
+### T09 Core adapter
+Status: todo. Needs T02. Best after the T00 policy fetch. Owns: `core_adapter/`, `tests/fake_core/`.
+**Done when** every test in CORE_ADAPTER passes. No test touches the real core.
+
+### T10 Evals
+Status: todo. Needs T06. Owns: `evals/`.
+All suites, plus a small generator for new claims (new names, amounts, layouts, date formats, planted fraud, waiting-period rejects).
+**Done when** `make eval` writes a report from a clean checkout, and gates fail the build when broken.
+
+### T11 Workbench: queue and claim view
+Status: todo. Needs T02. Owns: `frontend/`. Start with seeded data.
+**Done when** every field and line opens and highlights its source on scans and tilted photos.
+
+### T12 Decisions, audit view, metrics
+Status: todo. Needs T09, T11.
+**Done when** the end-to-end test passes, an override without a reason is refused, and two officers cannot both decide.
+
+### T13 Deployment
+Status: todo. Needs T06. Owns: `deploy/`. Ask the human before deploying.
+Mumbai VM, TLS, backups, `SEED_PACK=true`, `EVAL_HOOK_ENABLED=true`, on-prem instructions.
+**Done when** the `hook` suite passes against the public URL and still passes after a reboot.
+
+### T14 Change request
+Status: blocked (needs the text from the portal). Needs T03.
+See CHANGE_REQUEST. **Done when** its cases pass, old gold is still 20/20, and the changelog and evals are updated.
+
+### T15 Bonus
+Status: todo. Needs T12. Must work on the live site.
+In order: officer chat; on-prem Compose (mostly T13); Hindi handwriting, if time allows.
+
+### T16 Discovery and rollout
+Status: draft in `docs/DISCOVERY_AND_ROLLOUT.md`. Finish with real eval numbers.
+
+### T17 Docs, demo, submission
+Status: todo. Needs T13.
+README with setup, results, known limits and residency; demo script; answers to the three walkthrough questions. The human submits.

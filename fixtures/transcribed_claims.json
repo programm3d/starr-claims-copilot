@@ -1,0 +1,4644 @@
+{
+ "CLM001": {
+  "policy_number": "STH2400074",
+  "doc_types": {
+   "scan_01.pdf": "bill",
+   "IMG_5569.jpg": "id",
+   "scan_03.pdf": "discharge",
+   "IMG_4265.jpg": "rx",
+   "scan_05.pdf": "lab"
+  },
+  "bill": {
+   "bill_no": "APO/2026/17113",
+   "bill_date": "2026-11-27",
+   "patient": "Geeta Menon",
+   "age": 52,
+   "admitted": "2026-11-21",
+   "discharged": "2026-11-27",
+   "room_type": "normal",
+   "room_rate": 5000,
+   "room_days": 6,
+   "lines": [
+    {
+     "item": "Room rent",
+     "amount": 30000
+    },
+    {
+     "item": "Nursing charges",
+     "amount": 4800
+    },
+    {
+     "item": "Doctor visit charges",
+     "amount": 7200
+    },
+    {
+     "item": "Pharmacy",
+     "amount": 5300
+    },
+    {
+     "item": "Diagnostics",
+     "amount": 2800
+    },
+    {
+     "item": "Consumables",
+     "amount": 1200
+    },
+    {
+     "item": "Diet charges for attendant",
+     "amount": 400
+    },
+    {
+     "item": "Gloves",
+     "amount": 250
+    }
+   ],
+   "printed_total": 51950
+  },
+  "discharge": {
+   "patient": "Geeta Menon",
+   "age": 52,
+   "admitted": "2026-11-21",
+   "discharged": "2026-11-27",
+   "diagnosis": "Dengue fever"
+  },
+  "id_card": {
+   "member": "Geeta Menon",
+   "plan": "Starr Smart Health",
+   "dob": "1974-03-09",
+   "sum_insured": 500000
+  }
+ },
+ "CLM002": {
+  "policy_number": "STH2401147",
+  "doc_types": {
+   "scan_01.pdf": "lab",
+   "IMG_2771.jpg": "id",
+   "scan_03.pdf": "discharge",
+   "scan_04.pdf": "bill",
+   "IMG_3993.jpg": "rx"
+  },
+  "bill": {
+   "bill_no": "SUN/2026/52229",
+   "bill_date": "2026-10-04",
+   "patient": "Dinesh Naidu",
+   "age": 41,
+   "admitted": "2026-10-02",
+   "discharged": "2026-10-04",
+   "room_type": "ICU",
+   "room_rate": 5400,
+   "room_days": 2,
+   "lines": [
+    {
+     "item": "Room rent",
+     "amount": 10800
+    },
+    {
+     "item": "Nursing charges",
+     "amount": 1600
+    },
+    {
+     "item": "Doctor visit charges",
+     "amount": 2400
+    },
+    {
+     "item": "Pharmacy",
+     "amount": 4500
+    },
+    {
+     "item": "Diagnostics",
+     "amount": 7000
+    },
+    {
+     "item": "Consumables",
+     "amount": 3600
+    },
+    {
+     "item": "Toiletries",
+     "amount": 1200
+    },
+    {
+     "item": "Diet charges for attendant",
+     "amount": 1200
+    },
+    {
+     "item": "Attendant charges",
+     "amount": 600
+    }
+   ],
+   "printed_total": 32900
+  },
+  "discharge": {
+   "patient": "Dinesh Naidu",
+   "age": 41,
+   "admitted": "2026-10-02",
+   "discharged": "2026-10-04",
+   "diagnosis": "Pneumonia"
+  },
+  "id_card": {
+   "member": "Dinesh Naidu",
+   "plan": "Starr Smart Health",
+   "dob": "1985-12-10",
+   "sum_insured": 300000
+  }
+ },
+ "CLM003": {
+  "policy_number": "STH2402405",
+  "doc_types": {
+   "scan_01.pdf": "discharge",
+   "IMG_2242.jpg": "id",
+   "scan_03.pdf": "bill",
+   "IMG_6233.jpg": "rx",
+   "scan_05.pdf": "lab"
+  },
+  "bill": {
+   "bill_no": "APO/2026/31199",
+   "bill_date": "2026-11-27",
+   "patient": "Venkat Pillai",
+   "age": 50,
+   "admitted": "2026-11-21",
+   "discharged": "2026-11-27",
+   "room_type": "normal",
+   "room_rate": 18000,
+   "room_days": 6,
+   "lines": [
+    {
+     "item": "Room rent",
+     "amount": 108000
+    },
+    {
+     "item": "Nursing charges",
+     "amount": 4800
+    },
+    {
+     "item": "Doctor visit charges",
+     "amount": 7200
+    },
+    {
+     "item": "Pharmacy",
+     "amount": 11100
+    },
+    {
+     "item": "Diagnostics",
+     "amount": 4800
+    },
+    {
+     "item": "Consumables",
+     "amount": 1200
+    },
+    {
+     "item": "Admission kit",
+     "amount": 1200
+    },
+    {
+     "item": "Cosmetic charges",
+     "amount": 400
+    },
+    {
+     "item": "Attendant charges",
+     "amount": 600
+    }
+   ],
+   "printed_total": 139300
+  },
+  "discharge": {
+   "patient": "Venkat Pillai",
+   "age": 50,
+   "admitted": "2026-11-21",
+   "discharged": "2026-11-27",
+   "diagnosis": "Dengue fever"
+  },
+  "id_card": {
+   "member": "Venkat Pillai",
+   "plan": "Starr Smart Health",
+   "dob": "1976-04-23",
+   "sum_insured": 1000000
+  }
+ },
+ "CLM004": {
+  "policy_number": "STH2400222",
+  "doc_types": {
+   "scan_01.pdf": "bill",
+   "IMG_6169.jpg": "id",
+   "scan_03.pdf": "discharge",
+   "IMG_1800.jpg": "rx"
+  },
+  "bill": {
+   "bill_no": "SUN/2026/91722",
+   "bill_date": "2026-10-07",
+   "patient": "Lalitha Bhatt",
+   "age": 38,
+   "admitted": "2026-10-04",
+   "discharged": "2026-10-07",
+   "room_type": "normal",
+   "room_rate": 4200,
+   "room_days": 3,
+   "lines": [
+    {
+     "item": "Room rent",
+     "amount": 12600
+    },
+    {
+     "item": "Nursing charges",
+     "amount": 2400
+    },
+    {
+     "item": "Doctor visit charges",
+     "amount": 3600
+    },
+    {
+     "item": "Pharmacy",
+     "amount": 8700
+    },
+    {
+     "item": "Diagnostics",
+     "amount": 3700
+    },
+    {
+     "item": "Consumables",
+     "amount": 4700
+    },
+    {
+     "item": "Documentation charges",
+     "amount": 250
+    }
+   ],
+   "printed_total": 35950
+  },
+  "discharge": {
+   "patient": "Lalitha Bhatt",
+   "age": 38,
+   "admitted": "2026-10-04",
+   "discharged": "2026-10-07",
+   "diagnosis": "Typhoid fever"
+  },
+  "id_card": {
+   "member": "Lalitha Bhatt",
+   "plan": "Starr Family Floater",
+   "dob": "1988-01-10",
+   "sum_insured": 1000000
+  }
+ },
+ "CLM005": {
+  "policy_number": "STH2402479",
+  "doc_types": {
+   "IMG_8625.jpg": "discharge",
+   "IMG_8235.jpg": "rx",
+   "IMG_4207.jpg": "id",
+   "scan_04.pdf": "bill"
+  },
+  "bill": {
+   "bill_no": "SUN/2026/42934",
+   "bill_date": "2026-10-07",
+   "patient": "Mohan Joshi",
+   "age": 36,
+   "admitted": "2026-10-04",
+   "discharged": "2026-10-07",
+   "room_type": "normal",
+   "room_rate": 10800,
+   "room_days": 3,
+   "lines": [
+    {
+     "item": "Room rent",
+     "amount": 32400
+    },
+    {
+     "item": "Nursing charges",
+     "amount": 2400
+    },
+    {
+     "item": "Doctor visit charges",
+     "amount": 3600
+    },
+    {
+     "item": "Pharmacy",
+     "amount": 7700
+    },
+    {
+     "item": "Diagnostics",
+     "amount": 2900
+    },
+    {
+     "item": "Consumables",
+     "amount": 1800
+    },
+    {
+     "item": "Admission kit",
+     "amount": 1200
+    },
+    {
+     "item": "Attendant charges",
+     "amount": 1200
+    }
+   ],
+   "printed_total": 53200
+  },
+  "discharge": {
+   "patient": "Mohan Joshi",
+   "age": 36,
+   "admitted": "2026-10-04",
+   "discharged": "2026-10-07",
+   "diagnosis": "Pneumonia"
+  },
+  "id_card": {
+   "member": "Mohan Joshi",
+   "plan": "Starr Family Floater",
+   "dob": "1990-01-26",
+   "sum_insured": 500000
+  }
+ },
+ "CLM006": {
+  "policy_number": "STH2402516",
+  "doc_types": {
+   "scan_01.pdf": "discharge",
+   "scan_02.pdf": "bill",
+   "IMG_5535.jpg": "rx",
+   "IMG_8362.jpg": "id"
+  },
+  "bill": {
+   "bill_no": "SUN/2026/84995",
+   "bill_date": "2026-11-07",
+   "patient": "Anita Iyer",
+   "age": 60,
+   "admitted": "2026-11-05",
+   "discharged": "2026-11-07",
+   "room_type": "normal",
+   "room_rate": 6000,
+   "room_days": 2,
+   "lines": [
+    {
+     "item": "Room rent",
+     "amount": 12000
+    },
+    {
+     "item": "Nursing charges",
+     "amount": 1600
+    },
+    {
+     "item": "Doctor visit charges",
+     "amount": 2400
+    },
+    {
+     "item": "Surgeon fees",
+     "amount": 35000
+    },
+    {
+     "item": "Anaesthetist fees",
+     "amount": 6000
+    },
+    {
+     "item": "OT charges",
+     "amount": 12000
+    },
+    {
+     "item": "Pharmacy",
+     "amount": 10300
+    },
+    {
+     "item": "Diagnostics",
+     "amount": 2700
+    },
+    {
+     "item": "Consumables",
+     "amount": 2400
+    },
+    {
+     "item": "Attendant charges",
+     "amount": 1200
+    }
+   ],
+   "printed_total": 85600
+  },
+  "discharge": {
+   "patient": "Anita Iyer",
+   "age": 60,
+   "admitted": "2026-11-05",
+   "discharged": "2026-11-07",
+   "diagnosis": "Acute appendicitis"
+  },
+  "id_card": {
+   "member": "Anita Iyer",
+   "plan": "Starr Family Floater",
+   "dob": "1966-08-02",
+   "sum_insured": 300000
+  }
+ },
+ "CLM007": {
+  "policy_number": "STH2401221",
+  "doc_types": {
+   "scan_01.pdf": "bill",
+   "scan_02.pdf": "bill",
+   "IMG_7425.jpg": "rx",
+   "IMG_9146.jpg": "id",
+   "scan_05.pdf": "discharge"
+  },
+  "bill": {
+   "bill_no": "APO/2026/65010",
+   "bill_date": "2026-10-20",
+   "patient": "Naveen Iyer",
+   "age": 56,
+   "admitted": "2026-10-14",
+   "discharged": "2026-10-20",
+   "room_type": "ICU",
+   "room_rate": 8400,
+   "room_days": 6,
+   "lines": [
+    {
+     "item": "Room rent",
+     "amount": 50400
+    },
+    {
+     "item": "Nursing charges",
+     "amount": 4800
+    },
+    {
+     "item": "Doctor visit charges",
+     "amount": 7200
+    },
+    {
+     "item": "Pharmacy",
+     "amount": 11100
+    },
+    {
+     "item": "Diagnostics",
+     "amount": 6400
+    },
+    {
+     "item": "Consumables",
+     "amount": 4000
+    },
+    {
+     "item": "Toiletries",
+     "amount": 400
+    },
+    {
+     "item": "Diet charges for attendant",
+     "amount": 600
+    }
+   ],
+   "printed_total": 84900
+  },
+  "discharge": {
+   "patient": "Naveen Iyer",
+   "age": 56,
+   "admitted": "2026-10-14",
+   "discharged": "2026-10-20",
+   "diagnosis": "Pneumonia"
+  },
+  "id_card": {
+   "member": "Naveen Iyer",
+   "plan": "Starr Family Floater",
+   "dob": "1970-06-13",
+   "sum_insured": 300000
+  }
+ },
+ "CLM008": {
+  "policy_number": "STH2402072",
+  "doc_types": {
+   "IMG_6120.jpg": "id",
+   "scan_02.pdf": "discharge",
+   "IMG_9360.jpg": "rx",
+   "scan_04.pdf": "bill"
+  },
+  "bill": {
+   "bill_no": "APO/2026/61571",
+   "bill_date": "2026-11-22",
+   "patient": "Arvind Rao",
+   "age": 35,
+   "admitted": "2026-11-17",
+   "discharged": "2026-11-22",
+   "room_type": "normal",
+   "room_rate": 7000,
+   "room_days": 5,
+   "lines": [
+    {
+     "item": "Room rent",
+     "amount": 35000
+    },
+    {
+     "item": "Nursing charges",
+     "amount": 4000
+    },
+    {
+     "item": "Doctor visit charges",
+     "amount": 6000
+    },
+    {
+     "item": "Pharmacy",
+     "amount": 3100
+    },
+    {
+     "item": "Diagnostics",
+     "amount": 4400
+    },
+    {
+     "item": "Consumables",
+     "amount": 4100
+    },
+    {
+     "item": "Cosmetic charges",
+     "amount": 250
+    },
+    {
+     "item": "Telephone charges",
+     "amount": 400
+    }
+   ],
+   "printed_total": 97250
+  },
+  "discharge": {
+   "patient": "Arvind Rao",
+   "age": 35,
+   "admitted": "2026-11-17",
+   "discharged": "2026-11-22",
+   "diagnosis": "Dengue fever"
+  },
+  "id_card": {
+   "member": "Arvind Rao",
+   "plan": "Starr Smart Health",
+   "dob": "1991-05-16",
+   "sum_insured": 500000
+  }
+ },
+ "CLM009": {
+  "policy_number": "STH2400555",
+  "doc_types": {
+   "scan_01.pdf": "lab",
+   "IMG_2913.jpg": "rx",
+   "scan_03.pdf": "discharge",
+   "IMG_8265.jpg": "id",
+   "scan_05.pdf": "bill"
+  },
+  "bill": {
+   "bill_no": "SHR/2026/73141",
+   "bill_date": "2026-10-28",
+   "patient": "Arvind Chauhan",
+   "age": 63,
+   "admitted": "2026-10-22",
+   "discharged": "2026-10-28",
+   "room_type": "normal",
+   "room_rate": 3500,
+   "room_days": 6,
+   "lines": [
+    {
+     "item": "Room rent",
+     "amount": 21000
+    },
+    {
+     "item": "Nursing charges",
+     "amount": 4800
+    },
+    {
+     "item": "Doctor visit charges",
+     "amount": 7200
+    },
+    {
+     "item": "Surgeon fees",
+     "amount": 25000
+    },
+    {
+     "item": "Anaesthetist fees",
+     "amount": 9000
+    },
+    {
+     "item": "OT charges",
+     "amount": 18000
+    },
+    {
+     "item": "Implants",
+     "amount": 28000
+    },
+    {
+     "item": "Pharmacy",
+     "amount": 6600
+    },
+    {
+     "item": "Diagnostics",
+     "amount": 4100
+    },
+    {
+     "item": "Consumables",
+     "amount": 1400
+    },
+    {
+     "item": "Attendant charges",
+     "amount": 600
+    }
+   ],
+   "printed_total": 125700
+  },
+  "discharge": {
+   "patient": "Arvind Chauhan",
+   "age": 63,
+   "admitted": "2026-10-22",
+   "discharged": "2026-10-28",
+   "diagnosis": "Fracture of radius"
+  },
+  "id_card": {
+   "member": "Arvind Chauhan",
+   "plan": "Starr Senior Care",
+   "dob": "1963-01-08",
+   "sum_insured": 500000
+  }
+ },
+ "CLM010": {
+  "policy_number": "STH2402960",
+  "doc_types": {
+   "IMG_3977.jpg": "discharge",
+   "IMG_8420.jpg": "rx",
+   "IMG_9203.jpg": "id",
+   "scan_04.pdf": "bill"
+  },
+  "bill": {
+   "bill_no": "SHR/2026/11443",
+   "bill_date": "2026-10-18",
+   "patient": "Anita Das",
+   "age": 39,
+   "admitted": "2026-10-14",
+   "discharged": "2026-10-18",
+   "room_type": "normal",
+   "room_rate": 10800,
+   "room_days": 4,
+   "lines": [
+    {
+     "item": "Room rent",
+     "amount": 43200
+    },
+    {
+     "item": "Nursing charges",
+     "amount": 3200
+    },
+    {
+     "item": "Doctor visit charges",
+     "amount": 4800
+    },
+    {
+     "item": "Pharmacy",
+     "amount": 7000
+    },
+    {
+     "item": "Diagnostics",
+     "amount": 4600
+    },
+    {
+     "item": "Consumables",
+     "amount": 4100
+    },
+    {
+     "item": "Diet charges for attendant",
+     "amount": 400
+    },
+    {
+     "item": "Toiletries",
+     "amount": 400
+    },
+    {
+     "item": "Telephone charges",
+     "amount": 400
+    }
+   ],
+   "printed_total": 68100
+  },
+  "discharge": {
+   "patient": "Anita Das",
+   "age": 39,
+   "admitted": "2026-10-14",
+   "discharged": "2026-10-18",
+   "diagnosis": "Typhoid fever"
+  },
+  "id_card": {
+   "member": "Anita Das",
+   "plan": "Starr Family Floater",
+   "dob": "1987-01-14",
+   "sum_insured": 300000
+  }
+ },
+ "CLM011": {
+  "policy_number": "STH2401776",
+  "doc_types": {
+   "IMG_8387.jpg": "rx",
+   "scan_02.pdf": "discharge",
+   "scan_03.pdf": "lab",
+   "scan_04.pdf": "bill",
+   "IMG_2051.jpg": "id"
+  },
+  "bill": {
+   "bill_no": "SUN/2026/81511",
+   "bill_date": "2026-10-28",
+   "patient": "Shobha Kulkarni",
+   "age": 58,
+   "admitted": "2026-10-25",
+   "discharged": "2026-10-28",
+   "room_type": "normal",
+   "room_rate": 10000,
+   "room_days": 3,
+   "lines": [
+    {
+     "item": "Room rent",
+     "amount": 30000
+    },
+    {
+     "item": "Nursing charges",
+     "amount": 2400
+    },
+    {
+     "item": "Doctor visit charges",
+     "amount": 3600
+    },
+    {
+     "item": "Surgeon fees",
+     "amount": 45000
+    },
+    {
+     "item": "Anaesthetist fees",
+     "amount": 6000
+    },
+    {
+     "item": "OT charges",
+     "amount": 12000
+    },
+    {
+     "item": "Pharmacy",
+     "amount": 6100
+    },
+    {
+     "item": "Diagnostics",
+     "amount": 6900
+    },
+    {
+     "item": "Consumables",
+     "amount": 2500
+    },
+    {
+     "item": "Telephone charges",
+     "amount": 250
+    }
+   ],
+   "printed_total": 114750
+  },
+  "discharge": {
+   "patient": "Shobha Kulkarni",
+   "age": 58,
+   "admitted": "2026-10-25",
+   "discharged": "2026-10-28",
+   "diagnosis": "Acute appendicitis"
+  },
+  "id_card": {
+   "member": "Shobha Kulkarni",
+   "plan": "Starr Smart Health",
+   "dob": "1968-04-12",
+   "sum_insured": 1000000
+  }
+ },
+ "CLM012": {
+  "policy_number": "STH2401961",
+  "doc_types": {
+   "scan_01.pdf": "lab",
+   "IMG_9023.jpg": "rx",
+   "IMG_4314.jpg": "discharge",
+   "IMG_2842.jpg": "id",
+   "scan_05.pdf": "bill"
+  },
+  "bill": {
+   "bill_no": "LOT/2026/64402",
+   "bill_date": "2026-10-09",
+   "patient": "Prakash Bhatt",
+   "age": 46,
+   "admitted": "2026-10-08",
+   "discharged": "2026-10-09",
+   "room_type": "normal",
+   "room_rate": 3000,
+   "room_days": 1,
+   "lines": [
+    {
+     "item": "Room rent",
+     "amount": 3000
+    },
+    {
+     "item": "Nursing charges",
+     "amount": 800
+    },
+    {
+     "item": "Doctor visit charges",
+     "amount": 1200
+    },
+    {
+     "item": "Surgeon fees",
+     "amount": 35000
+    },
+    {
+     "item": "Anaesthetist fees",
+     "amount": 9000
+    },
+    {
+     "item": "OT charges",
+     "amount": 12000
+    },
+    {
+     "item": "Implants",
+     "amount": 32000
+    },
+    {
+     "item": "Pharmacy",
+     "amount": 7700
+    },
+    {
+     "item": "Diagnostics",
+     "amount": 1600
+    },
+    {
+     "item": "Consumables",
+     "amount": 4300
+    },
+    {
+     "item": "Admission kit",
+     "amount": 1200
+    }
+   ],
+   "printed_total": 107800
+  },
+  "discharge": {
+   "patient": "Prakash Bhatt",
+   "age": 46,
+   "admitted": "2026-10-08",
+   "discharged": "2026-10-09",
+   "diagnosis": "Cataract"
+  },
+  "id_card": {
+   "member": "Prakash Bhatt",
+   "plan": "Starr Smart Health",
+   "dob": "1980-02-03",
+   "sum_insured": 300000
+  }
+ },
+ "CLM013": {
+  "policy_number": "STH2401702",
+  "doc_types": {
+   "scan_01.pdf": "lab",
+   "IMG_9797.jpg": "id",
+   "IMG_3673.jpg": "rx",
+   "scan_04.pdf": "discharge",
+   "scan_05.pdf": "bill"
+  },
+  "bill": {
+   "bill_no": "LOT/2026/62115",
+   "bill_date": "2026-11-16",
+   "patient": "Naveen Joshi",
+   "age": 75,
+   "admitted": "2026-11-15",
+   "discharged": "2026-11-16",
+   "room_type": "normal",
+   "room_rate": 4500,
+   "room_days": 1,
+   "lines": [
+    {
+     "item": "Room rent",
+     "amount": 4500
+    },
+    {
+     "item": "Nursing charges",
+     "amount": 800
+    },
+    {
+     "item": "Doctor visit charges",
+     "amount": 1200
+    },
+    {
+     "item": "Surgeon fees",
+     "amount": 25000
+    },
+    {
+     "item": "Anaesthetist fees",
+     "amount": 9000
+    },
+    {
+     "item": "OT charges",
+     "amount": 12000
+    },
+    {
+     "item": "Implants",
+     "amount": 15000
+    },
+    {
+     "item": "Pharmacy",
+     "amount": 5700
+    },
+    {
+     "item": "Diagnostics",
+     "amount": 7700
+    },
+    {
+     "item": "Consumables",
+     "amount": 3000
+    },
+    {
+     "item": "Diet charges for attendant",
+     "amount": 600
+    }
+   ],
+   "printed_total": 84500
+  },
+  "discharge": {
+   "patient": "Naveen Joshi",
+   "age": 75,
+   "admitted": "2026-11-15",
+   "discharged": "2026-11-16",
+   "diagnosis": "Cataract"
+  },
+  "id_card": {
+   "member": "Naveen Joshi",
+   "plan": "Starr Senior Care",
+   "dob": "1951-02-22",
+   "sum_insured": 300000
+  }
+ },
+ "CLM014": {
+  "policy_number": "STH2400962",
+  "doc_types": {
+   "IMG_5240.jpg": "rx",
+   "IMG_5907.jpg": "id",
+   "scan_03.pdf": "discharge",
+   "scan_04.pdf": "bill"
+  },
+  "bill": {
+   "bill_no": "SUN/2026/64153",
+   "bill_date": "2026-11-27",
+   "patient": "Geeta Saxena",
+   "age": 71,
+   "admitted": "2026-11-21",
+   "discharged": "2026-11-27",
+   "room_type": "ICU",
+   "room_rate": 7000,
+   "room_days": 6,
+   "lines": [
+    {
+     "item": "Room rent",
+     "amount": 42000
+    },
+    {
+     "item": "Nursing charges",
+     "amount": 4800
+    },
+    {
+     "item": "Doctor visit charges",
+     "amount": 7200
+    },
+    {
+     "item": "Pharmacy",
+     "amount": 6700
+    },
+    {
+     "item": "Diagnostics",
+     "amount": 6000
+    },
+    {
+     "item": "Consumables",
+     "amount": 3400
+    },
+    {
+     "item": "Toiletries",
+     "amount": 400
+    }
+   ],
+   "printed_total": 70500
+  },
+  "discharge": {
+   "patient": "Geeta Saxena",
+   "age": 71,
+   "admitted": "2026-11-21",
+   "discharged": "2026-11-27",
+   "diagnosis": "Pneumonia"
+  },
+  "id_card": {
+   "member": "Geeta Saxena",
+   "plan": "Starr Senior Care",
+   "dob": "1955-01-08",
+   "sum_insured": 1000000
+  }
+ },
+ "CLM015": {
+  "policy_number": "STH2400518",
+  "doc_types": {
+   "IMG_5074.jpg": "rx",
+   "scan_02.pdf": "bill",
+   "IMG_6663.jpg": "id",
+   "scan_04.pdf": "lab",
+   "IMG_7050.jpg": "discharge"
+  },
+  "bill": {
+   "bill_no": "CIT/2026/31605",
+   "bill_date": "2026-11-28",
+   "patient": "Kavita Saxena",
+   "age": 41,
+   "admitted": "2026-11-24",
+   "discharged": "2026-11-28",
+   "room_type": "normal",
+   "room_rate": 18000,
+   "room_days": 4,
+   "lines": [
+    {
+     "item": "Room rent",
+     "amount": 72000
+    },
+    {
+     "item": "Nursing charges",
+     "amount": 3200
+    },
+    {
+     "item": "Doctor visit charges",
+     "amount": 4800
+    },
+    {
+     "item": "Pharmacy",
+     "amount": 8900
+    },
+    {
+     "item": "Diagnostics",
+     "amount": 4000
+    },
+    {
+     "item": "Consumables",
+     "amount": 2500
+    },
+    {
+     "item": "Documentation charges",
+     "amount": 1200
+    },
+    {
+     "item": "Attendant charges",
+     "amount": 400
+    }
+   ],
+   "printed_total": 97000
+  },
+  "discharge": {
+   "patient": "Kavita Saxena",
+   "age": 41,
+   "admitted": "2026-11-24",
+   "discharged": "2026-11-28",
+   "diagnosis": "Dengue fever"
+  },
+  "id_card": {
+   "member": "Kavita Saxena",
+   "plan": "Starr Smart Health",
+   "dob": "1985-05-25",
+   "sum_insured": 1000000
+  }
+ },
+ "CLM016": {
+  "policy_number": "STH2402368",
+  "doc_types": {
+   "scan_01.pdf": "discharge",
+   "scan_02.pdf": "bill",
+   "IMG_8833.jpg": "rx",
+   "IMG_1269.jpg": "id"
+  },
+  "bill": {
+   "bill_no": "LOT/2026/94934",
+   "bill_date": "2026-10-14",
+   "patient": "Anita Bhatt",
+   "age": 59,
+   "admitted": "2026-10-16",
+   "discharged": "2026-10-14",
+   "room_type": "normal",
+   "room_rate": 18000,
+   "room_days": 1,
+   "lines": [
+    {
+     "item": "Room rent",
+     "amount": 18000
+    },
+    {
+     "item": "Nursing charges",
+     "amount": 800
+    },
+    {
+     "item": "Doctor visit charges",
+     "amount": 1200
+    },
+    {
+     "item": "Surgeon fees",
+     "amount": 45000
+    },
+    {
+     "item": "Anaesthetist fees",
+     "amount": 9000
+    },
+    {
+     "item": "OT charges",
+     "amount": 12000
+    },
+    {
+     "item": "Implants",
+     "amount": 32000
+    },
+    {
+     "item": "Pharmacy",
+     "amount": 11300
+    },
+    {
+     "item": "Diagnostics",
+     "amount": 5300
+    },
+    {
+     "item": "Consumables",
+     "amount": 4400
+    },
+    {
+     "item": "Telephone charges",
+     "amount": 250
+    }
+   ],
+   "printed_total": 139250
+  },
+  "discharge": {
+   "patient": "Anita Bhatt",
+   "age": 59,
+   "admitted": "2026-10-16",
+   "discharged": "2026-10-14",
+   "diagnosis": "Cataract"
+  },
+  "id_card": {
+   "member": "Anita Bhatt",
+   "plan": "Starr Smart Health",
+   "dob": "1967-10-08",
+   "sum_insured": 1000000
+  }
+ },
+ "CLM017": {
+  "policy_number": "STH2402775",
+  "doc_types": {
+   "scan_01.pdf": "bill",
+   "IMG_5058.jpg": "id",
+   "IMG_3882.jpg": "rx",
+   "IMG_6735.jpg": "discharge"
+  },
+  "bill": {
+   "bill_no": "SUN/2026/50119",
+   "bill_date": "2026-11-03",
+   "patient": "Prakash Saxena",
+   "age": 58,
+   "admitted": "2026-10-31",
+   "discharged": "2026-11-03",
+   "room_type": "normal",
+   "room_rate": 3500,
+   "room_days": 3,
+   "lines": [
+    {
+     "item": "Room rent",
+     "amount": 10500
+    },
+    {
+     "item": "Nursing charges",
+     "amount": 2400
+    },
+    {
+     "item": "Doctor visit charges",
+     "amount": 3600
+    },
+    {
+     "item": "Surgeon fees",
+     "amount": 45000
+    },
+    {
+     "item": "Anaesthetist fees",
+     "amount": 9000
+    },
+    {
+     "item": "OT charges",
+     "amount": 18000
+    },
+    {
+     "item": "Implants",
+     "amount": 28000
+    },
+    {
+     "item": "Pharmacy",
+     "amount": 5300
+    },
+    {
+     "item": "Diagnostics",
+     "amount": 7700
+    },
+    {
+     "item": "Consumables",
+     "amount": 1900
+    },
+    {
+     "item": "Documentation charges",
+     "amount": 1200
+    },
+    {
+     "item": "Admission kit",
+     "amount": 250
+    },
+    {
+     "item": "Cosmetic charges",
+     "amount": 600
+    }
+   ],
+   "printed_total": 133450
+  },
+  "discharge": {
+   "patient": "Prakash Saxena",
+   "age": 58,
+   "admitted": "2026-10-31",
+   "discharged": "2026-11-03",
+   "diagnosis": "Fracture of radius"
+  },
+  "id_card": {
+   "member": "Prakash Saxena",
+   "plan": "Starr Smart Health",
+   "dob": "1968-08-22",
+   "sum_insured": 500000
+  }
+ },
+ "CLM018": {
+  "policy_number": "STH2400814",
+  "doc_types": {
+   "scan_01.pdf": "bill",
+   "IMG_1748.jpg": "rx",
+   "IMG_8523.jpg": "id",
+   "scan_04.pdf": "discharge"
+  },
+  "bill": {
+   "bill_no": "LOT/2026/21853",
+   "bill_date": "2026-11-20",
+   "patient": "Lalitha Joshi",
+   "age": 68,
+   "admitted": "2026-11-19",
+   "discharged": "2026-11-20",
+   "room_type": "normal",
+   "room_rate": 3500,
+   "room_days": 1,
+   "lines": [
+    {
+     "item": "Room rent",
+     "amount": 3500
+    },
+    {
+     "item": "Nursing charges",
+     "amount": 800
+    },
+    {
+     "item": "Doctor visit charges",
+     "amount": 1200
+    },
+    {
+     "item": "Surgeon fees",
+     "amount": 35000
+    },
+    {
+     "item": "Anaesthetist fees",
+     "amount": 6000
+    },
+    {
+     "item": "OT charges",
+     "amount": 18000
+    },
+    {
+     "item": "Implants",
+     "amount": 32000
+    },
+    {
+     "item": "Pharmacy",
+     "amount": 6400
+    },
+    {
+     "item": "Diagnostics",
+     "amount": 4300
+    },
+    {
+     "item": "Consumables",
+     "amount": 2700
+    },
+    {
+     "item": "Diet charges for attendant",
+     "amount": 400
+    }
+   ],
+   "printed_total": 110300
+  },
+  "discharge": {
+   "patient": "Lalitha Joshi",
+   "age": 68,
+   "admitted": "2026-11-19",
+   "discharged": "2026-11-20",
+   "diagnosis": "Cataract"
+  },
+  "id_card": {
+   "member": "Lalitha Joshi",
+   "plan": "Starr Senior Care",
+   "dob": "1958-05-13",
+   "sum_insured": 1000000
+  }
+ },
+ "CLM019": {
+  "policy_number": "STH2401591",
+  "doc_types": {
+   "IMG_4928.jpg": "rx",
+   "IMG_8427.jpg": "id",
+   "scan_03.pdf": "bill",
+   "scan_04.pdf": "bill",
+   "scan_05.pdf": "lab",
+   "IMG_5247.jpg": "discharge"
+  },
+  "bill": {
+   "bill_no": "SUN/2026/96594",
+   "bill_date": "2026-11-17",
+   "patient": "Anita Joshi",
+   "age": 50,
+   "admitted": "2026-11-15",
+   "discharged": "2026-11-17",
+   "room_type": "normal",
+   "room_rate": 10800,
+   "room_days": 2,
+   "lines": [
+    {
+     "item": "Room rent",
+     "amount": 21600
+    },
+    {
+     "item": "Nursing charges",
+     "amount": 1600
+    },
+    {
+     "item": "Doctor visit charges",
+     "amount": 2400
+    },
+    {
+     "item": "Pharmacy",
+     "amount": 8400
+    },
+    {
+     "item": "Diagnostics",
+     "amount": 6800
+    },
+    {
+     "item": "Consumables",
+     "amount": 4100
+    },
+    {
+     "item": "Documentation charges",
+     "amount": 250
+    }
+   ],
+   "printed_total": 45150
+  },
+  "discharge": {
+   "patient": "Anita Joshi",
+   "age": 50,
+   "admitted": "2026-11-15",
+   "discharged": "2026-11-17",
+   "diagnosis": "Pneumonia"
+  },
+  "id_card": {
+   "member": "Anita Joshi",
+   "plan": "Starr Family Floater",
+   "dob": "1976-11-08",
+   "sum_insured": 1000000
+  }
+ },
+ "CLM020": {
+  "policy_number": "STH2401443",
+  "doc_types": {
+   "IMG_5516.jpg": "rx",
+   "scan_02.pdf": "lab",
+   "IMG_3523.jpg": "id",
+   "scan_04.pdf": "discharge",
+   "scan_05.pdf": "bill"
+  },
+  "bill": {
+   "bill_no": "APO/2026/15831",
+   "bill_date": "2026-11-03",
+   "patient": "Naveen Das",
+   "age": 60,
+   "admitted": "2026-11-02",
+   "discharged": "2026-11-03",
+   "room_type": "normal",
+   "room_rate": 6000,
+   "room_days": 1,
+   "lines": [
+    {
+     "item": "Room rent",
+     "amount": 6000
+    },
+    {
+     "item": "Nursing charges",
+     "amount": 800
+    },
+    {
+     "item": "Doctor visit charges",
+     "amount": 1200
+    },
+    {
+     "item": "Surgeon fees",
+     "amount": 35000
+    },
+    {
+     "item": "Anaesthetist fees",
+     "amount": 6000
+    },
+    {
+     "item": "OT charges",
+     "amount": 12000
+    },
+    {
+     "item": "Implants",
+     "amount": 25000
+    },
+    {
+     "item": "Pharmacy",
+     "amount": 5900
+    },
+    {
+     "item": "Diagnostics",
+     "amount": 2200
+    },
+    {
+     "item": "Consumables",
+     "amount": 2500
+    },
+    {
+     "item": "Toiletries",
+     "amount": 400
+    }
+   ],
+   "printed_total": 97000
+  },
+  "discharge": {
+   "patient": "Naveen Das",
+   "age": 60,
+   "admitted": "2026-11-02",
+   "discharged": "2026-11-03",
+   "diagnosis": "Cataract"
+  },
+  "id_card": {
+   "member": "Naveen Das",
+   "plan": "Starr Family Floater",
+   "dob": "1966-05-17",
+   "sum_insured": 300000
+  }
+ },
+ "CLM021": {
+  "policy_number": "STH2402627",
+  "doc_types": {
+   "scan_01.pdf": "bill",
+   "scan_02.pdf": "discharge",
+   "scan_03.pdf": "lab",
+   "IMG_8019.jpg": "rx",
+   "IMG_5824.jpg": "id"
+  },
+  "bill": {
+   "bill_no": "CIT/2026/30544",
+   "bill_date": "2026-11-11",
+   "patient": "Naveen Menon",
+   "age": 43,
+   "admitted": "2026-11-07",
+   "discharged": "2026-11-11",
+   "room_type": "normal",
+   "room_rate": 5400,
+   "room_days": 4,
+   "lines": [
+    {
+     "item": "Room rent",
+     "amount": 21600
+    },
+    {
+     "item": "Nursing charges",
+     "amount": 3200
+    },
+    {
+     "item": "Doctor visit charges",
+     "amount": 4800
+    },
+    {
+     "item": "Surgeon fees",
+     "amount": 45000
+    },
+    {
+     "item": "Anaesthetist fees",
+     "amount": 6000
+    },
+    {
+     "item": "OT charges",
+     "amount": 18000
+    },
+    {
+     "item": "Implants",
+     "amount": 28000
+    },
+    {
+     "item": "Pharmacy",
+     "amount": 8000
+    },
+    {
+     "item": "Diagnostics",
+     "amount": 7100
+    },
+    {
+     "item": "Consumables",
+     "amount": 1600
+    },
+    {
+     "item": "Gloves",
+     "amount": 250
+    },
+    {
+     "item": "Admission kit",
+     "amount": 250
+    }
+   ],
+   "printed_total": 143800
+  },
+  "discharge": {
+   "patient": "Naveen Menon",
+   "age": 43,
+   "admitted": "2026-11-07",
+   "discharged": "2026-11-11",
+   "diagnosis": "Fracture of radius"
+  },
+  "id_card": {
+   "member": "Naveen Menon",
+   "plan": "Starr Smart Health",
+   "dob": "1983-10-12",
+   "sum_insured": 300000
+  }
+ },
+ "CLM022": {
+  "policy_number": "STH2402183",
+  "doc_types": {
+   "scan_01.pdf": "lab",
+   "scan_02.pdf": "bill",
+   "IMG_8503.jpg": "id",
+   "IMG_8284.jpg": "discharge",
+   "IMG_9831.jpg": "rx"
+  },
+  "bill": {
+   "bill_no": "CIT/2026/94365",
+   "bill_date": "2026-11-11",
+   "patient": "Ramesh Iyer",
+   "age": 52,
+   "admitted": "2026-11-05",
+   "discharged": "2026-11-11",
+   "room_type": "normal",
+   "room_rate": 10000,
+   "room_days": 6,
+   "lines": [
+    {
+     "item": "Room rent",
+     "amount": 60000
+    },
+    {
+     "item": "Nursing charges",
+     "amount": 4800
+    },
+    {
+     "item": "Doctor visit charges",
+     "amount": 7200
+    },
+    {
+     "item": "Pharmacy",
+     "amount": 13900
+    },
+    {
+     "item": "Diagnostics",
+     "amount": 6700
+    },
+    {
+     "item": "Consumables",
+     "amount": 4200
+    },
+    {
+     "item": "Diet charges for attendant",
+     "amount": 600
+    }
+   ],
+   "printed_total": 97400
+  },
+  "discharge": {
+   "patient": "Ramesh Iyer",
+   "age": 52,
+   "admitted": "2026-11-05",
+   "discharged": "2026-11-11",
+   "diagnosis": "Typhoid fever"
+  },
+  "id_card": {
+   "member": "Ramesh Iyer",
+   "plan": "Starr Smart Health",
+   "dob": "1974-08-28",
+   "sum_insured": 1000000
+  }
+ },
+ "CLM023": {
+  "policy_number": "STH2401332",
+  "doc_types": {
+   "IMG_7868.jpg": "id",
+   "scan_02.pdf": "bill",
+   "IMG_2636.jpg": "rx",
+   "scan_04.pdf": "discharge"
+  },
+  "bill": {
+   "bill_no": "APO/2026/91151",
+   "bill_date": "2026-10-09",
+   "patient": "Rekha Bhatt",
+   "age": 51,
+   "admitted": "2026-10-05",
+   "discharged": "2026-10-09",
+   "room_type": "normal",
+   "room_rate": 2100,
+   "room_days": 4,
+   "lines": [
+    {
+     "item": "Room rent",
+     "amount": 8400
+    },
+    {
+     "item": "Nursing charges",
+     "amount": 3200
+    },
+    {
+     "item": "Doctor visit charges",
+     "amount": 4800
+    },
+    {
+     "item": "Pharmacy",
+     "amount": 12100
+    },
+    {
+     "item": "Diagnostics",
+     "amount": 6300
+    },
+    {
+     "item": "Consumables",
+     "amount": 1400
+    },
+    {
+     "item": "Cosmetic charges",
+     "amount": 1200
+    },
+    {
+     "item": "Admission kit",
+     "amount": 600
+    }
+   ],
+   "printed_total": 38000
+  },
+  "discharge": {
+   "patient": "Rekha Rao",
+   "age": 37,
+   "admitted": "2026-10-05",
+   "discharged": "2026-10-09",
+   "diagnosis": "Typhoid fever"
+  },
+  "id_card": {
+   "member": "Rekha Bhatt",
+   "plan": "Starr Smart Health",
+   "dob": "1975-03-24",
+   "sum_insured": 300000
+  }
+ },
+ "CLM024": {
+  "policy_number": "STH2400111",
+  "doc_types": {
+   "IMG_8417.jpg": "id",
+   "scan_02.pdf": "bill",
+   "IMG_6508.jpg": "rx",
+   "scan_04.pdf": "bill",
+   "scan_05.pdf": "discharge"
+  },
+  "bill": {
+   "bill_no": "SHR/2026/85575",
+   "bill_date": "2026-10-10",
+   "patient": "Mohan Pillai",
+   "age": 31,
+   "admitted": "2026-10-06",
+   "discharged": "2026-10-10",
+   "room_type": "normal",
+   "room_rate": 10000,
+   "room_days": 4,
+   "lines": [
+    {
+     "item": "Room rent",
+     "amount": 40000
+    },
+    {
+     "item": "Nursing charges",
+     "amount": 3200
+    },
+    {
+     "item": "Doctor visit charges",
+     "amount": 4800
+    },
+    {
+     "item": "Surgeon fees",
+     "amount": 25000
+    },
+    {
+     "item": "Anaesthetist fees",
+     "amount": 6000
+    },
+    {
+     "item": "OT charges",
+     "amount": 12000
+    },
+    {
+     "item": "Pharmacy",
+     "amount": 10100
+    },
+    {
+     "item": "Diagnostics",
+     "amount": 6200
+    },
+    {
+     "item": "Consumables",
+     "amount": 2200
+    },
+    {
+     "item": "Documentation charges",
+     "amount": 1200
+    }
+   ],
+   "printed_total": 110700
+  },
+  "discharge": {
+   "patient": "Mohan Pillai",
+   "age": 31,
+   "admitted": "2026-10-06",
+   "discharged": "2026-10-10",
+   "diagnosis": "Acute appendicitis"
+  },
+  "id_card": {
+   "member": "Mohan Pillai",
+   "plan": "Starr Smart Health",
+   "dob": "1995-05-27",
+   "sum_insured": 1000000
+  }
+ },
+ "CLM025": {
+  "policy_number": "STH2400851",
+  "doc_types": {
+   "scan_01.pdf": "lab",
+   "IMG_7887.jpg": "id",
+   "IMG_6101.jpg": "rx",
+   "IMG_6516.jpg": "discharge",
+   "scan_05.pdf": "bill"
+  },
+  "bill": {
+   "bill_no": "SUN/2026/95662",
+   "bill_date": "2026-11-23",
+   "patient": "Arvind Naidu",
+   "age": 68,
+   "admitted": "2026-11-17",
+   "discharged": "2026-11-23",
+   "room_type": "normal",
+   "room_rate": 3500,
+   "room_days": 6,
+   "lines": [
+    {
+     "item": "Room rent",
+     "amount": 21000
+    },
+    {
+     "item": "Nursing charges",
+     "amount": 4800
+    },
+    {
+     "item": "Doctor visit charges",
+     "amount": 7200
+    },
+    {
+     "item": "Pharmacy",
+     "amount": 11800
+    },
+    {
+     "item": "Diagnostics",
+     "amount": 6100
+    },
+    {
+     "item": "Consumables",
+     "amount": 4000
+    },
+    {
+     "item": "Admission kit",
+     "amount": 1200
+    },
+    {
+     "item": "Toiletries",
+     "amount": 400
+    },
+    {
+     "item": "Documentation charges",
+     "amount": 250
+    }
+   ],
+   "printed_total": 56750
+  },
+  "discharge": {
+   "patient": "Arvind Naidu",
+   "age": 68,
+   "admitted": "2026-11-17",
+   "discharged": "2026-11-23",
+   "diagnosis": "Dengue fever"
+  },
+  "id_card": {
+   "member": "Arvind Naidu",
+   "plan": "Starr Senior Care",
+   "dob": "1958-04-16",
+   "sum_insured": 1000000
+  }
+ },
+ "CLM026": {
+  "policy_number": "STH2401369",
+  "doc_types": {
+   "scan_01.pdf": "discharge",
+   "IMG_2568.jpg": "id",
+   "IMG_8740.jpg": "rx",
+   "scan_04.pdf": "bill",
+   "scan_05.pdf": "bill"
+  },
+  "bill": {
+   "bill_no": "CIT/2026/75788",
+   "bill_date": "2026-10-14",
+   "patient": "Naveen Menon",
+   "age": 57,
+   "admitted": "2026-10-11",
+   "discharged": "2026-10-14",
+   "room_type": "normal",
+   "room_rate": 6000,
+   "room_days": 3,
+   "lines": [
+    {
+     "item": "Room rent",
+     "amount": 18000
+    },
+    {
+     "item": "Nursing charges",
+     "amount": 2400
+    },
+    {
+     "item": "Doctor visit charges",
+     "amount": 3600
+    },
+    {
+     "item": "Surgeon fees",
+     "amount": 25000
+    },
+    {
+     "item": "Anaesthetist fees",
+     "amount": 9000
+    },
+    {
+     "item": "OT charges",
+     "amount": 18000
+    },
+    {
+     "item": "Pharmacy",
+     "amount": 14000
+    },
+    {
+     "item": "Diagnostics",
+     "amount": 3500
+    },
+    {
+     "item": "Consumables",
+     "amount": 4200
+    },
+    {
+     "item": "Attendant charges",
+     "amount": 1200
+    }
+   ],
+   "printed_total": 98900
+  },
+  "discharge": {
+   "patient": "Naveen Menon",
+   "age": 57,
+   "admitted": "2026-10-11",
+   "discharged": "2026-10-14",
+   "diagnosis": "Kidney stones"
+  },
+  "id_card": {
+   "member": "Naveen Menon",
+   "plan": "Starr Family Floater",
+   "dob": "1969-03-25",
+   "sum_insured": 500000
+  }
+ },
+ "CLM027": {
+  "policy_number": "STH2401998",
+  "doc_types": {
+   "scan_01.pdf": "discharge",
+   "IMG_7972.jpg": "rx",
+   "scan_03.pdf": "bill",
+   "IMG_8142.jpg": "id"
+  },
+  "bill": {
+   "bill_no": "APO/2026/88609",
+   "bill_date": "2026-10-12",
+   "patient": "Lalitha Saxena",
+   "age": 46,
+   "admitted": "2026-10-11",
+   "discharged": "2026-10-12",
+   "room_type": "normal",
+   "room_rate": 3500,
+   "room_days": 1,
+   "lines": [
+    {
+     "item": "Room rent",
+     "amount": 3500
+    },
+    {
+     "item": "Nursing charges",
+     "amount": 800
+    },
+    {
+     "item": "Doctor visit charges",
+     "amount": 1200
+    },
+    {
+     "item": "Surgeon fees",
+     "amount": 45000
+    },
+    {
+     "item": "Anaesthetist fees",
+     "amount": 6000
+    },
+    {
+     "item": "OT charges",
+     "amount": 18000
+    },
+    {
+     "item": "Implants",
+     "amount": 15000
+    },
+    {
+     "item": "Pharmacy",
+     "amount": 11400
+    },
+    {
+     "item": "Diagnostics",
+     "amount": 6700
+    },
+    {
+     "item": "Consumables",
+     "amount": 1600
+    },
+    {
+     "item": "Admission kit",
+     "amount": 400
+    },
+    {
+     "item": "Documentation charges",
+     "amount": 400
+    }
+   ],
+   "printed_total": 110000
+  },
+  "discharge": {
+   "patient": "Lalitha Saxena",
+   "age": 46,
+   "admitted": "2026-10-11",
+   "discharged": "2026-10-12",
+   "diagnosis": "Cataract"
+  },
+  "id_card": {
+   "member": "Lalitha Saxena",
+   "plan": "Starr Smart Health",
+   "dob": "1980-05-12",
+   "sum_insured": 500000
+  }
+ },
+ "CLM028": {
+  "policy_number": "STH2401924",
+  "doc_types": {
+   "scan_01.pdf": "lab",
+   "scan_02.pdf": "bill",
+   "scan_03.pdf": "discharge",
+   "IMG_1369.jpg": "id",
+   "IMG_1398.jpg": "rx"
+  },
+  "bill": {
+   "bill_no": "APO/2026/22422",
+   "bill_date": "2026-10-31",
+   "patient": "Arvind Menon",
+   "age": 39,
+   "admitted": "2026-10-30",
+   "discharged": "2026-10-31",
+   "room_type": "normal",
+   "room_rate": 5400,
+   "room_days": 1,
+   "lines": [
+    {
+     "item": "Room rent",
+     "amount": 5400
+    },
+    {
+     "item": "Nursing charges",
+     "amount": 800
+    },
+    {
+     "item": "Doctor visit charges",
+     "amount": 1200
+    },
+    {
+     "item": "Surgeon fees",
+     "amount": 25000
+    },
+    {
+     "item": "Anaesthetist fees",
+     "amount": 6000
+    },
+    {
+     "item": "OT charges",
+     "amount": 18000
+    },
+    {
+     "item": "Implants",
+     "amount": 32000
+    },
+    {
+     "item": "Pharmacy",
+     "amount": 8000
+    },
+    {
+     "item": "Diagnostics",
+     "amount": 3200
+    },
+    {
+     "item": "Consumables",
+     "amount": 2300
+    },
+    {
+     "item": "Attendant charges",
+     "amount": 1200
+    },
+    {
+     "item": "Diet charges for attendant",
+     "amount": 600
+    }
+   ],
+   "printed_total": 103700
+  },
+  "discharge": {
+   "patient": "Arvind Menon",
+   "age": 39,
+   "admitted": "2026-10-30",
+   "discharged": "2026-10-31",
+   "diagnosis": "Cataract"
+  },
+  "id_card": {
+   "member": "Arvind Menon",
+   "plan": "Starr Family Floater",
+   "dob": "1987-05-05",
+   "sum_insured": 500000
+  }
+ },
+ "CLM029": {
+  "policy_number": "STH2402109",
+  "doc_types": {
+   "IMG_5943.jpg": "id",
+   "scan_02.pdf": "lab",
+   "IMG_8387.jpg": "rx",
+   "scan_04.pdf": "bill",
+   "IMG_7569.jpg": "discharge"
+  },
+  "bill": {
+   "bill_no": "CIT/2026/71245",
+   "bill_date": "2026-10-26",
+   "patient": "Geeta Das",
+   "age": 42,
+   "admitted": "2026-10-23",
+   "discharged": "2026-10-26",
+   "room_type": "normal",
+   "room_rate": 9000,
+   "room_days": 3,
+   "lines": [
+    {
+     "item": "Room rent",
+     "amount": 27000
+    },
+    {
+     "item": "Nursing charges",
+     "amount": 2400
+    },
+    {
+     "item": "Doctor visit charges",
+     "amount": 3600
+    },
+    {
+     "item": "Surgeon fees",
+     "amount": 35000
+    },
+    {
+     "item": "Anaesthetist fees",
+     "amount": 9000
+    },
+    {
+     "item": "OT charges",
+     "amount": 12000
+    },
+    {
+     "item": "Pharmacy",
+     "amount": 9600
+    },
+    {
+     "item": "Diagnostics",
+     "amount": 4000
+    },
+    {
+     "item": "Consumables",
+     "amount": 2200
+    },
+    {
+     "item": "Admission kit",
+     "amount": 600
+    },
+    {
+     "item": "Attendant charges",
+     "amount": 400
+    },
+    {
+     "item": "Cosmetic charges",
+     "amount": 1200
+    }
+   ],
+   "printed_total": 107000
+  },
+  "discharge": {
+   "patient": "Geeta Das",
+   "age": 42,
+   "admitted": "2026-10-23",
+   "discharged": "2026-10-26",
+   "diagnosis": "Kidney stones"
+  },
+  "id_card": {
+   "member": "Geeta Das",
+   "plan": "Starr Smart Health",
+   "dob": "1984-08-12",
+   "sum_insured": 1000000
+  }
+ },
+ "CLM030": {
+  "policy_number": "STH2402442",
+  "doc_types": {
+   "scan_01.pdf": "lab",
+   "scan_02.pdf": "bill",
+   "IMG_8404.jpg": "id",
+   "scan_04.pdf": "discharge",
+   "IMG_2034.jpg": "rx"
+  },
+  "bill": {
+   "bill_no": "LOT/2026/17872",
+   "bill_date": "2026-11-24",
+   "patient": "Rekha Pillai",
+   "age": 75,
+   "admitted": "2026-11-23",
+   "discharged": "2026-11-24",
+   "room_type": "normal",
+   "room_rate": 5000,
+   "room_days": 1,
+   "lines": [
+    {
+     "item": "Room rent",
+     "amount": 5000
+    },
+    {
+     "item": "Nursing charges",
+     "amount": 800
+    },
+    {
+     "item": "Doctor visit charges",
+     "amount": 1200
+    },
+    {
+     "item": "Surgeon fees",
+     "amount": 25000
+    },
+    {
+     "item": "Anaesthetist fees",
+     "amount": 9000
+    },
+    {
+     "item": "OT charges",
+     "amount": 12000
+    },
+    {
+     "item": "Implants",
+     "amount": 32000
+    },
+    {
+     "item": "Pharmacy",
+     "amount": 12200
+    },
+    {
+     "item": "Diagnostics",
+     "amount": 2300
+    },
+    {
+     "item": "Consumables",
+     "amount": 2900
+    },
+    {
+     "item": "Admission kit",
+     "amount": 600
+    }
+   ],
+   "printed_total": 103000
+  },
+  "discharge": {
+   "patient": "Rekha Pillai",
+   "age": 75,
+   "admitted": "2026-11-23",
+   "discharged": "2026-11-24",
+   "diagnosis": "Cataract"
+  },
+  "id_card": {
+   "member": "Rekha Pillai",
+   "plan": "Starr Senior Care",
+   "dob": "1951-07-25",
+   "sum_insured": 300000
+  }
+ },
+ "CLM031": {
+  "policy_number": "STH2401665",
+  "doc_types": {
+   "scan_01.pdf": "lab",
+   "IMG_2052.jpg": "discharge",
+   "IMG_6155.jpg": "rx",
+   "scan_04.pdf": "bill",
+   "IMG_1508.jpg": "id"
+  },
+  "bill": {
+   "bill_no": "APO/2026/47448",
+   "bill_date": "2026-10-20",
+   "patient": "Mohan Das",
+   "age": 63,
+   "admitted": "2026-10-15",
+   "discharged": "2026-10-20",
+   "room_type": "normal",
+   "room_rate": 5000,
+   "room_days": 5,
+   "lines": [
+    {
+     "item": "Room rent",
+     "amount": 25000
+    },
+    {
+     "item": "Nursing charges",
+     "amount": 4000
+    },
+    {
+     "item": "Doctor visit charges",
+     "amount": 6000
+    },
+    {
+     "item": "Surgeon fees",
+     "amount": 35000
+    },
+    {
+     "item": "Anaesthetist fees",
+     "amount": 9000
+    },
+    {
+     "item": "OT charges",
+     "amount": 18000
+    },
+    {
+     "item": "Pharmacy",
+     "amount": 3300
+    },
+    {
+     "item": "Diagnostics",
+     "amount": 2500
+    },
+    {
+     "item": "Consumables",
+     "amount": 4200
+    },
+    {
+     "item": "Admission kit",
+     "amount": 400
+    }
+   ],
+   "printed_total": 107400
+  },
+  "discharge": {
+   "patient": "Mohan Das",
+   "age": 63,
+   "admitted": "2026-10-15",
+   "discharged": "2026-10-20",
+   "diagnosis": "Kidney stones"
+  },
+  "id_card": {
+   "member": "Mohan Das",
+   "plan": "Starr Senior Care",
+   "dob": "1963-12-04",
+   "sum_insured": 300000
+  }
+ },
+ "CLM032": {
+  "policy_number": "STH2400222",
+  "doc_types": {
+   "IMG_1302.jpg": "rx",
+   "scan_02.pdf": "bill",
+   "scan_03.pdf": "bill",
+   "scan_04.pdf": "lab",
+   "IMG_4446.jpg": "id",
+   "scan_06.pdf": "discharge"
+  },
+  "bill": {
+   "bill_no": "SUN/2026/91722",
+   "bill_date": "2026-10-07",
+   "patient": "Lalitha Bhatt",
+   "age": 38,
+   "admitted": "2026-10-04",
+   "discharged": "2026-10-07",
+   "room_type": "normal",
+   "room_rate": 4200,
+   "room_days": 3,
+   "lines": [
+    {
+     "item": "Room rent",
+     "amount": 12600
+    },
+    {
+     "item": "Nursing charges",
+     "amount": 2400
+    },
+    {
+     "item": "Doctor visit charges",
+     "amount": 3600
+    },
+    {
+     "item": "Pharmacy",
+     "amount": 8700
+    },
+    {
+     "item": "Diagnostics",
+     "amount": 3700
+    },
+    {
+     "item": "Consumables",
+     "amount": 4700
+    },
+    {
+     "item": "Documentation charges",
+     "amount": 250
+    }
+   ],
+   "printed_total": 35950
+  },
+  "discharge": {
+   "patient": "Lalitha Bhatt",
+   "age": 38,
+   "admitted": "2026-10-04",
+   "discharged": "2026-10-07",
+   "diagnosis": "Typhoid fever"
+  },
+  "id_card": {
+   "member": "Lalitha Bhatt",
+   "plan": "Starr Family Floater",
+   "dob": "1988-01-10",
+   "sum_insured": 1000000
+  }
+ },
+ "CLM033": {
+  "policy_number": "STH2402220",
+  "doc_types": {
+   "IMG_6439.jpg": "rx",
+   "IMG_9295.jpg": "id",
+   "scan_03.pdf": "discharge",
+   "scan_04.pdf": "bill",
+   "scan_05.pdf": "bill"
+  },
+  "bill": {
+   "bill_no": "APO/2026/20028",
+   "bill_date": "2026-11-13",
+   "patient": "Rekha Naidu",
+   "age": 54,
+   "admitted": "2026-11-08",
+   "discharged": "2026-11-13",
+   "room_type": "normal",
+   "room_rate": 4500,
+   "room_days": 5,
+   "lines": [
+    {
+     "item": "Room rent",
+     "amount": 22500
+    },
+    {
+     "item": "Nursing charges",
+     "amount": 4000
+    },
+    {
+     "item": "Doctor visit charges",
+     "amount": 6000
+    },
+    {
+     "item": "Surgeon fees",
+     "amount": 45000
+    },
+    {
+     "item": "Anaesthetist fees",
+     "amount": 9000
+    },
+    {
+     "item": "OT charges",
+     "amount": 18000
+    },
+    {
+     "item": "Pharmacy",
+     "amount": 13900
+    },
+    {
+     "item": "Diagnostics",
+     "amount": 2000
+    },
+    {
+     "item": "Consumables",
+     "amount": 4800
+    },
+    {
+     "item": "Telephone charges",
+     "amount": 600
+    },
+    {
+     "item": "Toiletries",
+     "amount": 600
+    },
+    {
+     "item": "Attendant charges",
+     "amount": 400
+    }
+   ],
+   "printed_total": 126800
+  },
+  "discharge": {
+   "patient": "Rekha Naidu",
+   "age": 54,
+   "admitted": "2026-11-08",
+   "discharged": "2026-11-13",
+   "diagnosis": "Inguinal hernia"
+  },
+  "id_card": {
+   "member": "Rekha Naidu",
+   "plan": "Starr Smart Health",
+   "dob": "1972-02-12",
+   "sum_insured": 500000
+  }
+ },
+ "CLM034": {
+  "policy_number": "STH2401110",
+  "doc_types": {
+   "IMG_5698.jpg": "rx",
+   "scan_02.pdf": "lab",
+   "IMG_5829.jpg": "id",
+   "IMG_3526.jpg": "discharge",
+   "scan_05.pdf": "bill"
+  },
+  "bill": {
+   "bill_no": "SUN/2026/10040",
+   "bill_date": "2026-10-11",
+   "patient": "Geeta Chauhan",
+   "age": 55,
+   "admitted": "2026-10-06",
+   "discharged": "2026-10-11",
+   "room_type": "normal",
+   "room_rate": 4200,
+   "room_days": 5,
+   "lines": [
+    {
+     "item": "Room rent",
+     "amount": 21000
+    },
+    {
+     "item": "Nursing charges",
+     "amount": 4000
+    },
+    {
+     "item": "Doctor visit charges",
+     "amount": 6000
+    },
+    {
+     "item": "Pharmacy",
+     "amount": 9500
+    },
+    {
+     "item": "Diagnostics",
+     "amount": 7400
+    },
+    {
+     "item": "Consumables",
+     "amount": 4700
+    },
+    {
+     "item": "Telephone charges",
+     "amount": 250
+    }
+   ],
+   "printed_total": 52850
+  },
+  "discharge": {
+   "patient": "Geeta Chauhan",
+   "age": 55,
+   "admitted": "2026-10-06",
+   "discharged": "2026-10-11",
+   "diagnosis": "Typhoid fever"
+  },
+  "id_card": {
+   "member": "Geeta Chauhan",
+   "plan": "Starr Smart Health",
+   "dob": "1971-04-12",
+   "sum_insured": 300000
+  }
+ },
+ "CLM035": {
+  "policy_number": "STH2403219",
+  "doc_types": {
+   "scan_01.pdf": "bill",
+   "scan_02.pdf": "lab",
+   "IMG_6642.jpg": "id",
+   "IMG_3333.jpg": "discharge",
+   "IMG_6466.jpg": "rx"
+  },
+  "bill": {
+   "bill_no": "CIT/2026/24580",
+   "bill_date": "2026-11-16",
+   "patient": "Venkat Iyer",
+   "age": 70,
+   "admitted": "2026-11-10",
+   "discharged": "2026-11-16",
+   "room_type": "normal",
+   "room_rate": 7000,
+   "room_days": 6,
+   "lines": [
+    {
+     "item": "Room rent",
+     "amount": 42000
+    },
+    {
+     "item": "Nursing charges",
+     "amount": 4800
+    },
+    {
+     "item": "Doctor visit charges",
+     "amount": 7200
+    },
+    {
+     "item": "Surgeon fees",
+     "amount": 45000
+    },
+    {
+     "item": "Anaesthetist fees",
+     "amount": 6000
+    },
+    {
+     "item": "OT charges",
+     "amount": 12000
+    },
+    {
+     "item": "Pharmacy",
+     "amount": 13700
+    },
+    {
+     "item": "Diagnostics",
+     "amount": 7900
+    },
+    {
+     "item": "Consumables",
+     "amount": 4500
+    },
+    {
+     "item": "Toiletries",
+     "amount": 250
+    }
+   ],
+   "printed_total": 143350
+  },
+  "discharge": {
+   "patient": "Venkat Iyer",
+   "age": 70,
+   "admitted": "2026-11-10",
+   "discharged": "2026-11-16",
+   "diagnosis": "Inguinal hernia"
+  },
+  "id_card": {
+   "member": "Venkat Iyer",
+   "plan": "Starr Senior Care",
+   "dob": "1956-02-14",
+   "sum_insured": 300000
+  }
+ },
+ "CLM036": {
+  "policy_number": "STH2400740",
+  "doc_types": {
+   "IMG_2968.jpg": "rx",
+   "scan_02.pdf": "bill",
+   "scan_03.pdf": "bill",
+   "IMG_6732.jpg": "discharge",
+   "IMG_8357.jpg": "id"
+  },
+  "bill": {
+   "bill_no": "SUN/2026/73252",
+   "bill_date": "2026-10-08",
+   "patient": "Prakash Bhatt",
+   "age": 50,
+   "admitted": "2026-10-06",
+   "discharged": "2026-10-08",
+   "room_type": "normal",
+   "room_rate": 3000,
+   "room_days": 2,
+   "lines": [
+    {
+     "item": "Room rent",
+     "amount": 6000
+    },
+    {
+     "item": "Nursing charges",
+     "amount": 1600
+    },
+    {
+     "item": "Doctor visit charges",
+     "amount": 2400
+    },
+    {
+     "item": "Surgeon fees",
+     "amount": 45000
+    },
+    {
+     "item": "Anaesthetist fees",
+     "amount": 6000
+    },
+    {
+     "item": "OT charges",
+     "amount": 18000
+    },
+    {
+     "item": "Pharmacy",
+     "amount": 5100
+    },
+    {
+     "item": "Diagnostics",
+     "amount": 6000
+    },
+    {
+     "item": "Consumables",
+     "amount": 4800
+    },
+    {
+     "item": "Cosmetic charges",
+     "amount": 250
+    },
+    {
+     "item": "Diet charges for attendant",
+     "amount": 600
+    }
+   ],
+   "printed_total": 95750
+  },
+  "discharge": {
+   "patient": "Prakash Bhatt",
+   "age": 50,
+   "admitted": "2026-10-06",
+   "discharged": "2026-10-08",
+   "diagnosis": "Kidney stones"
+  },
+  "id_card": {
+   "member": "Prakash Bhatt",
+   "plan": "Starr Smart Health",
+   "dob": "1976-09-22",
+   "sum_insured": 300000
+  }
+ },
+ "CLM037": {
+  "policy_number": "STH2402923",
+  "doc_types": {
+   "IMG_3170.jpg": "id",
+   "scan_02.pdf": "discharge",
+   "IMG_1052.jpg": "rx",
+   "scan_04.pdf": "bill"
+  },
+  "bill": {
+   "bill_no": "CIT/2026/31847",
+   "bill_date": "2026-11-15",
+   "patient": "Naveen Menon",
+   "age": 46,
+   "admitted": "2026-11-10",
+   "discharged": "2026-11-15",
+   "room_type": "normal",
+   "room_rate": 2100,
+   "room_days": 5,
+   "lines": [
+    {
+     "item": "Room rent",
+     "amount": 10500
+    },
+    {
+     "item": "Nursing charges",
+     "amount": 4000
+    },
+    {
+     "item": "Doctor visit charges",
+     "amount": 6000
+    },
+    {
+     "item": "Surgeon fees",
+     "amount": 25000
+    },
+    {
+     "item": "Anaesthetist fees",
+     "amount": 6000
+    },
+    {
+     "item": "OT charges",
+     "amount": 12000
+    },
+    {
+     "item": "Pharmacy",
+     "amount": 7400
+    },
+    {
+     "item": "Diagnostics",
+     "amount": 2100
+    },
+    {
+     "item": "Consumables",
+     "amount": 2500
+    },
+    {
+     "item": "Cosmetic charges",
+     "amount": 400
+    },
+    {
+     "item": "Gloves",
+     "amount": 250
+    },
+    {
+     "item": "Toiletries",
+     "amount": 400
+    }
+   ],
+   "printed_total": 76550
+  },
+  "discharge": {
+   "patient": "Naveen Menon",
+   "age": 46,
+   "admitted": "2026-11-10",
+   "discharged": "2026-11-15",
+   "diagnosis": "Inguinal hernia"
+  },
+  "id_card": {
+   "member": "Naveen Menon",
+   "plan": "Starr Smart Health",
+   "dob": "1980-08-15",
+   "sum_insured": 300000
+  }
+ },
+ "CLM038": {
+  "policy_number": "STH2402849",
+  "doc_types": {
+   "scan_01.pdf": "bill",
+   "IMG_7265.jpg": "id",
+   "IMG_3843.jpg": "rx",
+   "scan_04.pdf": "lab",
+   "scan_05.pdf": "discharge"
+  },
+  "bill": {
+   "bill_no": "LOT/2026/73979",
+   "bill_date": "2026-10-16",
+   "patient": "Mohan Agarwal",
+   "age": 65,
+   "admitted": "2026-10-15",
+   "discharged": "2026-10-16",
+   "room_type": "normal",
+   "room_rate": 9000,
+   "room_days": 1,
+   "lines": [
+    {
+     "item": "Room rent",
+     "amount": 9000
+    },
+    {
+     "item": "Nursing charges",
+     "amount": 800
+    },
+    {
+     "item": "Doctor visit charges",
+     "amount": 1200
+    },
+    {
+     "item": "Surgeon fees",
+     "amount": 35000
+    },
+    {
+     "item": "Anaesthetist fees",
+     "amount": 9000
+    },
+    {
+     "item": "OT charges",
+     "amount": 18000
+    },
+    {
+     "item": "Implants",
+     "amount": 32000
+    },
+    {
+     "item": "Pharmacy",
+     "amount": 4000
+    },
+    {
+     "item": "Diagnostics",
+     "amount": 5300
+    },
+    {
+     "item": "Consumables",
+     "amount": 2000
+    },
+    {
+     "item": "Telephone charges",
+     "amount": 1200
+    },
+    {
+     "item": "Toiletries",
+     "amount": 400
+    }
+   ],
+   "printed_total": 117900
+  },
+  "discharge": {
+   "patient": "Mohan Agarwal",
+   "age": 65,
+   "admitted": "2026-10-15",
+   "discharged": "2026-10-16",
+   "diagnosis": "Cataract"
+  },
+  "id_card": {
+   "member": "Mohan Agarwal",
+   "plan": "Starr Senior Care",
+   "dob": "1961-01-18",
+   "sum_insured": 500000
+  }
+ },
+ "CLM039": {
+  "policy_number": "STH2402035",
+  "doc_types": {
+   "scan_01.pdf": "bill",
+   "IMG_9576.jpg": "id",
+   "scan_03.pdf": "discharge",
+   "IMG_6723.jpg": "rx"
+  },
+  "bill": {
+   "bill_no": "MED/2026/97679",
+   "bill_date": "2026-11-30",
+   "patient": "Lalitha Chauhan",
+   "age": 28,
+   "admitted": "2026-11-25",
+   "discharged": "2026-11-30",
+   "room_type": "normal",
+   "room_rate": 2100,
+   "room_days": 5,
+   "lines": [
+    {
+     "item": "Room rent",
+     "amount": 10500
+    },
+    {
+     "item": "Nursing charges",
+     "amount": 4000
+    },
+    {
+     "item": "Doctor visit charges",
+     "amount": 6000
+    },
+    {
+     "item": "Surgeon fees",
+     "amount": 35000
+    },
+    {
+     "item": "Anaesthetist fees",
+     "amount": 6000
+    },
+    {
+     "item": "OT charges",
+     "amount": 12000
+    },
+    {
+     "item": "Implants",
+     "amount": 28000
+    },
+    {
+     "item": "Pharmacy",
+     "amount": 11600
+    },
+    {
+     "item": "Diagnostics",
+     "amount": 6500
+    },
+    {
+     "item": "Consumables",
+     "amount": 3400
+    },
+    {
+     "item": "Documentation charges",
+     "amount": 400
+    },
+    {
+     "item": "Admission kit",
+     "amount": 1200
+    }
+   ],
+   "printed_total": 124600
+  },
+  "discharge": {
+   "patient": "Lalitha Chauhan",
+   "age": 28,
+   "admitted": "2026-11-25",
+   "discharged": "2026-11-30",
+   "diagnosis": "Fracture of radius"
+  },
+  "id_card": {
+   "member": "Lalitha Chauhan",
+   "plan": "Starr Smart Health",
+   "dob": "1998-03-24",
+   "sum_insured": 300000
+  }
+ },
+ "CLM040": {
+  "policy_number": "STH2402590",
+  "doc_types": {
+   "scan_01.pdf": "bill",
+   "IMG_3760.jpg": "id",
+   "IMG_3993.jpg": "rx",
+   "IMG_5233.jpg": "discharge",
+   "scan_05.pdf": "bill"
+  },
+  "bill": {
+   "bill_no": "LOT/2026/85552",
+   "bill_date": "2026-11-26",
+   "patient": "Prakash Pillai",
+   "age": 64,
+   "admitted": "2026-11-25",
+   "discharged": "2026-11-26",
+   "room_type": "normal",
+   "room_rate": 5000,
+   "room_days": 1,
+   "lines": [
+    {
+     "item": "Room rent",
+     "amount": 5000
+    },
+    {
+     "item": "Nursing charges",
+     "amount": 800
+    },
+    {
+     "item": "Doctor visit charges",
+     "amount": 1200
+    },
+    {
+     "item": "Surgeon fees",
+     "amount": 35000
+    },
+    {
+     "item": "Anaesthetist fees",
+     "amount": 9000
+    },
+    {
+     "item": "OT charges",
+     "amount": 18000
+    },
+    {
+     "item": "Implants",
+     "amount": 25000
+    },
+    {
+     "item": "Pharmacy",
+     "amount": 9100
+    },
+    {
+     "item": "Diagnostics",
+     "amount": 5500
+    },
+    {
+     "item": "Consumables",
+     "amount": 4000
+    },
+    {
+     "item": "Toiletries",
+     "amount": 600
+    },
+    {
+     "item": "Telephone charges",
+     "amount": 600
+    },
+    {
+     "item": "Documentation charges",
+     "amount": 400
+    }
+   ],
+   "printed_total": 114200
+  },
+  "discharge": {
+   "patient": "Prakash Pillai",
+   "age": 64,
+   "admitted": "2026-11-25",
+   "discharged": "2026-11-26",
+   "diagnosis": "Cataract"
+  },
+  "id_card": {
+   "member": "Prakash Pillai",
+   "plan": "Starr Senior Care",
+   "dob": "1962-02-07",
+   "sum_insured": 300000
+  }
+ },
+ "CLM041": {
+  "policy_number": "STH2400185",
+  "doc_types": {
+   "scan_01.pdf": "discharge",
+   "scan_02.pdf": "bill",
+   "IMG_7489.jpg": "rx",
+   "IMG_1837.jpg": "id"
+  },
+  "bill": {
+   "bill_no": "MED/2026/92186",
+   "bill_date": "2026-11-04",
+   "patient": "Rekha Menon",
+   "age": 31,
+   "admitted": "2026-11-01",
+   "discharged": "2026-11-04",
+   "room_type": "normal",
+   "room_rate": 5000,
+   "room_days": 3,
+   "lines": [
+    {
+     "item": "Room rent",
+     "amount": 15000
+    },
+    {
+     "item": "Nursing charges",
+     "amount": 2400
+    },
+    {
+     "item": "Doctor visit charges",
+     "amount": 3600
+    },
+    {
+     "item": "Surgeon fees",
+     "amount": 25000
+    },
+    {
+     "item": "Anaesthetist fees",
+     "amount": 6000
+    },
+    {
+     "item": "OT charges",
+     "amount": 12000
+    },
+    {
+     "item": "Pharmacy",
+     "amount": 11100
+    },
+    {
+     "item": "Diagnostics",
+     "amount": 2500
+    },
+    {
+     "item": "Consumables",
+     "amount": 3500
+    },
+    {
+     "item": "Documentation charges",
+     "amount": 600
+    }
+   ],
+   "printed_total": 103700
+  },
+  "discharge": {
+   "patient": "Rekha Menon",
+   "age": 31,
+   "admitted": "2026-11-01",
+   "discharged": "2026-11-04",
+   "diagnosis": "Kidney stones"
+  },
+  "id_card": {
+   "member": "Rekha Menon",
+   "plan": "Starr Smart Health",
+   "dob": "1995-01-09",
+   "sum_insured": 500000
+  }
+ },
+ "CLM042": {
+  "policy_number": "STH2403182",
+  "doc_types": {
+   "IMG_9971.jpg": "discharge",
+   "scan_02.pdf": "lab",
+   "IMG_5703.jpg": "rx",
+   "scan_04.pdf": "bill",
+   "IMG_3463.jpg": "id"
+  },
+  "bill": {
+   "bill_no": "MED/2026/86298",
+   "bill_date": "2026-11-21",
+   "patient": "Dinesh Naidu",
+   "age": 26,
+   "admitted": "2026-11-16",
+   "discharged": "2026-11-21",
+   "room_type": "normal",
+   "room_rate": 3500,
+   "room_days": 5,
+   "lines": [
+    {
+     "item": "Room rent",
+     "amount": 17500
+    },
+    {
+     "item": "Nursing charges",
+     "amount": 4000
+    },
+    {
+     "item": "Doctor visit charges",
+     "amount": 6000
+    },
+    {
+     "item": "Surgeon fees",
+     "amount": 45000
+    },
+    {
+     "item": "Anaesthetist fees",
+     "amount": 9000
+    },
+    {
+     "item": "OT charges",
+     "amount": 12000
+    },
+    {
+     "item": "Pharmacy",
+     "amount": 5500
+    },
+    {
+     "item": "Diagnostics",
+     "amount": 6100
+    },
+    {
+     "item": "Consumables",
+     "amount": 3100
+    },
+    {
+     "item": "Admission kit",
+     "amount": 250
+    }
+   ],
+   "printed_total": 108450
+  },
+  "discharge": {
+   "patient": "Dinesh Naidu",
+   "age": 26,
+   "admitted": "2026-11-16",
+   "discharged": "2026-11-21",
+   "diagnosis": "Inguinal hernia"
+  },
+  "id_card": {
+   "member": "Dinesh Naidu",
+   "plan": "Starr Smart Health",
+   "dob": "2000-10-21",
+   "sum_insured": 500000
+  }
+ },
+ "CLM043": {
+  "policy_number": "STH2400925",
+  "doc_types": {
+   "scan_01.pdf": "bill",
+   "IMG_7677.jpg": "discharge",
+   "IMG_1817.jpg": "id",
+   "IMG_9951.jpg": "rx",
+   "scan_05.pdf": "bill",
+   "scan_06.pdf": "lab"
+  },
+  "bill": {
+   "bill_no": "APO/2026/54841",
+   "bill_date": "2026-11-24",
+   "patient": "Rekha Kulkarni",
+   "age": 62,
+   "admitted": "2026-11-23",
+   "discharged": "2026-11-24",
+   "room_type": "normal",
+   "room_rate": 7000,
+   "room_days": 1,
+   "lines": [
+    {
+     "item": "Room rent",
+     "amount": 7000
+    },
+    {
+     "item": "Nursing charges",
+     "amount": 800
+    },
+    {
+     "item": "Doctor visit charges",
+     "amount": 1200
+    },
+    {
+     "item": "Surgeon fees",
+     "amount": 35000
+    },
+    {
+     "item": "Anaesthetist fees",
+     "amount": 9000
+    },
+    {
+     "item": "OT charges",
+     "amount": 12000
+    },
+    {
+     "item": "Implants",
+     "amount": 15000
+    },
+    {
+     "item": "Pharmacy",
+     "amount": 6800
+    },
+    {
+     "item": "Diagnostics",
+     "amount": 7800
+    },
+    {
+     "item": "Consumables",
+     "amount": 1400
+    },
+    {
+     "item": "Admission kit",
+     "amount": 400
+    }
+   ],
+   "printed_total": 96400
+  },
+  "discharge": {
+   "patient": "Rekha Kulkarni",
+   "age": 62,
+   "admitted": "2026-11-23",
+   "discharged": "2026-11-24",
+   "diagnosis": "Cataract"
+  },
+  "id_card": {
+   "member": "Rekha Kulkarni",
+   "plan": "Starr Senior Care",
+   "dob": "1964-07-26",
+   "sum_insured": 500000
+  }
+ },
+ "CLM044": {
+  "policy_number": "STH2400666",
+  "doc_types": {
+   "scan_01.pdf": "lab",
+   "IMG_8188.jpg": "rx",
+   "scan_03.pdf": "bill",
+   "IMG_4411.jpg": "discharge",
+   "IMG_4575.jpg": "id",
+   "scan_06.pdf": "bill"
+  },
+  "bill": {
+   "bill_no": "SUN/2026/47827",
+   "bill_date": "2026-10-22",
+   "patient": "Venkat Pillai",
+   "age": 52,
+   "admitted": "2026-10-18",
+   "discharged": "2026-10-22",
+   "room_type": "normal",
+   "room_rate": 14000,
+   "room_days": 4,
+   "lines": [
+    {
+     "item": "Room rent",
+     "amount": 56000
+    },
+    {
+     "item": "Nursing charges",
+     "amount": 3200
+    },
+    {
+     "item": "Doctor visit charges",
+     "amount": 4800
+    },
+    {
+     "item": "Pharmacy",
+     "amount": 12900
+    },
+    {
+     "item": "Diagnostics",
+     "amount": 6800
+    },
+    {
+     "item": "Consumables",
+     "amount": 2700
+    },
+    {
+     "item": "Telephone charges",
+     "amount": 400
+    },
+    {
+     "item": "Cosmetic charges",
+     "amount": 400
+    },
+    {
+     "item": "Documentation charges",
+     "amount": 1200
+    }
+   ],
+   "printed_total": 88400
+  },
+  "discharge": {
+   "patient": "Venkat Pillai",
+   "age": 52,
+   "admitted": "2026-10-18",
+   "discharged": "2026-10-22",
+   "diagnosis": "Typhoid fever"
+  },
+  "id_card": {
+   "member": "Venkat Pillai",
+   "plan": "Starr Smart Health",
+   "dob": "1974-07-12",
+   "sum_insured": 1000000
+  }
+ },
+ "CLM045": {
+  "policy_number": "STH2400888",
+  "doc_types": {
+   "scan_01.pdf": "lab",
+   "IMG_7285.jpg": "id",
+   "IMG_7773.jpg": "rx",
+   "scan_04.pdf": "bill",
+   "IMG_9373.jpg": "discharge"
+  },
+  "bill": {
+   "bill_no": "CIT/2026/38668",
+   "bill_date": "2026-11-07",
+   "patient": "Venkat Iyer",
+   "age": 54,
+   "admitted": "2026-11-03",
+   "discharged": "2026-11-07",
+   "room_type": "normal",
+   "room_rate": 9000,
+   "room_days": 4,
+   "lines": [
+    {
+     "item": "Room rent",
+     "amount": 36000
+    },
+    {
+     "item": "Nursing charges",
+     "amount": 3200
+    },
+    {
+     "item": "Doctor visit charges",
+     "amount": 4800
+    },
+    {
+     "item": "Surgeon fees",
+     "amount": 35000
+    },
+    {
+     "item": "Anaesthetist fees",
+     "amount": 6000
+    },
+    {
+     "item": "OT charges",
+     "amount": 18000
+    },
+    {
+     "item": "Pharmacy",
+     "amount": 12000
+    },
+    {
+     "item": "Diagnostics",
+     "amount": 3700
+    },
+    {
+     "item": "Consumables",
+     "amount": 4200
+    },
+    {
+     "item": "Cosmetic charges",
+     "amount": 400
+    }
+   ],
+   "printed_total": 123300
+  },
+  "discharge": {
+   "patient": "Venkat Iyer",
+   "age": 54,
+   "admitted": "2026-11-03",
+   "discharged": "2026-11-07",
+   "diagnosis": "Kidney stones"
+  },
+  "id_card": {
+   "member": "Venkat Iyer",
+   "plan": "Starr Smart Health",
+   "dob": "1972-08-19",
+   "sum_insured": 1000000
+  }
+ },
+ "CLM046": {
+  "policy_number": "STH2400481",
+  "doc_types": {
+   "scan_01.pdf": "discharge",
+   "IMG_2547.jpg": "id",
+   "IMG_1725.jpg": "rx",
+   "scan_04.pdf": "lab",
+   "scan_05.pdf": "bill"
+  },
+  "bill": {
+   "bill_no": "LOT/2026/80413",
+   "bill_date": "2026-10-04",
+   "patient": "Arvind Saxena",
+   "age": 74,
+   "admitted": "2026-10-03",
+   "discharged": "2026-10-04",
+   "room_type": "normal",
+   "room_rate": 7000,
+   "room_days": 1,
+   "lines": [
+    {
+     "item": "Room rent",
+     "amount": 7000
+    },
+    {
+     "item": "Nursing charges",
+     "amount": 800
+    },
+    {
+     "item": "Doctor visit charges",
+     "amount": 1200
+    },
+    {
+     "item": "Surgeon fees",
+     "amount": 25000
+    },
+    {
+     "item": "Anaesthetist fees",
+     "amount": 6000
+    },
+    {
+     "item": "OT charges",
+     "amount": 18000
+    },
+    {
+     "item": "Implants",
+     "amount": 32000
+    },
+    {
+     "item": "Pharmacy",
+     "amount": 8500
+    },
+    {
+     "item": "Diagnostics",
+     "amount": 4100
+    },
+    {
+     "item": "Consumables",
+     "amount": 3300
+    },
+    {
+     "item": "Admission kit",
+     "amount": 400
+    },
+    {
+     "item": "Diet charges for attendant",
+     "amount": 400
+    }
+   ],
+   "printed_total": 106700
+  },
+  "discharge": {
+   "patient": "Arvind Saxena",
+   "age": 74,
+   "admitted": "2026-10-03",
+   "discharged": "2026-10-04",
+   "diagnosis": "Cataract"
+  },
+  "id_card": {
+   "member": "Arvind Saxena",
+   "plan": "Starr Senior Care",
+   "dob": "1952-09-07",
+   "sum_insured": 500000
+  }
+ },
+ "CLM047": {
+  "policy_number": "STH2403293",
+  "doc_types": {
+   "scan_01.pdf": "bill",
+   "scan_02.pdf": "lab",
+   "IMG_1394.jpg": "id",
+   "IMG_1387.jpg": "rx",
+   "scan_05.pdf": "discharge"
+  },
+  "bill": {
+   "bill_no": "SHR/2026/51093",
+   "bill_date": "2026-11-11",
+   "patient": "Prakash Agarwal",
+   "age": 58,
+   "admitted": "2026-11-07",
+   "discharged": "2026-11-11",
+   "room_type": "ICU",
+   "room_rate": 14000,
+   "room_days": 4,
+   "lines": [
+    {
+     "item": "Room rent",
+     "amount": 56000
+    },
+    {
+     "item": "Nursing charges",
+     "amount": 3200
+    },
+    {
+     "item": "Doctor visit charges",
+     "amount": 4800
+    },
+    {
+     "item": "Pharmacy",
+     "amount": 3100
+    },
+    {
+     "item": "Diagnostics",
+     "amount": 3900
+    },
+    {
+     "item": "Consumables",
+     "amount": 1800
+    },
+    {
+     "item": "Gloves",
+     "amount": 400
+    },
+    {
+     "item": "Attendant charges",
+     "amount": 600
+    },
+    {
+     "item": "Telephone charges",
+     "amount": 250
+    }
+   ],
+   "printed_total": 74050
+  },
+  "discharge": {
+   "patient": "Prakash Agarwal",
+   "age": 58,
+   "admitted": "2026-11-07",
+   "discharged": "2026-11-11",
+   "diagnosis": "Pneumonia"
+  },
+  "id_card": {
+   "member": "Prakash Agarwal",
+   "plan": "Starr Smart Health",
+   "dob": "1968-12-11",
+   "sum_insured": 1000000
+  }
+ },
+ "CLM048": {
+  "policy_number": "STH2402257",
+  "doc_types": {
+   "IMG_6830.jpg": "rx",
+   "IMG_6865.jpg": "id",
+   "scan_03.pdf": "bill",
+   "scan_04.pdf": "discharge",
+   "scan_05.pdf": "bill"
+  },
+  "bill": {
+   "bill_no": "APO/2026/93277",
+   "bill_date": "2026-10-07",
+   "patient": "Lalitha Agarwal",
+   "age": 31,
+   "admitted": "2026-10-03",
+   "discharged": "2026-10-07",
+   "room_type": "ICU",
+   "room_rate": 7000,
+   "room_days": 4,
+   "lines": [
+    {
+     "item": "Room rent",
+     "amount": 28000
+    },
+    {
+     "item": "Nursing charges",
+     "amount": 3200
+    },
+    {
+     "item": "Doctor visit charges",
+     "amount": 4800
+    },
+    {
+     "item": "Pharmacy",
+     "amount": 3000
+    },
+    {
+     "item": "Diagnostics",
+     "amount": 4500
+    },
+    {
+     "item": "Consumables",
+     "amount": 1800
+    },
+    {
+     "item": "Diet charges for attendant",
+     "amount": 400
+    },
+    {
+     "item": "Toiletries",
+     "amount": 250
+    },
+    {
+     "item": "Cosmetic charges",
+     "amount": 400
+    }
+   ],
+   "printed_total": 46350
+  },
+  "discharge": {
+   "patient": "Lalitha Agarwal",
+   "age": 31,
+   "admitted": "2026-10-03",
+   "discharged": "2026-10-07",
+   "diagnosis": "Pneumonia"
+  },
+  "id_card": {
+   "member": "Lalitha Agarwal",
+   "plan": "Starr Smart Health",
+   "dob": "1995-04-11",
+   "sum_insured": 500000
+  }
+ },
+ "CLM049": {
+  "policy_number": "STH2401036",
+  "doc_types": {
+   "scan_01.pdf": "lab",
+   "IMG_7595.jpg": "id",
+   "IMG_3928.jpg": "rx",
+   "scan_04.pdf": "bill",
+   "IMG_5347.jpg": "discharge"
+  },
+  "bill": {
+   "bill_no": "LOT/2026/53379",
+   "bill_date": "2026-11-19",
+   "patient": "Ramesh Pillai",
+   "age": 61,
+   "admitted": "2026-11-18",
+   "discharged": "2026-11-19",
+   "room_type": "normal",
+   "room_rate": 9000,
+   "room_days": 1,
+   "lines": [
+    {
+     "item": "Room rent",
+     "amount": 9000
+    },
+    {
+     "item": "Nursing charges",
+     "amount": 800
+    },
+    {
+     "item": "Doctor visit charges",
+     "amount": 1200
+    },
+    {
+     "item": "Surgeon fees",
+     "amount": 25000
+    },
+    {
+     "item": "Anaesthetist fees",
+     "amount": 9000
+    },
+    {
+     "item": "OT charges",
+     "amount": 18000
+    },
+    {
+     "item": "Implants",
+     "amount": 25000
+    },
+    {
+     "item": "Pharmacy",
+     "amount": 12300
+    },
+    {
+     "item": "Diagnostics",
+     "amount": 5100
+    },
+    {
+     "item": "Consumables",
+     "amount": 2100
+    },
+    {
+     "item": "Gloves",
+     "amount": 600
+    },
+    {
+     "item": "Attendant charges",
+     "amount": 600
+    },
+    {
+     "item": "Telephone charges",
+     "amount": 400
+    }
+   ],
+   "printed_total": 109100
+  },
+  "discharge": {
+   "patient": "Ramesh Joshi",
+   "age": 47,
+   "admitted": "2026-11-18",
+   "discharged": "2026-11-19",
+   "diagnosis": "Cataract"
+  },
+  "id_card": {
+   "member": "Ramesh Pillai",
+   "plan": "Starr Senior Care",
+   "dob": "1965-09-25",
+   "sum_insured": 300000
+  }
+ },
+ "CLM050": {
+  "policy_number": "STH2402664",
+  "doc_types": {
+   "scan_01.pdf": "discharge",
+   "IMG_1118.jpg": "id",
+   "scan_03.pdf": "bill",
+   "IMG_1225.jpg": "rx"
+  },
+  "bill": {
+   "bill_no": "MED/2026/38067",
+   "bill_date": "2026-11-07",
+   "patient": "Arvind Kulkarni",
+   "age": 71,
+   "admitted": "2026-11-02",
+   "discharged": "2026-11-07",
+   "room_type": "normal",
+   "room_rate": 3500,
+   "room_days": 5,
+   "lines": [
+    {
+     "item": "Room rent",
+     "amount": 17500
+    },
+    {
+     "item": "Nursing charges",
+     "amount": 4000
+    },
+    {
+     "item": "Doctor visit charges",
+     "amount": 6000
+    },
+    {
+     "item": "Pharmacy",
+     "amount": 11200
+    },
+    {
+     "item": "Diagnostics",
+     "amount": 4600
+    },
+    {
+     "item": "Consumables",
+     "amount": 2200
+    },
+    {
+     "item": "Gloves",
+     "amount": 250
+    },
+    {
+     "item": "Diet charges for attendant",
+     "amount": 250
+    },
+    {
+     "item": "Cosmetic charges",
+     "amount": 600
+    }
+   ],
+   "printed_total": 46600
+  },
+  "discharge": {
+   "patient": "Arvind Kulkarni",
+   "age": 71,
+   "admitted": "2026-11-02",
+   "discharged": "2026-11-07",
+   "diagnosis": "Typhoid fever"
+  },
+  "id_card": {
+   "member": "Arvind Kulkarni",
+   "plan": "Starr Senior Care",
+   "dob": "1955-04-03",
+   "sum_insured": 500000
+  }
+ },
+ "CLM051": {
+  "policy_number": "STH2400259",
+  "doc_types": {
+   "scan_01.pdf": "discharge",
+   "IMG_7388.jpg": "id",
+   "IMG_1846.jpg": "rx",
+   "scan_04.pdf": "bill"
+  },
+  "bill": {
+   "bill_no": "APO/2026/69675",
+   "bill_date": "2026-11-14",
+   "patient": "Venkat Das",
+   "age": 65,
+   "admitted": "2026-11-13",
+   "discharged": "2026-11-14",
+   "room_type": "normal",
+   "room_rate": 5000,
+   "room_days": 1,
+   "lines": [
+    {
+     "item": "Room rent",
+     "amount": 5000
+    },
+    {
+     "item": "Nursing charges",
+     "amount": 800
+    },
+    {
+     "item": "Doctor visit charges",
+     "amount": 1200
+    },
+    {
+     "item": "Surgeon fees",
+     "amount": 35000
+    },
+    {
+     "item": "Anaesthetist fees",
+     "amount": 9000
+    },
+    {
+     "item": "OT charges",
+     "amount": 18000
+    },
+    {
+     "item": "Implants",
+     "amount": 15000
+    },
+    {
+     "item": "Pharmacy",
+     "amount": 12400
+    },
+    {
+     "item": "Diagnostics",
+     "amount": 5400
+    },
+    {
+     "item": "Consumables",
+     "amount": 1400
+    },
+    {
+     "item": "Attendant charges",
+     "amount": 400
+    }
+   ],
+   "printed_total": 103600
+  },
+  "discharge": {
+   "patient": "Venkat Das",
+   "age": 65,
+   "admitted": "2026-11-13",
+   "discharged": "2026-11-14",
+   "diagnosis": "Cataract"
+  },
+  "id_card": {
+   "member": "Venkat Das",
+   "plan": "Starr Senior Care",
+   "dob": "1961-01-22",
+   "sum_insured": 1000000
+  }
+ },
+ "CLM052": {
+  "policy_number": "STH2401295",
+  "doc_types": {
+   "scan_01.pdf": "bill",
+   "scan_02.pdf": "lab",
+   "IMG_8065.jpg": "id",
+   "scan_04.pdf": "discharge",
+   "IMG_3925.jpg": "rx"
+  },
+  "bill": {
+   "bill_no": "MED/2026/78876",
+   "bill_date": "2026-11-21",
+   "patient": "Prakash Menon",
+   "age": 24,
+   "admitted": "2026-11-16",
+   "discharged": "2026-11-21",
+   "room_type": "normal",
+   "room_rate": 7000,
+   "room_days": 5,
+   "lines": [
+    {
+     "item": "Room rent",
+     "amount": 35000
+    },
+    {
+     "item": "Nursing charges",
+     "amount": 4000
+    },
+    {
+     "item": "Doctor visit charges",
+     "amount": 6000
+    },
+    {
+     "item": "Pharmacy",
+     "amount": 11400
+    },
+    {
+     "item": "Diagnostics",
+     "amount": 5800
+    },
+    {
+     "item": "Consumables",
+     "amount": 3500
+    },
+    {
+     "item": "Cosmetic charges",
+     "amount": 400
+    },
+    {
+     "item": "Telephone charges",
+     "amount": 600
+    }
+   ],
+   "printed_total": 66700
+  },
+  "discharge": {
+   "patient": "Prakash Menon",
+   "age": 24,
+   "admitted": "2026-11-16",
+   "discharged": "2026-11-21",
+   "diagnosis": "Pneumonia"
+  },
+  "id_card": {
+   "member": "Prakash Menon",
+   "plan": "Starr Smart Health",
+   "dob": "2002-01-07",
+   "sum_insured": 500000
+  }
+ },
+ "CLM053": {
+  "policy_number": "STH2400407",
+  "doc_types": {
+   "scan_01.pdf": "lab",
+   "scan_02.pdf": "discharge",
+   "IMG_1419.jpg": "id",
+   "scan_04.pdf": "bill",
+   "IMG_8036.jpg": "rx"
+  },
+  "bill": {
+   "bill_no": "CIT/2026/27489",
+   "bill_date": "2026-10-06",
+   "patient": "Sunita Pillai",
+   "age": 66,
+   "admitted": "2026-10-04",
+   "discharged": "2026-10-06",
+   "room_type": "normal",
+   "room_rate": 2700,
+   "room_days": 2,
+   "lines": [
+    {
+     "item": "Room rent",
+     "amount": 5400
+    },
+    {
+     "item": "Nursing charges",
+     "amount": 1600
+    },
+    {
+     "item": "Doctor visit charges",
+     "amount": 2400
+    },
+    {
+     "item": "Surgeon fees",
+     "amount": 35000
+    },
+    {
+     "item": "Anaesthetist fees",
+     "amount": 6000
+    },
+    {
+     "item": "OT charges",
+     "amount": 18000
+    },
+    {
+     "item": "Pharmacy",
+     "amount": 12300
+    },
+    {
+     "item": "Diagnostics",
+     "amount": 3800
+    },
+    {
+     "item": "Consumables",
+     "amount": 2100
+    },
+    {
+     "item": "Documentation charges",
+     "amount": 600
+    },
+    {
+     "item": "Admission kit",
+     "amount": 250
+    }
+   ],
+   "printed_total": 87450
+  },
+  "discharge": {
+   "patient": "Sunita Pillai",
+   "age": 66,
+   "admitted": "2026-10-04",
+   "discharged": "2026-10-06",
+   "diagnosis": "Kidney stones"
+  },
+  "id_card": {
+   "member": "Sunita Pillai",
+   "plan": "Starr Smart Health",
+   "dob": "1960-10-17",
+   "sum_insured": 300000
+  }
+ },
+ "CLM054": {
+  "policy_number": "STH2400777",
+  "doc_types": {
+   "scan_01.pdf": "bill",
+   "scan_02.pdf": "lab",
+   "IMG_4063.jpg": "id",
+   "scan_04.pdf": "discharge",
+   "IMG_8132.jpg": "rx"
+  },
+  "bill": {
+   "bill_no": "MED/2026/57892",
+   "bill_date": "2026-11-11",
+   "patient": "Anita Menon",
+   "age": 37,
+   "admitted": "2026-11-07",
+   "discharged": "2026-11-11",
+   "room_type": "ICU",
+   "room_rate": 12000,
+   "room_days": 4,
+   "lines": [
+    {
+     "item": "Room rent",
+     "amount": 48000
+    },
+    {
+     "item": "Nursing charges",
+     "amount": 3200
+    },
+    {
+     "item": "Doctor visit charges",
+     "amount": 4800
+    },
+    {
+     "item": "Pharmacy",
+     "amount": 4900
+    },
+    {
+     "item": "Diagnostics",
+     "amount": 4500
+    },
+    {
+     "item": "Consumables",
+     "amount": 4700
+    },
+    {
+     "item": "Documentation charges",
+     "amount": 1200
+    },
+    {
+     "item": "Diet charges for attendant",
+     "amount": 1200
+    },
+    {
+     "item": "Attendant charges",
+     "amount": 400
+    }
+   ],
+   "printed_total": 72900
+  },
+  "discharge": {
+   "patient": "Anita Menon",
+   "age": 37,
+   "admitted": "2026-11-07",
+   "discharged": "2026-11-11",
+   "diagnosis": "Pneumonia"
+  },
+  "id_card": {
+   "member": "Anita Menon",
+   "plan": "Starr Family Floater",
+   "dob": "1989-03-09",
+   "sum_insured": 500000
+  }
+ },
+ "CLM055": {
+  "policy_number": "STH2400703",
+  "doc_types": {
+   "IMG_2939.jpg": "rx",
+   "IMG_6068.jpg": "discharge",
+   "scan_03.pdf": "bill",
+   "IMG_1891.jpg": "id"
+  },
+  "bill": {
+   "bill_no": "SUN/2026/68990",
+   "bill_date": "2026-10-10",
+   "patient": "Venkat Menon",
+   "age": 46,
+   "admitted": "2026-10-04",
+   "discharged": "2026-10-10",
+   "room_type": "normal",
+   "room_rate": 4200,
+   "room_days": 6,
+   "lines": [
+    {
+     "item": "Room rent",
+     "amount": 25200
+    },
+    {
+     "item": "Nursing charges",
+     "amount": 4800
+    },
+    {
+     "item": "Doctor visit charges",
+     "amount": 7200
+    },
+    {
+     "item": "Surgeon fees",
+     "amount": 25000
+    },
+    {
+     "item": "Anaesthetist fees",
+     "amount": 9000
+    },
+    {
+     "item": "OT charges",
+     "amount": 18000
+    },
+    {
+     "item": "Pharmacy",
+     "amount": 10200
+    },
+    {
+     "item": "Diagnostics",
+     "amount": 5000
+    },
+    {
+     "item": "Consumables",
+     "amount": 3600
+    },
+    {
+     "item": "Admission kit",
+     "amount": 400
+    },
+    {
+     "item": "Documentation charges",
+     "amount": 250
+    },
+    {
+     "item": "Attendant charges",
+     "amount": 250
+    }
+   ],
+   "printed_total": 108900
+  },
+  "discharge": {
+   "patient": "Venkat Menon",
+   "age": 46,
+   "admitted": "2026-10-04",
+   "discharged": "2026-10-10",
+   "diagnosis": "Inguinal hernia"
+  },
+  "id_card": {
+   "member": "Venkat Menon",
+   "plan": "Starr Family Floater",
+   "dob": "1980-09-17",
+   "sum_insured": 500000
+  }
+ },
+ "CLM056": {
+  "policy_number": "STH2402627",
+  "doc_types": {
+   "scan_01.pdf": "lab",
+   "IMG_2867.jpg": "id",
+   "scan_03.pdf": "bill",
+   "scan_04.pdf": "discharge",
+   "IMG_5346.jpg": "rx"
+  },
+  "bill": {
+   "bill_no": "CIT/2026/30544",
+   "bill_date": "2026-11-11",
+   "patient": "Naveen Menon",
+   "age": 43,
+   "admitted": "2026-11-07",
+   "discharged": "2026-11-11",
+   "room_type": "normal",
+   "room_rate": 5400,
+   "room_days": 4,
+   "lines": [
+    {
+     "item": "Room rent",
+     "amount": 21600
+    },
+    {
+     "item": "Nursing charges",
+     "amount": 3200
+    },
+    {
+     "item": "Doctor visit charges",
+     "amount": 4800
+    },
+    {
+     "item": "Surgeon fees",
+     "amount": 45000
+    },
+    {
+     "item": "Anaesthetist fees",
+     "amount": 6000
+    },
+    {
+     "item": "OT charges",
+     "amount": 18000
+    },
+    {
+     "item": "Implants",
+     "amount": 28000
+    },
+    {
+     "item": "Pharmacy",
+     "amount": 8000
+    },
+    {
+     "item": "Diagnostics",
+     "amount": 7100
+    },
+    {
+     "item": "Consumables",
+     "amount": 1600
+    },
+    {
+     "item": "Gloves",
+     "amount": 250
+    },
+    {
+     "item": "Admission kit",
+     "amount": 250
+    }
+   ],
+   "printed_total": 143800
+  },
+  "discharge": {
+   "patient": "Naveen Menon",
+   "age": 43,
+   "admitted": "2026-11-07",
+   "discharged": "2026-11-11",
+   "diagnosis": "Fracture of radius"
+  },
+  "id_card": {
+   "member": "Naveen Menon",
+   "plan": "Starr Smart Health",
+   "dob": "1983-10-12",
+   "sum_insured": 300000
+  }
+ },
+ "CLM057": {
+  "policy_number": "STH2401480",
+  "doc_types": {
+   "IMG_7003.jpg": "rx",
+   "scan_02.pdf": "bill",
+   "IMG_6799.jpg": "discharge",
+   "IMG_4023.jpg": "id",
+   "scan_05.pdf": "lab"
+  },
+  "bill": {
+   "bill_no": "CIT/2026/27332",
+   "bill_date": "2026-10-27",
+   "patient": "Kavita Agarwal",
+   "age": 36,
+   "admitted": "2026-10-21",
+   "discharged": "2026-10-27",
+   "room_type": "normal",
+   "room_rate": 4500,
+   "room_days": 6,
+   "lines": [
+    {
+     "item": "Room rent",
+     "amount": 27000
+    },
+    {
+     "item": "Nursing charges",
+     "amount": 4800
+    },
+    {
+     "item": "Doctor visit charges",
+     "amount": 7200
+    },
+    {
+     "item": "Surgeon fees",
+     "amount": 25000
+    },
+    {
+     "item": "Anaesthetist fees",
+     "amount": 9000
+    },
+    {
+     "item": "OT charges",
+     "amount": 12000
+    },
+    {
+     "item": "Pharmacy",
+     "amount": 6100
+    },
+    {
+     "item": "Diagnostics",
+     "amount": 3200
+    },
+    {
+     "item": "Consumables",
+     "amount": 1000
+    },
+    {
+     "item": "Cosmetic charges",
+     "amount": 400
+    },
+    {
+     "item": "Toiletries",
+     "amount": 1200
+    }
+   ],
+   "printed_total": 96900
+  },
+  "discharge": {
+   "patient": "Kavita Agarwal",
+   "age": 36,
+   "admitted": "2026-10-21",
+   "discharged": "2026-10-27",
+   "diagnosis": "Acute appendicitis"
+  },
+  "id_card": {
+   "member": "Kavita Agarwal",
+   "plan": "Starr Smart Health",
+   "dob": "1990-05-09",
+   "sum_insured": 500000
+  }
+ },
+ "CLM058": {
+  "policy_number": "STH2402886",
+  "doc_types": {
+   "scan_01.pdf": "discharge",
+   "scan_02.pdf": "bill",
+   "IMG_3446.jpg": "id",
+   "IMG_5582.jpg": "rx"
+  },
+  "bill": {
+   "bill_no": "CIT/2026/41631",
+   "bill_date": "2026-10-09",
+   "patient": "Usha Joshi",
+   "age": 31,
+   "admitted": "2026-10-06",
+   "discharged": "2026-10-09",
+   "room_type": "normal",
+   "room_rate": 9000,
+   "room_days": 3,
+   "lines": [
+    {
+     "item": "Room rent",
+     "amount": 27000
+    },
+    {
+     "item": "Nursing charges",
+     "amount": 2400
+    },
+    {
+     "item": "Doctor visit charges",
+     "amount": 3600
+    },
+    {
+     "item": "Surgeon fees",
+     "amount": 25000
+    },
+    {
+     "item": "Anaesthetist fees",
+     "amount": 9000
+    },
+    {
+     "item": "OT charges",
+     "amount": 18000
+    },
+    {
+     "item": "Implants",
+     "amount": 28000
+    },
+    {
+     "item": "Pharmacy",
+     "amount": 7300
+    },
+    {
+     "item": "Diagnostics",
+     "amount": 5100
+    },
+    {
+     "item": "Consumables",
+     "amount": 4800
+    },
+    {
+     "item": "Gloves",
+     "amount": 1200
+    }
+   ],
+   "printed_total": 131400
+  },
+  "discharge": {
+   "patient": "Usha Joshi",
+   "age": 31,
+   "admitted": "2026-10-06",
+   "discharged": "2026-10-09",
+   "diagnosis": "Fracture of radius"
+  },
+  "id_card": {
+   "member": "Usha Joshi",
+   "plan": "Starr Smart Health",
+   "dob": "1995-05-02",
+   "sum_insured": 500000
+  }
+ },
+ "CLM059": {
+  "policy_number": "STH2402812",
+  "doc_types": {
+   "scan_01.pdf": "bill",
+   "IMG_1075.jpg": "rx",
+   "IMG_9856.jpg": "id",
+   "scan_04.pdf": "bill",
+   "IMG_1061.jpg": "discharge"
+  },
+  "bill": {
+   "bill_no": "APO/2026/66318",
+   "bill_date": "2026-11-20",
+   "patient": "Arvind Rao",
+   "age": 63,
+   "admitted": "2026-11-19",
+   "discharged": "2026-11-20",
+   "room_type": "normal",
+   "room_rate": 3000,
+   "room_days": 1,
+   "lines": [
+    {
+     "item": "Room rent",
+     "amount": 3000
+    },
+    {
+     "item": "Nursing charges",
+     "amount": 800
+    },
+    {
+     "item": "Doctor visit charges",
+     "amount": 1200
+    },
+    {
+     "item": "Surgeon fees",
+     "amount": 25000
+    },
+    {
+     "item": "Anaesthetist fees",
+     "amount": 6000
+    },
+    {
+     "item": "OT charges",
+     "amount": 12000
+    },
+    {
+     "item": "Implants",
+     "amount": 15000
+    },
+    {
+     "item": "Pharmacy",
+     "amount": 13500
+    },
+    {
+     "item": "Diagnostics",
+     "amount": 1700
+    },
+    {
+     "item": "Consumables",
+     "amount": 2000
+    },
+    {
+     "item": "Attendant charges",
+     "amount": 400
+    },
+    {
+     "item": "Documentation charges",
+     "amount": 250
+    },
+    {
+     "item": "Toiletries",
+     "amount": 400
+    }
+   ],
+   "printed_total": 81250
+  },
+  "discharge": {
+   "patient": "Arvind Rao",
+   "age": 63,
+   "admitted": "2026-11-19",
+   "discharged": "2026-11-20",
+   "diagnosis": "Cataract"
+  },
+  "id_card": {
+   "member": "Arvind Rao",
+   "plan": "Starr Smart Health",
+   "dob": "1963-12-25",
+   "sum_insured": 300000
+  }
+ },
+ "CLM060": {
+  "policy_number": "STH2400444",
+  "doc_types": {
+   "scan_01.pdf": "lab",
+   "scan_02.pdf": "discharge",
+   "IMG_4122.jpg": "rx",
+   "scan_04.pdf": "bill",
+   "IMG_4281.jpg": "id"
+  },
+  "bill": {
+   "bill_no": "APO/2026/60445",
+   "bill_date": "2026-10-13",
+   "patient": "Naveen Joshi",
+   "age": 64,
+   "admitted": "2026-10-12",
+   "discharged": "2026-10-13",
+   "room_type": "normal",
+   "room_rate": 9000,
+   "room_days": 1,
+   "lines": [
+    {
+     "item": "Room rent",
+     "amount": 9000
+    },
+    {
+     "item": "Nursing charges",
+     "amount": 800
+    },
+    {
+     "item": "Doctor visit charges",
+     "amount": 1200
+    },
+    {
+     "item": "Surgeon fees",
+     "amount": 45000
+    },
+    {
+     "item": "Anaesthetist fees",
+     "amount": 9000
+    },
+    {
+     "item": "OT charges",
+     "amount": 18000
+    },
+    {
+     "item": "Implants",
+     "amount": 25000
+    },
+    {
+     "item": "Pharmacy",
+     "amount": 4000
+    },
+    {
+     "item": "Diagnostics",
+     "amount": 4100
+    },
+    {
+     "item": "Consumables",
+     "amount": 3100
+    },
+    {
+     "item": "Admission kit",
+     "amount": 1200
+    },
+    {
+     "item": "Attendant charges",
+     "amount": 600
+    },
+    {
+     "item": "Telephone charges",
+     "amount": 1200
+    }
+   ],
+   "printed_total": 122200
+  },
+  "discharge": {
+   "patient": "Naveen Joshi",
+   "age": 64,
+   "admitted": "2026-10-12",
+   "discharged": "2026-10-13",
+   "diagnosis": "Cataract"
+  },
+  "id_card": {
+   "member": "Naveen Joshi",
+   "plan": "Starr Senior Care",
+   "dob": "1962-07-12",
+   "sum_insured": 500000
+  }
+ }
+}

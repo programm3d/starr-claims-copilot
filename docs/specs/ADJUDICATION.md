@@ -1,0 +1,83 @@
+# Adjudication
+
+`reference/rules_reference.py` is the executable version of this spec. It matches all 20 gold claims exactly: decision, amount, clauses, dates, diagnosis and total. The production engine must agree with it on all 60 fixtures.
+
+## Inputs
+
+- From documents: line items, room type, room rate, room days, admission, discharge, diagnosis, printed ages.
+- From the core: plan, age, sum insured, first policy start date. **The core wins over the ID card.** A difference between them is a finding.
+
+## Plan parameters
+
+| | Smart Health | Family Floater | Senior Care | Clause |
+|---|---|---|---|---|
+| Normal room, per day | 1% of sum insured | ₹6,000 | ₹5,000 | 4.1 |
+| ICU, per day | 2% of sum insured | ₹12,000 | ₹10,000 | 4.1 |
+| Cataract, per eye | ₹40,000 | ₹35,000 | ₹30,000 | 4.3 |
+| Co-pay | 10% if aged 61+ at admission | none | 20% always | 6.1 |
+
+Same for all plans: 30-day initial wait except accidents (3.1), 24-month wait for listed treatments (3.2), proportionate deduction (4.2), non-payables (5.1).
+
+Keep these in `plans.yaml` with `ruleset_version` and `effective_from`. The change request adds a claim type and a co-pay rule, so both must be data the engine evaluates, not new `if` branches.
+
+## Order of operations
+
+1. **Billed** = sum of all line items.
+2. **Waiting periods.** If admission is before first start + 24 calendar months and the diagnosis is on the 3.2 list: reject, clause 3.2. Otherwise, if admission is less than 30 days after first start and it is not an accident: reject, clause 3.1.
+3. **Non-payables** (5.1): the eight listed items pay 0.
+4. **Room rent** (4.1, 4.2): `ratio = min(1, limit / rate)`. Multiply room rent, nursing, doctor visits, surgeon, anaesthetist and OT by the ratio. **Round each line half up.** Pharmacy, implants, consumables and diagnostics are not reduced.
+5. **Cataract sub-limit** (4.3): cap the claim total.
+6. **Co-pay** (6.1) on what is left.
+7. **Sum insured** (1.3): cap the total.
+8. Round to whole rupees.
+
+Worked example, CLM010 (Family Floater, room ₹10,800, limit ₹6,000, ratio 0.5556):
+
+| Line | Billed | Payable |
+|---|---|---|
+| Room rent | 43,200 | 24,000 |
+| Nursing | 3,200 | 1,778 |
+| Doctor visits | 4,800 | 2,667 |
+| Pharmacy, diagnostics, consumables | 15,700 | 15,700 |
+| Three non-payables | 1,200 | 0 |
+| **Total** | **68,100** | **44,145** |
+
+## Decision
+
+Check in this order:
+
+1. Any fraud flag, or missing or low-confidence required data: `query`. Payable is still computed.
+2. Payable is 0: `reject`.
+3. Payable / billed ≥ `APPROVE_RATIO` (0.95): `approve`.
+4. Otherwise `partial`.
+
+`APPROVE_RATIO` is **inferred**, see DECISIONS Q2.
+
+## Clauses cited
+
+- 5.1 if any non-payable item was removed; 4.1 and 4.2 if the ratio is below 1; 4.3 only if the cap reduced the amount; 6.1 if co-pay applied.
+- On a waiting-period reject, cite only 3.1 or 3.2.
+- Fraud flags mention clause 7.4 in the reason text. Gold does not put it in `policy_clauses`.
+
+## A reason on every line
+
+Each line stores billed, payable, clause IDs and a sentence built by a template, for example: "Reduced to 55.56% because the room rate of ₹10,800 is above the ₹6,000 limit (4.1, 4.2)." Claim-level steps (cataract cap, co-pay, sum insured) are separate rows in the trace, so the column always adds up to the final amount.
+
+## What the LLM does here
+
+- **Map unfamiliar names**: "Attendant's meals" → diet charges for attendant; "ACL repair" → no 3.2 match. It returns a category from a fixed list, or `unknown`. `unknown` gives `query`. Exact and fuzzy matching runs first, so most claims never need this.
+- **Explain**: given the finished trace and the policy text, write a short summary. It must return clause IDs and verbatim quotes.
+- **Check the citation in code**: each quote must appear in that plan's wording, after whitespace is normalised, under that clause. If not, drop it and show the template sentence. Every rupee figure in the summary must appear in the trace, or the summary is dropped.
+
+Split the policy PDFs into `clauses.yaml` once (they do have a text layer), keyed by plan and clause, with page numbers.
+
+## Edge cases to test
+
+- Exactly 24 months and exactly 30 days after start; start on 29 Feb.
+- Age 60, 61 and 62. Use the core's `Age`; printed age can be one year ahead of DOB.
+- Room rate equal to the limit. ICU on each plan. A bill with both ICU and normal days (none in the pack): apply each segment's ratio to its own rent, and `query` if other lines cannot be split.
+- Room rate missing: use room rent / days. Still unknown: `query`.
+- Cataract below the cap: no 4.3. Both eyes: the cap is per eye, so `query` unless the documents clearly say bilateral.
+- Fracture within 30 days: 3.1 does not apply.
+- 5.2 exclusions (cosmetic treatment, self-inflicted injury, treatment abroad): `query` with the clause cited, never an automatic reject.
+- Stay under 24 hours (1.1): Annexure II is not supplied, so `query`.

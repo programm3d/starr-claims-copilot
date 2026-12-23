@@ -1,0 +1,48 @@
+# Starr Health Claims Copilot
+
+Reads scanned hospital claims, works out the payable amount with a policy clause on every line, flags fraud, and lets an officer approve before the decision goes to the insurer's SOAP core.
+
+**Status: specification stage.** The specs, rules reference and test fixtures exist. The app is not built or deployed yet.
+
+- Design: [ARCHITECTURE.md](ARCHITECTURE.md)
+- Discovery and rollout plan: [docs/DISCOVERY_AND_ROLLOUT.md](docs/DISCOVERY_AND_ROLLOUT.md)
+- Work plan: [docs/TASKS.md](docs/TASKS.md). Coding agents start at [AGENTS.md](AGENTS.md)
+- Decisions and open questions: [docs/DECISIONS.md](docs/DECISIONS.md)
+
+## Setup
+
+Needs Python 3.12. The scans (55 MB) are not in git; the download link is in [docs/PROBLEM_STATEMENT.md](docs/PROBLEM_STATEMENT.md).
+
+```
+cp .env.example .env                  # then fill in LLM_MODEL
+python reference/rules_reference.py   # rules check against the 20 gold claims
+python scripts/fetch_policies.py      # caches member records from the sandbox core
+```
+
+App setup will be added with task T01.
+
+## Test logins
+
+None yet. Officer accounts arrive with the workbench.
+
+## Feature status
+
+| Requirement | Status |
+|---|---|
+| M1 Discovery, architecture, rollout | Draft |
+| M2 Ingestion and extraction | Spec only |
+| M3 Adjudication | Spec and reference script; 20/20 on gold, which is also the set the rules were derived from |
+| M4 Fraud signals | Spec only |
+| M5 Officer workbench | Spec only |
+| M6 SOAP core adapter | Spec and a read-only policy fetch script |
+| M7 Change request | Waiting for the text |
+| G1 Evals, G2 audit trail | Spec only |
+| Live link | Not deployed |
+
+## AI usage log
+
+| Date | What AI did | How it was checked |
+|---|---|---|
+| 23 Dec 2026 | An AI coding agent read the claims pack, transcribed the 60 claims, and drafted the specs, rules reference, fixtures and policy fetch script | Rules run against the 20 gold claims; unclear bills re-read from the images; fetch script run against a fake core |
+
+Add a row whenever AI does a meaningful piece of work.
