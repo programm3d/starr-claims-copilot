@@ -22,6 +22,9 @@
 | D16 | Results belong to a run, not to the claim (T02, 23 Dec) | The same `claim_id` can arrive again with other files, and older results must stay explainable |
 | D17 | The API container applies migrations at startup, under a lock (T02, 23 Dec) | One command starts everything, and two containers starting together are safe |
 | D18 | `/readyz` is 503 without a live worker (T02, 23 Dec) | A site that accepts claims but never processes them is not ready |
+| D19 | RapidOCR, not Tesseract (T04, 23 Dec) | On all 286 pages, exact matches: dates 396/396 against 391, policy and bill numbers 204/204 against 202, totals 72/72 against 71, handwritten names 58/60 against 49. Its few misses were formatting (`5,300,00`), now repaired; Tesseract lost or changed digits. Tesseract was faster in that run (1.2 s against 2.2 s a page). It has a Hindi pack, so it may still be added for the Hindi bonus |
+| D20 | No background cropping or denoising before OCR (T04, 23 Dec) | Straightening alone reads every checked value |
+| D21 | Usage reporting in the OCR runtime is switched off, in the image and in code (T04, 23 Dec) | It is on by default and sends to servers outside India. With the switch, no network connection is made |
 
 Add new rows here with the date and the task.
 
@@ -46,7 +49,7 @@ Ask the organisers if there is a channel. Until then use the default.
 - SOAP responses for `SubmitClaimDecision` and `GetClaimStatus`. `Login` and `GetPolicy` worked on 23 Dec; samples are in `fixtures/core_samples/`.
 - Any `reject` against an official answer: gold has none. With real start dates nine pack claims are rejected under 3.2, and none of the gold claims is.
 - Five of the seven fraud labels. Gold confirms only CLM008 and CLM016.
-- OCR quality on Linux, LLM accuracy, cost and latency. Nothing has been measured.
+- LLM accuracy, cost and latency. Nothing has been measured.
 - Bedrock access and quotas on our AWS account.
 
 ## Walkthrough notes

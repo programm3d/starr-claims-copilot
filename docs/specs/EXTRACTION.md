@@ -6,7 +6,7 @@
 
 1. **Store** the file by SHA-256. Check the type from its bytes.
 2. **Render** each page to PNG at about 200 dpi, longest side about 2,500 px. Apply EXIF rotation. Handle several pages per PDF, though the pack has one each.
-3. **Clean** a copy for OCR: crop the photo background, deskew, light denoise. Keep the transform so boxes map back to the original.
+3. **Straighten** a copy for OCR: undo quarter turns and tilt. Keep the transform so boxes map back to the original.
 4. **OCR** locally: words with boxes and confidence.
 5. **Classify** the page: `bill`, `discharge`, `prescription`, `id`, `lab`, `other`. Keywords first (FINAL BILL, DISCHARGE SUMMARY, Member + Sum insured, MBBS + Rx, Haemoglobin). Ask the LLM only when keywords do not settle it. The brief has no lab type, so show `lab` as "other (lab report)".
 6. **Extract** with the vision LLM, one call per claim: all page images, each labelled with its page ID, into a strict schema. Every value carries its page ID and the text exactly as printed.
@@ -54,6 +54,6 @@ Every field stores `page_id`, `bbox` and `raw_text`. The box comes from matching
 - Ready within 60 s for a typical claim, with one worker and a healthy core. The brief gives no time limit, so faster is safer.
 - Kill the worker mid-claim: the claim still finishes, with no duplicate rows.
 
-## First job: choose the OCR engine
+## OCR engine
 
-Compare RapidOCR and Tesseract in the Linux container on all pages, against `fixtures/transcribed_claims.json`. Report field accuracy and seconds per page, then pick one and record it in DECISIONS. Tesseract has a Hindi language pack, which helps the bonus.
+RapidOCR, chosen by comparing both engines on all pages. Results are in DECISIONS, D19.

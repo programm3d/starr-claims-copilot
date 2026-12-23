@@ -72,7 +72,10 @@ Spec: ADJUDICATION. Plans in YAML, a trace with a reason per line, clause text s
 **Done when** it equals `reference/rules_reference.py` on all 60 fixtures, every edge case listed has a test, and the trace always adds up to the payable amount.
 
 ### T04 Rendering, OCR, classification
-Status: todo. Needs T01. Owns: `extraction/ocr`, `extraction/classify`.
+Status: done. All 286 pages sorted correctly. In the printed text, all 792 dates, IDs, totals and diagnoses, all 729 amounts and all 729 item names checked were read. Boxes checked by re-reading 561 of them on the original image. About 1 s per page on 2 cores, 1.1 GB of memory.
+How to use: `files.render(bytes)` gives pages (or raises `UnreadableFile`), `ocr.read(image)` gives words with boxes, `classify(page.text)` gives the type or `None`. Storing files and pages is left to T06. After changing any of these run `docker compose run --rm --no-deps tools pytest -m pack` (about 4 minutes, needs the claims pack).
+Watch out in T05: handwritten 1 and 7 are often confused, so OCR dates on prescriptions are not evidence. The printed names `Iyer` read as `lyer`, because the two letters look the same in this font.
+Needs T01. Owns: `extraction/files`, `extraction/ocr`, `extraction/classify`.
 Compare OCR engines first and record the choice.
 **Done when** all 286 pages are classified correctly, boxes line up with the original image, and the comparison is in DECISIONS.
 

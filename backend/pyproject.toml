@@ -5,16 +5,22 @@ requires-python = ">=3.12"
 dependencies = [
   "alembic>=1.13",
   "fastapi>=0.115",
+  "numpy>=2.1",
+  "onnxruntime>=1.20",
+  "opencv-python-headless>=4.10",
+  "pillow>=11.0",
   "psycopg[binary]>=3.2",
   "pydantic>=2.9",
   "pydantic-settings>=2.6",
+  "pypdfium2>=4.30",
   "pyyaml>=6.0",
+  "rapidocr>=3.10",
   "sqlalchemy>=2.0",
   "uvicorn[standard]>=0.32",
 ]
 
 [project.optional-dependencies]
-dev = ["httpx>=0.27", "mypy>=1.13", "pypdfium2>=4.30", "pytest>=8.3", "ruff>=0.8", "types-pyyaml>=6.0"]
+dev = ["httpx>=0.27", "mypy>=1.13", "pytest>=8.3", "ruff>=0.8", "types-pyyaml>=6.0"]
 
 [tool.ruff]
 line-length = 100
@@ -33,8 +39,9 @@ plugins = ["pydantic.mypy"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
-addopts = "-p no:cacheprovider"
+addopts = "-p no:cacheprovider -m 'not pack'"
+markers = ["pack: reads the whole claims pack, which is not in git; run with `pytest -m pack`"]
 
 [[tool.mypy.overrides]]
-module = "pypdfium2.*"
+module = ["pypdfium2.*", "rapidocr.*"]
 ignore_missing_imports = true

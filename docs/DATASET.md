@@ -64,4 +64,4 @@ Only CLM008 and CLM016 are confirmed by gold. The rest are our reading.
 
 ## OCR notes
 
-The built-in Windows OCR classified all 286 pages correctly by keyword. Printed text was mostly right; errors were dropped amounts, `00` read as `oo`, `Iyer` read as `lyer`, and the seven-digit sum insured missed on all 17 cards that have it. The arithmetic check caught every amount error. Handwriting was unreliable. This engine is not available on Linux; T04 must measure the replacement.
+The built-in Windows OCR classified all 286 pages correctly by keyword. Printed text was mostly right; errors were dropped amounts, `00` read as `oo`, `Iyer` read as `lyer`, and the seven-digit sum insured missed on all 17 cards that have it. The arithmetic check caught every amount error. Handwriting was unreliable. This engine is not available on Linux; the replacement and its results are in DECISIONS, D19.

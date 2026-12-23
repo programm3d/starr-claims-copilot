@@ -23,16 +23,30 @@ ast-serialize==0.13.1
     # via mypy
 certifi==2026.11.20
     # via
+    #   -c requirements.lock
     #   httpcore
     #   httpx
+    #   requests
+charset-normalizer==3.5.3
+    # via
+    #   -c requirements.lock
+    #   requests
 click==8.5.1
     # via
     #   -c requirements.lock
     #   uvicorn
+colorlog==6.12.0
+    # via
+    #   -c requirements.lock
+    #   rapidocr
 fastapi==0.168.4
     # via
     #   -c requirements.lock
     #   claims-copilot (pyproject.toml)
+flatbuffers==26.12.11
+    # via
+    #   -c requirements.lock
+    #   onnxruntime
 h11==0.16.0
     # via
     #   -c requirements.lock
@@ -51,6 +65,7 @@ idna==3.22
     #   -c requirements.lock
     #   anyio
     #   httpx
+    #   requests
 iniconfig==2.3.1
     # via pytest
 librt==0.17.0
@@ -69,16 +84,49 @@ mypy-extensions==1.2.0
     # via
     #   librt
     #   mypy
+numpy==2.5.5
+    # via
+    #   -c requirements.lock
+    #   claims-copilot (pyproject.toml)
+    #   onnxruntime
+    #   opencv-python-headless
+    #   rapidocr
+    #   shapely
+omegaconf==2.4.0
+    # via
+    #   -c requirements.lock
+    #   rapidocr
+onnxruntime==1.32.0
+    # via
+    #   -c requirements.lock
+    #   claims-copilot (pyproject.toml)
+opencv-python-headless==5.1.0.95
+    # via
+    #   -c requirements.lock
+    #   claims-copilot (pyproject.toml)
+    #   rapidocr
 opentelemetry-api==1.46.2
     # via
     #   -c requirements.lock
     #   fastapi
 packaging==26.4
-    # via pytest
+    # via
+    #   -c requirements.lock
+    #   onnxruntime
+    #   pytest
 pathspec==1.1.1
     # via mypy
+pillow==13.0.0
+    # via
+    #   -c requirements.lock
+    #   claims-copilot (pyproject.toml)
+    #   rapidocr
 pluggy==1.7.0
     # via pytest
+protobuf==7.37.1
+    # via
+    #   -c requirements.lock
+    #   onnxruntime
 psycopg==3.3.10
     # via
     #   -c requirements.lock
@@ -87,6 +135,10 @@ psycopg-binary==3.3.10
     # via
     #   -c requirements.lock
     #   psycopg
+pyclipper==1.4.0
+    # via
+    #   -c requirements.lock
+    #   rapidocr
 pydantic==2.14.4
     # via
     #   -c requirements.lock
@@ -104,7 +156,9 @@ pydantic-settings==2.16.4
 pygments==2.21.1
     # via pytest
 pypdfium2==5.16.0
-    # via claims-copilot (pyproject.toml)
+    # via
+    #   -c requirements.lock
+    #   claims-copilot (pyproject.toml)
 pytest==9.2.0
     # via claims-copilot (pyproject.toml)
 python-dotenv==1.2.4
@@ -116,9 +170,27 @@ pyyaml==6.0.5
     # via
     #   -c requirements.lock
     #   claims-copilot (pyproject.toml)
+    #   omegaconf
+    #   rapidocr
     #   uvicorn
+rapidocr==3.10.1
+    # via
+    #   -c requirements.lock
+    #   claims-copilot (pyproject.toml)
+requests==2.34.2
+    # via
+    #   -c requirements.lock
+    #   rapidocr
 ruff==0.17.8
     # via claims-copilot (pyproject.toml)
+shapely==2.2.0
+    # via
+    #   -c requirements.lock
+    #   rapidocr
+six==1.17.0
+    # via
+    #   -c requirements.lock
+    #   rapidocr
 sqlalchemy==2.1.10
     # via
     #   -c requirements.lock
@@ -128,6 +200,10 @@ starlette==1.11.2
     # via
     #   -c requirements.lock
     #   fastapi
+tqdm==4.70.2
+    # via
+    #   -c requirements.lock
+    #   rapidocr
 types-pyyaml==6.0.12.20261223
     # via claims-copilot (pyproject.toml)
 typing-extensions==4.16.0
@@ -151,6 +227,10 @@ typing-inspection==0.4.5
     #   fastapi
     #   pydantic
     #   pydantic-settings
+urllib3==2.8.1
+    # via
+    #   -c requirements.lock
+    #   requests
 uvicorn==0.58.0
     # via
     #   -c requirements.lock

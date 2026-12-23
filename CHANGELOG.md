@@ -4,6 +4,7 @@ Newest first. For rule changes give the ruleset version, effective date, who ask
 
 ## Unreleased
 
+- Local page reading: PDF and photo rendering, OCR with word positions, page sorting.
 - Database schema, job queue with leases and retries, append-only audit log, worker heartbeat in `/readyz`.
 - Fraud signals: duplicate bills, impossible dates, total mismatch, name or age mismatch.
 - Member records from the sandbox core. Gold stays 20/20 with real policy start dates.

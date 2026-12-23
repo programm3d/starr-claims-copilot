@@ -38,7 +38,7 @@ None yet. Officer accounts arrive with the workbench.
 | Requirement | Status |
 |---|---|
 | M1 Discovery, architecture, rollout | Draft |
-| M2 Ingestion and extraction | Job queue with retries and crash recovery built and tested. Document reading not started |
+| M2 Ingestion and extraction | Job queue with retries and crash recovery built and tested. Pages are read and sorted locally (286 of 286 correct); picking out the fields comes next |
 | M3 Adjudication | Rules engine built and tested, not connected to documents yet. 20/20 on gold, which is also the set the rules were derived from. LLM clause explanations not started |
 | M4 Fraud signals | Checks built and tested on transcribed claims, not connected to documents yet. All 7 suspicious pack claims flagged, no false alarms on the other 53; gold confirms 2 of the 7 |
 | M5 Officer workbench | Spec only |
@@ -58,5 +58,6 @@ None yet. Officer accounts arrive with the workbench.
 | 23 Dec 2026 | An AI coding agent wrote the rules engine (T03) and its tests | 994 tests; equal to the reference on all 60 claims; 8 deliberate breakages all caught by the tests |
 | 23 Dec 2026 | An AI coding agent wrote the fraud checks (T07) and their tests | All 60 pack claims in both arrival orders; 13 deliberate breakages, 12 caught at first and a test added for the other |
 | 23 Dec 2026 | An AI coding agent wrote the database schema, job queue and audit log (T02) and their tests | Tests on real Postgres including a killed worker process; 11 deliberate breakages all caught; outage tests on the full stack |
+| 23 Dec 2026 | An AI coding agent compared two OCR engines and wrote page reading and sorting (T04) | Every page of the pack against the checked transcription; boxes viewed on the originals; 17 deliberate breakages all caught; network traffic checked |
 
 Add a row whenever AI does a meaningful piece of work.

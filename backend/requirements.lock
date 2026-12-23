@@ -11,26 +11,61 @@ anyio==4.16.0
     #   fastapi
     #   starlette
     #   watchfiles
+certifi==2026.11.20
+    # via requests
+charset-normalizer==3.5.3
+    # via requests
 click==8.5.1
     # via uvicorn
+colorlog==6.12.0
+    # via rapidocr
 fastapi==0.168.4
     # via claims-copilot (pyproject.toml)
+flatbuffers==26.12.11
+    # via onnxruntime
 h11==0.16.0
     # via uvicorn
 httptools==0.9.0
     # via uvicorn
 idna==3.22
-    # via anyio
+    # via
+    #   anyio
+    #   requests
 mako==1.4.3
     # via alembic
 markupsafe==3.0.4
     # via mako
+numpy==2.5.5
+    # via
+    #   claims-copilot (pyproject.toml)
+    #   onnxruntime
+    #   opencv-python-headless
+    #   rapidocr
+    #   shapely
+omegaconf==2.4.0
+    # via rapidocr
+onnxruntime==1.32.0
+    # via claims-copilot (pyproject.toml)
+opencv-python-headless==5.1.0.95
+    # via
+    #   claims-copilot (pyproject.toml)
+    #   rapidocr
 opentelemetry-api==1.46.2
     # via fastapi
+packaging==26.4
+    # via onnxruntime
+pillow==13.0.0
+    # via
+    #   claims-copilot (pyproject.toml)
+    #   rapidocr
+protobuf==7.37.1
+    # via onnxruntime
 psycopg==3.3.10
     # via claims-copilot (pyproject.toml)
 psycopg-binary==3.3.10
     # via psycopg
+pyclipper==1.4.0
+    # via rapidocr
 pydantic==2.14.4
     # via
     #   claims-copilot (pyproject.toml)
@@ -40,6 +75,8 @@ pydantic-core==2.50.5
     # via pydantic
 pydantic-settings==2.16.4
     # via claims-copilot (pyproject.toml)
+pypdfium2==5.16.0
+    # via claims-copilot (pyproject.toml)
 python-dotenv==1.2.4
     # via
     #   pydantic-settings
@@ -47,13 +84,25 @@ python-dotenv==1.2.4
 pyyaml==6.0.5
     # via
     #   claims-copilot (pyproject.toml)
+    #   omegaconf
+    #   rapidocr
     #   uvicorn
+rapidocr==3.10.1
+    # via claims-copilot (pyproject.toml)
+requests==2.34.2
+    # via rapidocr
+shapely==2.2.0
+    # via rapidocr
+six==1.17.0
+    # via rapidocr
 sqlalchemy==2.1.10
     # via
     #   claims-copilot (pyproject.toml)
     #   alembic
 starlette==1.11.2
     # via fastapi
+tqdm==4.70.2
+    # via rapidocr
 typing-extensions==4.16.0
     # via
     #   alembic
@@ -72,6 +121,8 @@ typing-inspection==0.4.5
     #   fastapi
     #   pydantic
     #   pydantic-settings
+urllib3==2.8.1
+    # via requests
 uvicorn==0.58.0
     # via claims-copilot (pyproject.toml)
 uvloop==0.24.0

@@ -1,5 +1,7 @@
 FROM python:3.12-slim-bookworm AS base
 ENV PYTHONUNBUFFERED=1 PYTHONDONTWRITEBYTECODE=1 PIP_NO_CACHE_DIR=1 PIP_DISABLE_PIP_VERSION_CHECK=1
+# The OCR runtime reports usage to its maker abroad unless told not to.
+ENV ORT_DISABLE_TELEMETRY=1
 WORKDIR /srv/backend
 COPY backend/requirements.lock .
 RUN pip install -r requirements.lock

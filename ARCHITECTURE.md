@@ -30,7 +30,7 @@ One claim moves through named steps: `download → classify → extract → poli
 | API and worker | Python 3.12, FastAPI, SQLAlchemy 2, Alembic, Pydantic 2 | One language for OCR, rules, evals |
 | Database and queue | Postgres 16, jobs table with `FOR UPDATE SKIP LOCKED` | One stateful service; job, data and audit commit together |
 | Files | Local volume behind a small `Storage` interface | On-prem ready; S3 Mumbai can be added later |
-| OCR | Local engine in the container, chosen in T04 (RapidOCR or Tesseract) | Word boxes for highlights; works offline |
+| OCR | RapidOCR, inside the container. Needs about 1.1 GB of memory in the worker | Word boxes for highlights; works offline |
 | LLM | A vision-capable model on Amazon Bedrock, India profile, set by `LLM_MODEL` | Vision and structured output, processed in India |
 | UI | React, Vite, TypeScript | Static build |
 | Deploy | Docker Compose with Caddy for TLS, one VM in Mumbai | The same Compose file is the on-prem bonus |
@@ -55,7 +55,7 @@ Status: this is the design. Only the skeleton is built; README has the feature s
 backend/app/
   api/            routes: eval hook, claims, decisions, metrics, chat
   domain/         pure models: Claim, Bill, LineItem, Finding, Adjudication
-  extraction/     classify, ocr, llm, reconcile, evidence
+  extraction/     files, ocr, classify, llm, reconcile, evidence
   rules/          engine.py, plans.yaml, clauses.yaml     (no I/O)
   fraud/          signals.py                              (no I/O)
   core_adapter/   client, session, faults, outbox, reconcile
@@ -110,7 +110,7 @@ Defined in `backend/app/db/models.py`. Everything read from documents belongs to
 |---|---|
 | VM, database, files, backups, logs | AWS Mumbai (`ap-south-1`) |
 | LLM processing | The `in.` inference profile in `LLM_MODEL`, called from `ap-south-1`. AWS lists only Mumbai and Hyderabad as destinations |
-| OCR | Inside our container |
+| OCR | Inside our container, with the runtime's usage reporting switched off |
 | Core | Starr's own endpoint |
 
 Checked on 23 Dec 2026 against the AWS model card for the chosen model.
