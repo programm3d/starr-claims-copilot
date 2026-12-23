@@ -9,7 +9,8 @@ from app.rules.ruleset import load_yaml
 
 
 def _key(name: str) -> str:
-    return " ".join(re.findall(r"[a-z0-9]+", name.lower().replace(".", "")))
+    """Ignores case, punctuation and spaces: OCR often joins words."""
+    return "".join(re.findall(r"[a-z0-9]+", name.lower()))
 
 
 def _index[E: StrEnum](section: str, enum: type[E]) -> dict[str, E]:
@@ -37,3 +38,20 @@ def item_category(name: str) -> Category:
 
 def condition(diagnosis: str) -> Condition:
     return _conditions().get(_key(diagnosis), Condition.UNKNOWN)
+
+
+@lru_cache
+def _spellings() -> dict[str, str]:
+    data = load_yaml("catalog.yaml")
+    return {
+        _key(name): name
+        for section in ("items", "conditions")
+        for names in data[section].values()
+        for name in names
+    }
+
+
+def known_spelling(name: str) -> str | None:
+    """Puts back the spaces in a known name. Text that already has them stays as printed."""
+    known = _spellings().get(_key(name))
+    return known if known and len(known.split()) > len(name.split()) else None

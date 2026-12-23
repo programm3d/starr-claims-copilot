@@ -52,6 +52,7 @@ class PageText:
     quarter_turns: int
     """Counter-clockwise quarter turns that make the page upright."""
     tilt: float
+    """Degrees of counter-clockwise turn that make the text level, after the quarter turns."""
 
     @cached_property
     def lines(self) -> list[str]:
@@ -124,7 +125,8 @@ def _read_turned(image: Image, turns: int) -> tuple[PageText, bool]:
 
     words: list[Word] = []
     wide = tall = 0
-    for number, (corners, parts) in enumerate(_recognise(straight)):
+    found = _recognise(straight)
+    for number, (corners, parts) in enumerate(found):
         # Sideways text can be read well too, so the direction on the page has to be checked.
         across, down = np.ptp(corners, axis=0)
         characters = sum(len(text) for text, _, _ in parts)
@@ -137,8 +139,15 @@ def _read_turned(image: Image, turns: int) -> tuple[PageText, bool]:
                 right, bottom = np.clip(points[:, :2].max(axis=0), 0, (width, height))
                 box = Box(round(left), round(top), round(right), round(bottom))
                 words.append(Word(cleaned, box, round(float(confidence), 3), number))
-    page = PageText(tuple(words), turns, tilt)
+    page = PageText(tuple(words), turns, tilt + _slope([corners for corners, _ in found]))
     return page, wide > tall and page.confidence >= LEGIBLE
+
+
+def _slope(boxes: list[NDArray[np.float64]]) -> float:
+    """Degrees by which the found lines still slope: on photos of cards, frames hide the tilt."""
+    edges = [box[1] - box[0] for box in boxes]
+    long = [(dx, dy) for dx, dy in edges if dx > 100 and abs(dy) < dx / 3]
+    return float(np.degrees(np.arctan(np.median([dy / dx for dx, dy in long])))) if long else 0.0
 
 
 def _quarter_turns(width: int, height: int, turns: int) -> NDArray[np.float64]:

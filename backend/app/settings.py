@@ -1,5 +1,6 @@
 """All configuration, read from the environment. See .env.example."""
 
+from decimal import Decimal
 from functools import lru_cache
 from typing import Literal, Self
 
@@ -29,6 +30,11 @@ class Settings(BaseSettings):
     llm_provider: Literal["bedrock", "none"] = "none"
     aws_region: str = "ap-south-1"
     llm_model: str = ""
+    llm_effort: Literal["", "low", "medium", "high"] = "low"
+    """How much the model thinks before it copies. Empty leaves it to the model."""
+    llm_usd_per_m_input: Decimal | None = None
+    llm_usd_per_m_output: Decimal | None = None
+    usd_inr: Decimal | None = None
 
     @model_validator(mode="after")
     def _check_residency_and_secrets(self) -> Self:

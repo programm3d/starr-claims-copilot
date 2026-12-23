@@ -55,11 +55,11 @@ Status: this is the design. Only the skeleton is built; README has the feature s
 backend/app/
   api/            routes: eval hook, claims, decisions, metrics, chat
   domain/         pure models: Claim, Bill, LineItem, Finding, Adjudication
-  extraction/     files, ocr, classify, llm, reconcile, evidence
+  extraction/     files, ocr, classify, labels (from OCR), vision (from the LLM), parse, reconcile, prompts/
   rules/          engine.py, plans.yaml, clauses.yaml     (no I/O)
   fraud/          signals.py                              (no I/O)
   core_adapter/   client, session, faults, outbox, reconcile
-  llm/            provider interface, bedrock, disabled, prompts/
+  llm/            interface, Bedrock client, India check
   jobs/           queue, worker, steps
   audit/
   db/             models, migrations
@@ -126,8 +126,9 @@ Fallback if Bedrock access does not come through: `LLM_PROVIDER=none` (OCR only)
 ## Calling the LLM
 
 - SDK: `boto3`, client `bedrock-runtime` in `ap-south-1`, Converse API. This keeps the code independent of the model vendor. Check the AWS docs before writing calls.
-- Ask for JSON that follows a schema, using whichever structured output method Converse supports for the chosen model (confirm in T05). Do not send `temperature` or `topP`; some models reject them.
+- Ask for JSON that follows a schema, with `outputConfig.textFormat` in Converse. A new schema can take up to about 90 seconds on first use. Do not send `temperature` or `topP`; some models reject them.
 - Check `stopReason` before reading content. Validate with Pydantic anyway.
+- `LLM_EFFORT` sets how much the model thinks. Compare settings and models in the evals.
 - Record model ID, prompt version, tokens, latency and rupee cost on every call. Take prices from the Bedrock pricing page into config; do not hardcode from memory.
 - Start with one model everywhere. Try a smaller model on extraction only once evals exist to show it holds up.
 

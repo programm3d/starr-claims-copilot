@@ -4,6 +4,8 @@ Newest first. For rule changes give the ruleset version, effective date, who ask
 
 ## Unreleased
 
+- Field and bill line extraction from OCR and an LLM, compared and settled with evidence for each value. The LLM client refuses models that can run outside India.
+- Fixed: a misread year in an admission date could raise a false age mismatch.
 - Local page reading: PDF and photo rendering, OCR with word positions, page sorting.
 - Database schema, job queue with leases and retries, append-only audit log, worker heartbeat in `/readyz`.
 - Fraud signals: duplicate bills, impossible dates, total mismatch, name or age mismatch.

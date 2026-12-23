@@ -9,20 +9,23 @@
 3. **Straighten** a copy for OCR: undo quarter turns and tilt. Keep the transform so boxes map back to the original.
 4. **OCR** locally: words with boxes and confidence.
 5. **Classify** the page: `bill`, `discharge`, `prescription`, `id`, `lab`, `other`. Keywords first (FINAL BILL, DISCHARGE SUMMARY, Member + Sum insured, MBBS + Rx, Haemoglobin). Ask the LLM only when keywords do not settle it. The brief has no lab type, so show `lab` as "other (lab report)".
-6. **Extract** with the vision LLM, one call per claim: all page images, each labelled with its page ID, into a strict schema. Every value carries its page ID and the text exactly as printed.
+6. **Extract** with the vision LLM, one call per ten pages: page images turned upright, longest side 1,600 px, each labelled with its page ID, into a strict schema. Every value carries its page ID and the text exactly as printed.
 7. **Extract** the same fields from OCR with label rules.
 8. **Reconcile** and attach evidence.
 
-Send the LLM the original image, not OCR text, so the two readings are independent.
+Send the LLM the image, not OCR text, so the two readings are independent.
 
 ## Reconciling
 
 | Situation | Result |
 |---|---|
 | LLM and OCR agree | High confidence |
-| They differ and arithmetic settles it (lines add to total, rate × days = room rent) | Take the consistent one, medium confidence |
+| Bill amounts differ, and exactly one mix of the values read adds up to a total that was read | Take it, medium confidence |
+| A name, date or policy number differs, and only one reading is also printed on another page | Take it, medium confidence |
 | Only one has a value | Take it, medium. Low if the page was hard to read |
-| They differ and nothing settles it | Re-read a crop at higher resolution once, then low confidence |
+| They differ and nothing settles it | OCR reads a smoothed copy of the page once. If that agrees with the LLM, medium; otherwise low |
+| OCR reads its own value twice | The LLM cannot overrule it. Low confidence, so an officer looks |
+| Only OCR read the bill and it does not add up | Read again. The same result is a real mismatch; a different one is a doubt |
 | A required field is low or missing | Finding, and `query` |
 
 Checks that cost nothing: lines add to the total; room rate × days = room rent; days = discharge − admission; bill dates = discharge dates; policy number matches the request and `STH\d{7}`.

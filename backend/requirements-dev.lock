@@ -21,6 +21,15 @@ anyio==4.16.0
     #   watchfiles
 ast-serialize==0.13.1
     # via mypy
+boto3==1.45.7
+    # via
+    #   -c requirements.lock
+    #   claims-copilot (pyproject.toml)
+botocore==1.45.7
+    # via
+    #   -c requirements.lock
+    #   boto3
+    #   s3transfer
 certifi==2026.11.20
     # via
     #   -c requirements.lock
@@ -68,6 +77,11 @@ idna==3.22
     #   requests
 iniconfig==2.3.1
     # via pytest
+jmespath==1.1.0
+    # via
+    #   -c requirements.lock
+    #   boto3
+    #   botocore
 librt==0.17.0
     # via mypy
 mako==1.4.3
@@ -161,6 +175,10 @@ pypdfium2==5.16.0
     #   claims-copilot (pyproject.toml)
 pytest==9.2.0
     # via claims-copilot (pyproject.toml)
+python-dateutil==4.0.0
+    # via
+    #   -c requirements.lock
+    #   botocore
 python-dotenv==1.2.4
     # via
     #   -c requirements.lock
@@ -183,6 +201,10 @@ requests==2.34.2
     #   rapidocr
 ruff==0.17.8
     # via claims-copilot (pyproject.toml)
+s3transfer==0.19.5
+    # via
+    #   -c requirements.lock
+    #   boto3
 shapely==2.2.0
     # via
     #   -c requirements.lock
@@ -227,9 +249,14 @@ typing-inspection==0.4.5
     #   fastapi
     #   pydantic
     #   pydantic-settings
+tzdata==2026.6
+    # via
+    #   -c requirements.lock
+    #   python-dateutil
 urllib3==2.8.1
     # via
     #   -c requirements.lock
+    #   botocore
     #   requests
 uvicorn==0.58.0
     # via

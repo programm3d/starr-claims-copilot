@@ -11,6 +11,12 @@ anyio==4.16.0
     #   fastapi
     #   starlette
     #   watchfiles
+boto3==1.45.7
+    # via claims-copilot (pyproject.toml)
+botocore==1.45.7
+    # via
+    #   boto3
+    #   s3transfer
 certifi==2026.11.20
     # via requests
 charset-normalizer==3.5.3
@@ -31,6 +37,10 @@ idna==3.22
     # via
     #   anyio
     #   requests
+jmespath==1.1.0
+    # via
+    #   boto3
+    #   botocore
 mako==1.4.3
     # via alembic
 markupsafe==3.0.4
@@ -77,6 +87,8 @@ pydantic-settings==2.16.4
     # via claims-copilot (pyproject.toml)
 pypdfium2==5.16.0
     # via claims-copilot (pyproject.toml)
+python-dateutil==4.0.0
+    # via botocore
 python-dotenv==1.2.4
     # via
     #   pydantic-settings
@@ -91,6 +103,8 @@ rapidocr==3.10.1
     # via claims-copilot (pyproject.toml)
 requests==2.34.2
     # via rapidocr
+s3transfer==0.19.5
+    # via boto3
 shapely==2.2.0
     # via rapidocr
 six==1.17.0
@@ -121,8 +135,12 @@ typing-inspection==0.4.5
     #   fastapi
     #   pydantic
     #   pydantic-settings
+tzdata==2026.6
+    # via python-dateutil
 urllib3==2.8.1
-    # via requests
+    # via
+    #   botocore
+    #   requests
 uvicorn==0.58.0
     # via claims-copilot (pyproject.toml)
 uvloop==0.24.0

@@ -26,6 +26,11 @@
 | D20 | No background cropping or denoising before OCR (T04, 23 Dec) | Straightening alone reads every checked value |
 | D21 | Usage reporting in the OCR runtime is switched off, in the image and in code (T04, 23 Dec) | It is on by default and sends to servers outside India. With the switch, no network connection is made |
 | D22 | OCR reads one piece of text at a time with little padding (T04, 23 Dec) | About 20% faster than the default. Printed text is read equally well and handwritten dates better (54 of 60, was 40). Forcing memory back to the system saves another 0.2 GB but makes reading up to half slower, so it is not used |
+| D23 | OCR label rules and the LLM fill the same form with the text as printed; one set of parsers reads both (T05, 23 Dec) | The two readings stay independent and are compared like for like. OCR alone is enough for every printed field in the pack |
+| D24 | If OCR reads a value the same way twice, the LLM cannot overrule it, even when its value fits the other pages or the total (T05, 23 Dec) | A model may "correct" a tampered date or total. Such a difference goes to an officer |
+| D25 | One reader alone gives medium confidence; low only if OCR was unsure of a word that matters. An unsure room rate is accepted when rate × days equals the printed rent (T05, 23 Dec) | Otherwise 32 of 60 claims went to an officer over a faint "@" or "x" |
+| D26 | A doubtful admission date is not used to judge ages, and years outside 1900 to 2099 are not dates (T05, 23 Dec) | A misread year made every age look wrong and raised a false fraud flag |
+| D27 | OCR words of all pages are saved in `fixtures/ocr_words.json.gz` (T05, 23 Dec) | The scans are not in git, so CI can test extraction to decision without them. The data is synthetic |
 
 Add new rows here with the date and the task.
 

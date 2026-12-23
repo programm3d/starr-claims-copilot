@@ -16,7 +16,9 @@ import pytest
 
 from app.extraction import ocr
 from app.extraction.classify import classify
+from app.extraction.extract import PageInput, extract
 from app.extraction.files import render
+from tools.save_ocr import load
 
 REPO = Path(__file__).parents[3]
 CLAIMS = REPO / "1797832538736-starr_claims_v1" / "claims"
@@ -164,3 +166,36 @@ def test_printed_values_are_read(results: list[Result]) -> None:
     assert found["key"] == total["key"]
     assert found["amount"] >= total["amount"] - 2
     assert found["item"] >= total["item"] - 2
+
+
+def extract_one(claim: str) -> tuple[str, list[tuple[str, int, int, bool]], list[str], str | None]:
+    pages = []
+    for name in FIXTURE[claim]["doc_types"]:
+        (page,) = render((CLAIMS / claim / name).read_bytes())
+        pages.append(PageInput(name, page.image, ocr.read(page.image)))
+    found = extract(FIXTURE[claim]["policy_number"], pages, None).result
+    bills = [
+        (b.bill_no or "", int(b.line_total), int(b.printed_total or 0), b.amounts_agree)
+        for b in found.bills
+    ]
+    return claim, bills, [i.code for i in found.issues], found.diagnosis
+
+
+def test_extraction_from_images_with_a_real_second_look() -> None:
+    """Includes both claims whose lines do not add up, which OCR has to read twice."""
+    claims = ["CLM001", "CLM008", "CLM016", "CLM023", "CLM041", "CLM007", "CLM033", "CLM060"]
+    with readers() as pool:
+        for claim, bills, issues, diagnosis in pool.map(extract_one, claims):
+            bill = FIXTURE[claim]["bill"]
+            lines = sum(row["amount"] for row in bill["lines"])
+            assert bills == [(bill["bill_no"], lines, bill["printed_total"], True)], claim
+            assert issues == [], claim
+            assert diagnosis == FIXTURE[claim]["discharge"]["diagnosis"]
+
+
+def test_saved_words_are_up_to_date(results: list[Result]) -> None:
+    """If this fails after changing the OCR, run `python -m tools.save_ocr`."""
+    saved = load()
+    assert [
+        (r.claim, r.name) for r in results if squash(saved[f"{r.claim}/{r.name}"].text) != r.text
+    ] == []

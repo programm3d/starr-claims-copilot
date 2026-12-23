@@ -4,6 +4,7 @@ version = "0.1.0"
 requires-python = ">=3.12"
 dependencies = [
   "alembic>=1.13",
+  "boto3>=1.45",
   "fastapi>=0.115",
   "numpy>=2.1",
   "onnxruntime>=1.20",
@@ -43,5 +44,5 @@ addopts = "-p no:cacheprovider -m 'not pack'"
 markers = ["pack: reads the whole claims pack, which is not in git; run with `pytest -m pack`"]
 
 [[tool.mypy.overrides]]
-module = ["pypdfium2.*", "rapidocr.*"]
+module = ["boto3.*", "botocore.*", "pypdfium2.*", "rapidocr.*"]
 ignore_missing_imports = true

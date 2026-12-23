@@ -80,7 +80,8 @@ Compare OCR engines first and record the choice.
 **Done when** all 286 pages are classified correctly, boxes line up with the original image, and the comparison is in DECISIONS.
 
 ### T05 LLM extraction and reconciling
-Status: todo. Needs T02, T04. Owns: `llm/`, the rest of `extraction/`.
+Status: done, except that no live LLM call has been made (needs T00 Bedrock access). With OCR alone, all 20 gold claims and all 60 transcribed claims give the expected decision, amount and clauses; the pack was also used to write the readers, so new layouts are not proven. A non-India model is refused. 4,800 random single misreadings led to no silent wrong answer. Needs T02, T04. Owns: `llm/`, the rest of `extraction/`.
+Left for T06: call `app.extraction.extract.extract`, save its values, lines and replies, call `create_llm` at worker start, and check the 60-second and worker-kill targets on the full pipeline. Left for T10: measure the LLM's accuracy, cost and time.
 Bedrock provider with the India check, a `none` provider, schema, prompts, reconciling, evidence.
 **Done when** it meets the targets in EXTRACTION, a non-India model ID is refused, and claims still process with `LLM_PROVIDER=none`.
 

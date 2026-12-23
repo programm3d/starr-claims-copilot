@@ -298,3 +298,23 @@ def test_odd_bill_and_lab_dates_are_only_info() -> None:
 def test_nothing_readable_does_not_crash_or_accuse() -> None:
     result = run(readings=(), bills=())
     assert (result.flags, result.patient_name, result.admitted) == ((), None, None)
+
+
+def test_a_doubtful_admission_date_accuses_nobody() -> None:
+    """Its year may be misread, which would make any age look wrong."""
+    misread = Reading(
+        source=Source.BILL, age=52, admitted=date(2046, 11, 21), doubtful=frozenset({"admitted"})
+    )
+    card = Reading(source=Source.ID_CARD, birth_year=1974)
+    base = {
+        "claim_id": "A",
+        "policy_number": "P",
+        "received_at": datetime(2026, 12, 1, tzinfo=UTC),
+        "bills": (),
+    }
+    alone = check(ClaimEvidence.model_validate(base | {"readings": (misread, card)}))
+    assert alone.flags == ()
+    sure = Reading(source=Source.DISCHARGE, age=52, admitted=date(2026, 11, 21))
+    both = check(ClaimEvidence.model_validate(base | {"readings": (misread, sure, card)}))
+    assert both.flags == ()
+    assert both.admitted == date(2026, 11, 21)

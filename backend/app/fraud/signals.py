@@ -57,7 +57,10 @@ def check(evidence: ClaimEvidence) -> FraudResult:
     admitted, discharged = _check_dates(evidence, bills, report)
     _check_duplicates(evidence, bills, admitted, discharged, report)
     _check_totals(bills, report)
-    name = _check_identity(evidence.readings, admitted, report)
+    certain = any(
+        r.admitted == admitted and "admitted" not in r.doubtful for r in evidence.readings
+    )
+    name = _check_identity(evidence.readings, admitted if certain else None, report)
     raised = {f.code for f in report.findings if f.severity is Severity.FLAG}
     return FraudResult(
         flags=tuple(flag for flag in FraudFlag if flag.value in raised),
@@ -166,7 +169,10 @@ def _check_dates(
 ) -> tuple[date | None, date | None]:
     """Returns the stay to use for the rest of the claim."""
     stays = [r for source in STAY_SOURCES for r in evidence.readings if r.source is source]
-    admitted = next((r.admitted for r in stays if r.admitted), None)
+    # A date in doubt is used only if no page shows a certain one.
+    by_admitted = sorted(stays, key=lambda r: "admitted" in r.doubtful)
+    by_discharged = sorted(stays, key=lambda r: "discharged" in r.doubtful)
+    admitted = next((r.admitted for r in by_admitted if r.admitted), None)
     impossible = [r for r in stays if _impossible(r)]
     surely = [r for r in impossible if not r.doubtful & {"admitted", "discharged"}]
 
@@ -187,10 +193,10 @@ def _check_dates(
         days = next((b.room_days for b in bills if b.room_days), None)
         if admitted and days:
             return admitted, admitted + timedelta(days=days)
-        possible = (r.discharged for r in stays if r.discharged and r not in impossible)
+        possible = (r.discharged for r in by_discharged if r.discharged and r not in impossible)
         return admitted, next(possible, None)
 
-    discharged = next((r.discharged for r in stays if r.discharged), None)
+    discharged = next((r.discharged for r in by_discharged if r.discharged), None)
     if (
         len({r.admitted for r in stays if r.admitted}) > 1
         or len({r.discharged for r in stays if r.discharged}) > 1
