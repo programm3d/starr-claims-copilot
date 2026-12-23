@@ -107,3 +107,18 @@ def test_small_ones() -> None:
     assert parse.policy_number("STH240007") is None
     assert parse.bill_number("APO/2026/ 17113") == "APO/2026/17113"
     assert parse.item("3. Nursingcharges") == "Nursing charges"
+
+
+def test_two_digit_birth_years_are_in_the_past() -> None:
+    assert parse.birth_day("02/01/57") == date(1957, 1, 2)
+    assert parse.birth_day("02/01/2057") == date(2057, 1, 2), "a doubt for later, not a guess"
+    assert parse.birth_day("02/01/12") == date(2012, 1, 2)
+
+
+def test_other_print_styles() -> None:
+    assert parse.day("November 7, 2026") == date(2026, 11, 7)
+    assert parse.person("Mrs. Esha Rao") == "Esha Rao"
+    assert parse.person("Drishti Rao") == "Drishti Rao"
+    assert parse.diagnosis("CATARACT") == "Cataract"
+    for sign in ("₹ 2 , 7 7 0", "\N{CJK UNIFIED IDEOGRAPH-5929} 2 , 7 7 0"):
+        assert parse.amount(sign) == 2770

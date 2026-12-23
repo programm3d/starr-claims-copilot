@@ -38,7 +38,7 @@ None yet. Officer accounts arrive with the workbench.
 | Requirement | Status |
 |---|---|
 | M1 Discovery, architecture, rollout | Draft |
-| M2 Ingestion and extraction | Job queue with retries and crash recovery built and tested. Pages are read and sorted locally (286 of 286 correct); fields and bill lines are picked out by OCR with their position, and compared with an LLM reading when one is available. OCR alone gives the expected result on all 60 pack claims, which were also used to build it. The LLM reading is tested against the SDK only, not a live model. Not connected to the job queue yet |
+| M2 Ingestion and extraction | Job queue with retries and crash recovery built and tested. Pages are read and sorted locally (286 of 286 correct); fields and bill lines are picked out by OCR with their position, and compared with an LLM reading when one is available. OCR alone gives the expected result on all 60 pack claims, which were also used to build it. On made-up layouts it had not seen, it read 24 of 36 claims fully and sent the other 12 to an officer, none wrong. The LLM reading is tested against the SDK only, not a live model. Not connected to the job queue yet |
 | M3 Adjudication | Rules engine built and tested on values read from the documents, not connected to the job queue yet. 20/20 on gold, which is also the set the rules were derived from. LLM clause explanations not started |
 | M4 Fraud signals | Checks built and tested on values read from the documents, not connected to the job queue yet. All 7 suspicious pack claims flagged, no false alarms on the other 53; gold confirms 2 of the 7 |
 | M5 Officer workbench | Spec only |
@@ -60,5 +60,6 @@ None yet. Officer accounts arrive with the workbench.
 | 23 Dec 2026 | An AI coding agent wrote the database schema, job queue and audit log (T02) and their tests | Tests on real Postgres including a killed worker process; 11 deliberate breakages all caught; outage tests on the full stack |
 | 23 Dec 2026 | An AI coding agent compared two OCR engines and wrote page reading and sorting (T04) | Every page of the pack against the checked transcription; boxes viewed on the originals; 17 deliberate breakages all caught; network traffic checked |
 | 23 Dec 2026 | An AI coding agent wrote field extraction, the LLM client with its India check, and the comparison of the two readings (T05) | All 60 claims from saved OCR words to decision; 8 claims from the images; 4,800 random misreadings, which exposed a false fraud flag, now fixed; 20 deliberate breakages, all caught after tests were added for those first missed |
+| 23 Dec 2026 | An AI coding agent tested the OCR reader on made-up claims in 14 new layouts and generalised it | One set used for fixing, one kept unseen until the fixes were done; false fraud flags found and fixed; 11 deliberate breakages, 9 caught at first, then one test and one simplification added |
 
 Add a row whenever AI does a meaningful piece of work.

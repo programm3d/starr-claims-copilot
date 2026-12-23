@@ -27,7 +27,7 @@ MAX_DIFFERENCES = 10
 PARSERS: dict[str, Callable[[str], Any]] = {
     "name": parse.person,
     "age": parse.age,
-    "birth_date": parse.day,
+    "birth_date": parse.birth_day,
     "policy_number": parse.policy_number,
     "admitted": parse.day,
     "discharged": parse.day,

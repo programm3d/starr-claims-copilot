@@ -1,7 +1,7 @@
 """Printed text to values. Each function returns None when the text is not clearly one value."""
 
 import re
-from datetime import date
+from datetime import UTC, date, datetime
 from decimal import Decimal
 
 from app.domain.models import Room, RoomType
@@ -10,6 +10,18 @@ from app.rules.catalog import known_spelling
 MONTHS = ("jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec")
 AMOUNT = r"(?:\d{1,3}(?:,\d{2,3})*,\d{3}|\d+)(?:\.\d{1,2})?"
 
+DATE = (
+    r"(?:\d{4}[-/.]\d{1,2}[-/.]\d{1,2}|\d{1,2}[-/.]\d{1,2}[-/.]\d{2,4}"
+    r"|\d{1,2}(?:st|nd|rd|th)?[-/ ]?[a-z]{3,9}\.?[-/, ]*\d{2,4}"
+    r"|[a-z]{3,9}\.? ?\d{1,2}(?:st|nd|rd|th)?, ?\d{4})"
+)
+TITLE = r"(?:mr|mrs|ms|miss|master|mast|baby|smt|shri|sri|kum|dr)"
+
+
+def close_up(text: str) -> str:
+    """`2 , 7 7 0` to `2,770`: digits that OCR spaced out."""
+    return re.sub(r"(?<=[\d,.]) (?=[\d,.])", "", text)
+
 
 def squash(text: str) -> str:
     """For comparing: OCR often drops or adds spaces."""
@@ -17,7 +29,9 @@ def squash(text: str) -> str:
 
 
 def amount(text: str) -> Decimal | None:
-    cleaned = re.sub(r"(?i)\s|₹|rs\.?|inr|/-", "", text)
+    # One sign or foreign letter in front is a rupee sign that OCR did not know.
+    cleaned = re.sub(r"(?i)\s|rs\.?|inr|/-", "", text)
+    cleaned = re.sub(r"^(?:[^\w.,()-]|[^\W\d_a-zA-Z])", "", cleaned)
     return Decimal(cleaned.replace(",", "")) if re.fullmatch(AMOUNT, cleaned) else None
 
 
@@ -35,6 +49,10 @@ def day(text: str) -> date | None:
         if m[2] not in MONTHS:
             return None
         dom, month, year = int(m[1]), MONTHS.index(m[2]) + 1, int(m[3])
+    elif m := re.fullmatch(r"([a-z]{3})[a-z]*\.? ?(\d{1,2})(?:st|nd|rd|th)?,(\d{4})", text):
+        if m[1] not in MONTHS:
+            return None
+        dom, month, year = int(m[2]), MONTHS.index(m[1]) + 1, int(m[3])
     else:
         return None
     year += 2000 if year < 100 else 0
@@ -46,8 +64,17 @@ def day(text: str) -> date | None:
         return None
 
 
+def birth_day(text: str) -> date | None:
+    """`02/01/57` is 1957: nobody is born in the future."""
+    born = day(text)
+    if born and born > datetime.now(UTC).date() and not re.search(r"\d{4}", text):
+        return born.replace(year=born.year - 100, day=min(born.day, 28))
+    return born
+
+
 def person(text: str) -> str | None:
     text = " ".join(re.sub(r"(?<=[a-z])(?=[A-Z])", " ", text).split()).strip(" .,:;-|")
+    text = re.sub(rf"(?i)^{TITLE}\b[. ]*(?=\w)", "", text)
     # In this print, capital I and small l look the same, and no name starts with a small l.
     text = re.sub(r"\bl(?=[a-z])", "I", text)
     return text if len(squash(text)) >= 2 and not re.search(r"\d", text) else None

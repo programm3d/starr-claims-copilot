@@ -40,9 +40,15 @@ Every field stores `page_id`, `bbox` and `raw_text`. The box comes from matching
 
 - Dates ISO. Accept `27/11/2026`, `27-Nov-2026` and similar, day first.
 - Diagnosis without the ICD code: `Dengue fever`, not `Dengue fever (A90)`. Keep the code separately.
-- Names as printed. Amounts as integer rupees.
+- Names as printed, without titles such as Mr or Smt. Amounts as integer rupees.
 - If a bill appears twice in one claim, use one copy and keep both pages as evidence.
 - Two **different** bills in one claim (not in the pack): add them up and tell the officer.
+
+## Layouts
+
+OCR rules handle values beside or below their label, summaries written in sentences, tables with extra columns (date, code, quantity, rate), room type, rate and days printed apart, and discounts, taxes and advances around the total. `python -m tests.layouts A` (or `B`) in the tools container prints the score for made-up layouts. New layouts go into a new set, scored once before changing the reader.
+
+Not handled by OCR alone, so an officer decides: item names not in the catalogue, labels with unknown wording, bills over several pages.
 
 ## Prompt rules
 

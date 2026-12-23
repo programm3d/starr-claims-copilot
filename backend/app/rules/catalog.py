@@ -52,6 +52,6 @@ def _spellings() -> dict[str, str]:
 
 
 def known_spelling(name: str) -> str | None:
-    """Puts back the spaces in a known name. Text that already has them stays as printed."""
+    """Puts back lost spaces in a known name, and its usual form if printed in capitals."""
     known = _spellings().get(_key(name))
-    return known if known and len(known.split()) > len(name.split()) else None
+    return known if known and (len(known.split()) > len(name.split()) or name.isupper()) else None

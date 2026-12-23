@@ -6,7 +6,7 @@ Rules:
 - Return one entry for every page you are given, with its page label.
 - Copy each value exactly as it is printed, including commas, units and spelling mistakes. Do not correct, convert, calculate or complete anything.
 - Use null when a value is not on that page or cannot be read with certainty. Never take it from another page, and never guess.
-- `room` is the whole room text, such as "Single room @ Rs 5,000/day x 6". If there are several, join them with "; ".
+- `room` is the whole room text, such as "Single room @ Rs 5,000/day x 6". If the type, rate and days are printed in separate places, write them in that form. If there are several rooms, join them with "; ".
 - `lines` are the rows of the bill's charges table, in order, one entry per row, with the amount as printed. Leave out headings, subtotals and the total. Use an empty list on other pages.
 - `printed_total` is the final total as printed, even if the rows do not add up to it.
 - `diagnosis` includes the code in brackets if one is printed.

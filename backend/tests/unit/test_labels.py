@@ -5,6 +5,7 @@ import math
 from app.db.models import DocType
 from app.extraction import labels
 from app.extraction.ocr import Box, PageText, Word
+from app.extraction.readings import PageReading
 
 
 def page(rows: list[list[str]], tilt: float = 0, turns: int = 0) -> PageText:
@@ -55,7 +56,7 @@ def rows(text: PageText) -> list[tuple[str, str]]:
 
 
 def test_other_wording_and_layout() -> None:
-    text = page([[c for c in row if c] for row in BILL])
+    text = page(BILL)
     found = labels.read("p", text, DocType.BILL)
     assert {name: f.text for name, f in found.fields.items()} == {
         "bill_no": "77/A",
@@ -64,14 +65,14 @@ def test_other_wording_and_layout() -> None:
         "admitted": "01/12/2026",
         "printed_total": "11,500.50",
     }
-    assert rows(text) == [("1. Room rent", "10,000"), ("2. Pharmacy", "Rs. 1,500.50")]
+    assert rows(text) == [("Room rent", "10,000"), ("Pharmacy", "Rs. 1,500.50")]
 
 
 def test_leaning_and_turned_pages_keep_their_rows() -> None:
-    plain = page([[c for c in row if c] for row in BILL])
+    plain = page(BILL)
     for tilt in (-9, 9):
         for turns in range(4):
-            leaning = page([[c for c in row if c] for row in BILL], tilt, turns)
+            leaning = page(BILL, tilt, turns)
             assert rows(leaning) == rows(plain), (tilt, turns)
 
 
@@ -98,3 +99,78 @@ def test_only_fields_of_that_page_type() -> None:
 def test_box_covers_the_value_only() -> None:
     found = labels.read("p", page([["Name: Asha Rao"]]), DocType.DISCHARGE).fields["name"]
     assert found.box == Box(150, 84, 320, 116)
+
+
+def bill(*rows: list[str]) -> PageReading:
+    table = [["Description", "Qty", "Rate", "Amount"], ["Room rent", "2", "5,000", "10,000"]]
+    return labels.read("p", page([*table, *rows]), DocType.BILL)
+
+
+def printed_total(*rows: list[str]) -> str | None:
+    found = bill(*rows).fields.get("printed_total")
+    return found.text if found else None
+
+
+def test_total_is_the_figure_before_discounts_taxes_and_advances() -> None:
+    """Otherwise an ordinary discount would look like a tampered total."""
+    assert printed_total(["Total", "", "", "10,000"], ["Less Advance", "", "", "4,000"]) == "10,000"
+    gross = ["Gross Amount", "", "", "10,000"]
+    assert printed_total(gross, ["Discount", "", "", "500"], ["Net Payable", "", "", "9,500"]) == (
+        "10,000"
+    )
+    assert printed_total(gross, ["CGST", "", "", "90"], ["Grand Total", "", "", "10,090"]) == (
+        "10,000"
+    )
+    # Not known: the claim goes to an officer.
+    assert printed_total(["Discount", "", "", "500"], ["Net Payable", "", "", "9,500"]) is None
+    none = ["Discount", "", "", "0.00"]
+    assert printed_total(none, ["Net Payable", "", "", "10,000"]) == "10,000"
+
+
+def test_a_missed_amount_is_not_replaced_by_the_rate() -> None:
+    found = bill(
+        ["Pharmacy", "1", "900", "900"], ["Gloves", "1", "250"], ["Total", "", "", "11,150"]
+    )
+    assert [x.amount.text for x in found.lines] == ["10,000", "900", ""]
+
+
+def test_room_printed_in_parts() -> None:
+    def room(*rows: list[str]) -> str:
+        table = [["Service", "Charges"], ["Room rent", "15,000"], ["Total", "15,000"]]
+        return labels.read("p", page([*rows, *table]), DocType.BILL).fields["room"].text
+
+    kind, rate = ["Room Type:", "Single Private"], ["Room Rate:", "5,000"]
+    assert room(kind, rate, ["No. of Days:", "3"]) == "Single Private @ 5000/day x 3"
+    dates = [["Admitted:", "01/12/2026"], ["Discharged:", "04/12/2026"]]
+    assert room(kind, rate, *dates) == "Single Private @ 5000/day x 3"
+    assert room(kind, rate) == "Single Private", "days unknown"
+    assert room(kind, rate, ["No. of Days:", "4"]) == "Single Private", "does not fit the rent"
+
+
+def test_values_below_their_labels() -> None:
+    text = page([["Patient Name", "Age", "Diagnosis"], ["Asha Rao", "40 Y", "Dengue fever"]])
+    found = labels.read("p", text, DocType.DISCHARGE).fields
+    assert {name: f.text for name, f in found.items()} == {
+        "name": "Asha Rao",
+        "age": "40 Y",
+        "diagnosis": "Dengue fever",
+    }
+
+
+def test_dates_and_diagnosis_in_sentences() -> None:
+    text = page(
+        [
+            ["The patient was admitted on 1 December 2026 with fever and was"],
+            ["diagnosed with Dengue fever and was discharged on 4 December 2026."],
+        ]
+    )
+    found = labels.read("p", text, DocType.DISCHARGE).fields
+    assert found["admitted"].text == "1 December 2026"
+    assert found["discharged"].text == "4 December 2026"
+    assert found["diagnosis"].text == "Dengue fever"
+    assert found["diagnosis"].box is not None
+
+
+def test_other_peoples_names_are_not_the_patient() -> None:
+    text = page([["Father's Name:", "S Kulkarni"], ["Patient Name:", "Asha Rao"]])
+    assert labels.read("p", text, DocType.DISCHARGE).fields["name"].text == "Asha Rao"

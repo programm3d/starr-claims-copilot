@@ -31,6 +31,9 @@
 | D25 | One reader alone gives medium confidence; low only if OCR was unsure of a word that matters. An unsure room rate is accepted when rate × days equals the printed rent (T05, 23 Dec) | Otherwise 32 of 60 claims went to an officer over a faint "@" or "x" |
 | D26 | A doubtful admission date is not used to judge ages, and years outside 1900 to 2099 are not dates (T05, 23 Dec) | A misread year made every age look wrong and raised a false fraud flag |
 | D27 | OCR words of all pages are saved in `fixtures/ocr_words.json.gz` (T05, 23 Dec) | The scans are not in git, so CI can test extraction to decision without them. The data is synthetic |
+| D28 | The OCR reader is also tested on 84 made-up claims in 14 layouts the pack does not have, `backend/tools/new_layouts.py` (T05, 23 Dec) | The first reader could read none of them fully. After general fixes made on set A only, it read 24 of 36 in the unseen set B, sent 12 to an officer and got none wrong. Set B then showed missing label words; it is now 35 of 36 but no longer unseen. Both sets were drawn by the author of the reader, so real documents may still differ more |
+| D29 | The printed total is compared with the lines before any discount, tax or advance (T05, 23 Dec) | Otherwise an ordinary discount looks like a tampered total. If no such figure is printed, an officer looks |
+| D30 | Titles such as Mr and Smt are left out of the patient's name (T05, 23 Dec) | The core record has none, and the difference raised a false name mismatch |
 
 Add new rows here with the date and the task.
 
