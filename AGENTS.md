@@ -67,8 +67,8 @@ Needs Docker only. No `make` (Windows)? Run the line on the right.
 |---|---|
 | `make up` | `docker compose up --build --wait`, then http://localhost:8080 |
 | `make test` | `docker compose run --rm --build tools pytest` |
-| `make lint` | `docker compose run --rm --build tools sh -c "ruff check . && ruff format --check . && mypy ."` and `docker compose build web` |
-| `make eval` | `docker compose run --rm --build tools python ../reference/rules_reference.py` (T10 replaces this) |
+| `make lint` | `docker compose run --rm --build --no-deps tools sh -c "ruff check . && ruff format --check . && mypy ."` and `docker compose build web` |
+| `make eval` | `docker compose run --rm --build --no-deps tools python ../reference/rules_reference.py` (T10 replaces this) |
 
 After changing dependencies in `backend/pyproject.toml`, regenerate both lock files in a Python 3.12 Linux container with the `uv pip compile` commands in their headers.
 

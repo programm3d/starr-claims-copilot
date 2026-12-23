@@ -4,6 +4,7 @@ Newest first. For rule changes give the ruleset version, effective date, who ask
 
 ## Unreleased
 
+- Database schema, job queue with leases and retries, append-only audit log, worker heartbeat in `/readyz`.
 - Fraud signals: duplicate bills, impossible dates, total mismatch, name or age mismatch.
 - Member records from the sandbox core. Gold stays 20/20 with real policy start dates.
 - Rules engine, ruleset 2026.1: the three original policy wordings as data, with a clause and reason on every line. Gold 20/20.

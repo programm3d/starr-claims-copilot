@@ -19,6 +19,9 @@
 | D13 | A value that may be misread never raises a fraud flag; it adds an issue and the claim is still a `query` (T07, 23 Dec) | A false accusation is worse than a second look |
 | D14 | A missing bill number or printed total, or different stay dates on bill and summary, goes to an officer without a flag (T07, 23 Dec) | The check could not be done, which is not evidence of fraud |
 | D15 | Names match in any word order, with initials, or with a middle name missing (T07, 23 Dec) | These are common on real documents and are not mismatches |
+| D16 | Results belong to a run, not to the claim (T02, 23 Dec) | The same `claim_id` can arrive again with other files, and older results must stay explainable |
+| D17 | The API container applies migrations at startup, under a lock (T02, 23 Dec) | One command starts everything, and two containers starting together are safe |
+| D18 | `/readyz` is 503 without a live worker (T02, 23 Dec) | A site that accepts claims but never processes them is not ready |
 
 Add new rows here with the date and the task.
 

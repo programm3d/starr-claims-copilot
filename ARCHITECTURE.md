@@ -74,28 +74,33 @@ deploy/           Caddyfile, production overrides (T13)
 
 ## Data model
 
+Defined in `backend/app/db/models.py`. Everything read from documents belongs to a **run**, because the same claim can be sent again with other files.
+
 | Table | Key columns |
 |---|---|
-| `claims` | id, external_id (unique), policy_number, claim_type, source (`upload`, `eval`, `seed`), network, status, received_at, ready_at, decided_at, claimed_by, version |
-| `documents` | id, claim_id, sha256, storage_key, original_name, mime |
+| `users` | id, username (unique), display_name, role (`officer`, `admin`), password_hash |
+| `claims` | id, external_id (unique), policy_number, claim_type, source (`upload`, `eval`, `seed`), network, status, received_at, ready_at, decided_at, assigned_to, version |
+| `runs` | id, claim_id, number (highest is current), request_hash, file_urls, status, step, error, ready_at |
+| `documents` | id, run_id, position, sha256, storage_key, original_name, mime |
 | `pages` | id, document_id, page_no, doc_type, width, height, image_key, ocr_words (json) |
-| `fields` | id, claim_id, name, value, raw_text, page_id, bbox, confidence, method, agreed |
-| `line_items` | id, claim_id, page_id, bbox, description, category, billed, payable, clause_ids, reason |
-| `policies` | policy_number, plan, age, dob, sum_insured, first_start_date, fetched_at |
-| `findings` | id, claim_id, code, severity (`flag`, `info`), message, evidence (json) |
-| `adjudications` | id, claim_id, ruleset_version, decision, payable, trace (json), created_at |
-| `decisions` | id, claim_id, version, officer_id, action, decision, payable, reason, created_at |
+| `fields` | id, run_id, name, value, raw_text, page_id, bbox, confidence, method, chosen (one per name) |
+| `line_items` | id, run_id, position, page_id, bbox, description, category, amount, confidence |
+| `policies` | policy_number, plan, member_name, age, date_of_birth, sum_insured, first_start_date, fetched_at |
+| `findings` | id, run_id, code, severity (`flag`, `info`), message, evidence (json) |
+| `adjudications` | id, run_id, ruleset_version, decision, billed, payable, clauses, trace (json: lines, adjustments, issues), created_at |
+| `decisions` | id, claim_id, version, adjudication_id, officer_id, action, decision, payable, reason, created_at |
 | `core_submissions` | id, decision_id, request_id (unique), state, attempts, reference_number, last_error |
-| `jobs` | id, claim_id, step, state, attempts, run_after, locked_until, last_error, duration_ms, cost_inr |
+| `jobs` | id, claim_id, run_id, step, payload, dedupe_key, state, attempts, run_after, lease, locked_until, last_error, duration_ms, cost_inr |
+| `worker_heartbeats` | name, last_seen |
 | `audit_events` | id, at, actor, claim_id, action, before, after, ruleset_version, model_id, prompt_version |
-| `bill_index` | bill_no_normalized, claim_id, received_at |
+| `bill_index` | bill_no, claim_id, policy_number, admitted, discharged, line_total, received_at |
 
-`audit_events` is append-only: a trigger blocks update and delete. Overriding a line adds a new adjudication row; nothing is edited in place.
+`audit_events` is append-only: triggers block update, delete and truncate. The database owner could still remove the triggers, so in production the app should connect as a role that does not own the table. Overriding a line adds a new adjudication row; nothing is edited in place.
 
 ## Failure handling
 
 - A job that raises is retried with backoff (at most 5 tries), then the claim gets a finding and becomes `query`, or `failed` only if there is nothing to read.
-- A crashed worker's job is picked up again when `locked_until` passes. Steps must be safe to run twice.
+- A worker holds a job through a 30-second lease that it keeps renewing. If it crashes, the job is picked up again when the lease ends. If it was only slow, its old lease is refused and its results are dropped. Steps must be safe to run twice.
 - LLM down: carry on with OCR only. If required fields are missing, the decision is `query`.
 - Core down: keep retrying the lookup up to `POLICY_LOOKUP_DEADLINE` (default 90 s for eval claims, 30 min otherwise). Then use the ID card for plan and sum insured, add the finding `policy_unverified`, and return `query`, because waiting periods cannot be checked.
 

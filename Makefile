@@ -14,8 +14,8 @@ test:
 	docker compose run --rm --build tools pytest
 
 lint:
-	docker compose run --rm --build tools sh -c "ruff check . && ruff format --check . && mypy ."
+	docker compose run --rm --build --no-deps tools sh -c "ruff check . && ruff format --check . && mypy ."
 	docker compose build web
 
 eval:
-	docker compose run --rm --build tools python ../reference/rules_reference.py
+	docker compose run --rm --build --no-deps tools python ../reference/rules_reference.py

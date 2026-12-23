@@ -35,6 +35,7 @@ services:
 
   api:
     <<: *backend
+    command: ["sh", "-c", "python -m app.db.migrate && exec uvicorn app.main:create_app --factory --host 0.0.0.0 --port 8000"]
     healthcheck:
       test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://localhost:8000/healthz', timeout=3)"]
       interval: 5s
@@ -44,6 +45,9 @@ services:
   worker:
     <<: *backend
     command: ["python", "-m", "app.jobs.worker"]
+    depends_on:
+      api: # it applies the migrations first
+        condition: service_healthy
     healthcheck:
       test: ["CMD", "python", "-c", "import os,time; assert time.time()-os.path.getmtime('/tmp/worker-heartbeat') < 30"]
       interval: 5s
@@ -75,6 +79,12 @@ services:
       dockerfile: backend/Dockerfile
       target: tools
     image: starr-claims-tools
+    environment:
+      # Tests create and drop their own databases here; they never touch the app's.
+      TEST_DATABASE_URL: postgresql+psycopg://claims:claims@db:5432/postgres
+    depends_on:
+      db:
+        condition: service_healthy
     volumes:
       - .:/repo
 

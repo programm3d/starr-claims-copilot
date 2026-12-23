@@ -38,13 +38,14 @@ None yet. Officer accounts arrive with the workbench.
 | Requirement | Status |
 |---|---|
 | M1 Discovery, architecture, rollout | Draft |
-| M2 Ingestion and extraction | Spec only |
+| M2 Ingestion and extraction | Job queue with retries and crash recovery built and tested. Document reading not started |
 | M3 Adjudication | Rules engine built and tested, not connected to documents yet. 20/20 on gold, which is also the set the rules were derived from. LLM clause explanations not started |
 | M4 Fraud signals | Checks built and tested on transcribed claims, not connected to documents yet. All 7 suspicious pack claims flagged, no false alarms on the other 53; gold confirms 2 of the 7 |
 | M5 Officer workbench | Spec only |
 | M6 SOAP core adapter | Spec and a read-only policy fetch script |
 | M7 Change request | Waiting for the text |
-| G1 Evals, G2 audit trail | Spec only |
+| G1 Evals | Spec only |
+| G2 Audit trail | Append-only log built and tested; records processing steps. Officer actions follow with the workbench |
 | Docker Compose install (bonus) | Skeleton runs locally |
 | Live link | Not deployed |
 
@@ -56,5 +57,6 @@ None yet. Officer accounts arrive with the workbench.
 | 23 Dec 2026 | An AI coding agent wrote the project skeleton (T01): API, worker, web shell, Compose, CI | Lint, types and 21 tests; clean-checkout start; database outage test |
 | 23 Dec 2026 | An AI coding agent wrote the rules engine (T03) and its tests | 994 tests; equal to the reference on all 60 claims; 8 deliberate breakages all caught by the tests |
 | 23 Dec 2026 | An AI coding agent wrote the fraud checks (T07) and their tests | All 60 pack claims in both arrival orders; 13 deliberate breakages, 12 caught at first and a test added for the other |
+| 23 Dec 2026 | An AI coding agent wrote the database schema, job queue and audit log (T02) and their tests | Tests on real Postgres including a killed worker process; 11 deliberate breakages all caught; outage tests on the full stack |
 
 Add a row whenever AI does a meaningful piece of work.

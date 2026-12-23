@@ -60,7 +60,9 @@ Compose with `api`, `worker`, `db`, `web`; `Makefile` (`up`, `test`, `lint`, `ev
 **Done when** a clean checkout reaches a green `/healthz` with `make up`, and CI passes. On Windows, give the plain `docker compose` equivalents too.
 
 ### T02 Schema, queue, audit
-Status: todo. Needs T01. Owns: `db/`, `jobs/`, `audit/`.
+Status: done. Tested on real Postgres: a killed worker's job is finished by another, 8 threads never run a job twice, a slow worker cannot write after losing its job, and audit rows refuse update, delete and truncate.
+How to add a step: put a `Step` in `app/jobs/steps.py`. `run` does the slow work and returns `Done(save)`; only `save` writes, in the transaction that ends the job, and it also enqueues the next step (use `dedupe_key`). Raise `PermanentError` to skip retries. Tests that need the database use the `engine` fixture. New migration: change `app/db/models.py`, then `alembic revision --autogenerate`.
+Needs T01. Owns: `db/`, `jobs/`, `audit/`.
 Tables from ARCHITECTURE, job queue with leases, backoff and step timing, append-only audit.
 **Done when** tests show a killed worker's job is retried, two workers never run the same job, and updating an audit row fails.
 

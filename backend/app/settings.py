@@ -3,7 +3,7 @@
 from functools import lru_cache
 from typing import Literal, Self
 
-from pydantic import model_validator
+from pydantic import Field, model_validator
 from pydantic_settings import BaseSettings
 
 INDIA_REGIONS = ("ap-south-1", "ap-south-2")
@@ -17,6 +17,7 @@ class Settings(BaseSettings):
     public_base_url: str = "http://localhost:8080"
     session_secret: str = PLACEHOLDER_SECRET
     seed_pack: bool = True
+    worker_threads: int = Field(default=4, ge=1, le=16)
 
     eval_hook_enabled: bool = False
     eval_auto_submit_to_core: bool = False
