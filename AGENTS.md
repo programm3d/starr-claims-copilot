@@ -67,7 +67,7 @@ Needs Docker only. No `make` (Windows)? Run the line on the right.
 |---|---|
 | `make up` | `docker compose up --build --wait`, then http://localhost:8080 |
 | `make test` | `docker compose run --rm --build tools pytest` |
-| (no short form) | `docker compose run --rm --no-deps tools pytest -m pack` reads the whole claims pack, about 4 minutes. Run it after changing `extraction/` |
+| (no short form) | `docker compose run --rm --no-deps tools pytest -m pack` reads the whole claims pack, about 3 minutes. Run it after changing `extraction/` |
 | `make lint` | `docker compose run --rm --build --no-deps tools sh -c "ruff check . && ruff format --check . && mypy ."` and `docker compose build web` |
 | `make eval` | `docker compose run --rm --build --no-deps tools python ../reference/rules_reference.py` (T10 replaces this) |
 

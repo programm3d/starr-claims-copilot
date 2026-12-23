@@ -25,6 +25,7 @@
 | D19 | RapidOCR, not Tesseract (T04, 23 Dec) | On all 286 pages, exact matches: dates 396/396 against 391, policy and bill numbers 204/204 against 202, totals 72/72 against 71, handwritten names 58/60 against 49. Its few misses were formatting (`5,300,00`), now repaired; Tesseract lost or changed digits. Tesseract was faster in that run (1.2 s against 2.2 s a page). It has a Hindi pack, so it may still be added for the Hindi bonus |
 | D20 | No background cropping or denoising before OCR (T04, 23 Dec) | Straightening alone reads every checked value |
 | D21 | Usage reporting in the OCR runtime is switched off, in the image and in code (T04, 23 Dec) | It is on by default and sends to servers outside India. With the switch, no network connection is made |
+| D22 | OCR reads one piece of text at a time with little padding (T04, 23 Dec) | About 20% faster than the default. Printed text is read equally well and handwritten dates better (54 of 60, was 40). Forcing memory back to the system saves another 0.2 GB but makes reading up to half slower, so it is not used |
 
 Add new rows here with the date and the task.
 

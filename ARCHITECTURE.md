@@ -30,7 +30,7 @@ One claim moves through named steps: `download → classify → extract → poli
 | API and worker | Python 3.12, FastAPI, SQLAlchemy 2, Alembic, Pydantic 2 | One language for OCR, rules, evals |
 | Database and queue | Postgres 16, jobs table with `FOR UPDATE SKIP LOCKED` | One stateful service; job, data and audit commit together |
 | Files | Local volume behind a small `Storage` interface | On-prem ready; S3 Mumbai can be added later |
-| OCR | RapidOCR, inside the container. Needs about 1.1 GB of memory in the worker | Word boxes for highlights; works offline |
+| OCR | RapidOCR, inside the container. The worker needs about 0.5 GB of memory | Word boxes for highlights; works offline |
 | LLM | A vision-capable model on Amazon Bedrock, India profile, set by `LLM_MODEL` | Vision and structured output, processed in India |
 | UI | React, Vite, TypeScript | Static build |
 | Deploy | Docker Compose with Caddy for TLS, one VM in Mumbai | The same Compose file is the on-prem bonus |
