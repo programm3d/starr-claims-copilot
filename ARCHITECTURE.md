@@ -47,7 +47,7 @@ Not used, on purpose: Kubernetes, Kafka, Redis, a vector database, an agent fram
 | Postgres as the queue | A message broker | Would need revisiting well above 40,000 claims a month |
 | One VM | A cluster | No automatic failover; recovery is a restore from backup |
 
-Status: this is the design. The app is not built yet; README has the feature status.
+Status: this is the design. Only the skeleton is built; README has the feature status.
 
 ## Repo layout
 
@@ -66,7 +66,8 @@ backend/app/
 backend/tests/    unit, contract, e2e, fake_core/
 frontend/
 evals/            run.py, reports/
-deploy/           compose files, Caddyfile
+compose.yaml      local stack
+deploy/           Caddyfile, production overrides (T13)
 ```
 
 `rules/` and `fraud/` import only `domain/`. Enforce this with an import test.

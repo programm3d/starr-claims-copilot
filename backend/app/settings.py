@@ -1,0 +1,46 @@
+"""All configuration, read from the environment. See .env.example."""
+
+from functools import lru_cache
+from typing import Literal, Self
+
+from pydantic import model_validator
+from pydantic_settings import BaseSettings
+
+INDIA_REGIONS = ("ap-south-1", "ap-south-2")
+PLACEHOLDER_SECRET = "change-me"  # noqa: S105
+
+
+class Settings(BaseSettings):
+    app_env: Literal["development", "test", "production"] = "development"
+    database_url: str = "postgresql+psycopg://claims:claims@db:5432/claims"
+    storage_dir: str = "/data/files"
+    public_base_url: str = "http://localhost:8080"
+    session_secret: str = PLACEHOLDER_SECRET
+    seed_pack: bool = True
+
+    eval_hook_enabled: bool = False
+    eval_auto_submit_to_core: bool = False
+
+    core_base_url: str = ""
+    core_username: str = ""
+    core_password: str = ""
+
+    llm_provider: Literal["bedrock", "none"] = "none"
+    aws_region: str = "ap-south-1"
+    llm_model: str = ""
+
+    @model_validator(mode="after")
+    def _check_residency_and_secrets(self) -> Self:
+        if self.llm_provider == "bedrock":
+            if self.aws_region not in INDIA_REGIONS:
+                raise ValueError(f"AWS_REGION must be one of {INDIA_REGIONS}")
+            if self.llm_model and not self.llm_model.startswith("in."):
+                raise ValueError("LLM_MODEL must be an India profile (starts with 'in.')")
+        if self.app_env == "production" and self.session_secret in ("", PLACEHOLDER_SECRET):
+            raise ValueError("SESSION_SECRET must be set in production")
+        return self
+
+
+@lru_cache
+def get_settings() -> Settings:
+    return Settings()

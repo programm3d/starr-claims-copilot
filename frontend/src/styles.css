@@ -1,0 +1,19 @@
+:root {
+  font-family: system-ui, sans-serif;
+  color: #1c2430;
+  background: #f6f7f9;
+}
+
+main {
+  max-width: 60rem;
+  margin: 0 auto;
+  padding: 3rem 1.5rem;
+}
+
+[data-status="ready"] {
+  color: #17663a;
+}
+
+[data-status="unavailable"] {
+  color: #a3261d;
+}

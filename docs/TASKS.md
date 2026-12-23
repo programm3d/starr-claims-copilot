@@ -55,7 +55,7 @@ Status: todo. Only the human can do these.
 - [ ] Answer the open questions in `docs/DECISIONS.md` if the organisers reply.
 
 ### T01 Skeleton
-Status: todo. Owns: repo root, `backend/`, `frontend/` scaffolding, `deploy/`, CI.
+Status: done, except that CI has not run on GitHub yet. A clean checkout with no `.env` reaches a green `/healthz` and `/readyz`; lint, types and 21 tests pass; `/readyz` gives 503 while the database is down and recovers. Owns: repo root, `backend/`, `frontend/` scaffolding, `deploy/`, CI.
 Compose with `api`, `worker`, `db`, `web`; `Makefile` (`up`, `test`, `lint`, `eval`); settings from env; CI running lint, tests and the rules check.
 **Done when** a clean checkout reaches a green `/healthz` with `make up`, and CI passes. On Windows, give the plain `docker compose` equivalents too.
 

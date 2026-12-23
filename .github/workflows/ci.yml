@@ -1,0 +1,32 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+      - name: Lint and type check
+        run: make lint
+      - name: Tests
+        run: make test
+      - name: Rules check against gold
+        run: make eval
+      - name: Start the stack
+        run: make up
+      - name: Smoke test
+        run: |
+          curl --fail --silent --show-error http://localhost:8080/healthz
+          curl --fail --silent --show-error http://localhost:8080/readyz
+          curl --fail --silent --show-error http://localhost:8080/ | grep "Claims Copilot"
+      - name: Logs
+        if: failure()
+        run: docker compose logs
