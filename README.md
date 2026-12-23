@@ -27,6 +27,12 @@ docker compose run --rm --build tools pytest
 docker compose down
 ```
 
+To read pages with an LLM as well, create an AWS IAM user with [deploy/bedrock-policy.json](deploy/bedrock-policy.json), set `LLM_PROVIDER`, `LLM_MODEL` and its keys in `.env`, then check the connection. It sends one made-up page:
+
+```
+docker compose run --rm --build --no-deps worker python -m app.llm.check
+```
+
 With `make`, use `make up`, `make test`, `make lint` and `make eval`.
 
 ## Test logins

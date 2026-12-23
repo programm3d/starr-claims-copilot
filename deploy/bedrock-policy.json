@@ -1,0 +1,31 @@
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Sid": "UseIndiaProfilesOnly",
+      "Effect": "Allow",
+      "Action": ["bedrock:InvokeModel", "bedrock:GetInferenceProfile"],
+      "Resource": "arn:aws:bedrock:ap-south-1:*:inference-profile/in.*"
+    },
+    {
+      "Sid": "ModelsBehindThoseProfiles",
+      "Effect": "Allow",
+      "Action": "bedrock:InvokeModel",
+      "Resource": [
+        "arn:aws:bedrock:ap-south-1::foundation-model/*",
+        "arn:aws:bedrock:ap-south-2::foundation-model/*"
+      ],
+      "Condition": {
+        "StringLike": {
+          "bedrock:InferenceProfileArn": "arn:aws:bedrock:ap-south-1:*:inference-profile/in.*"
+        }
+      }
+    },
+    {
+      "Sid": "FirstCallSubscribesToTheModel",
+      "Effect": "Allow",
+      "Action": ["aws-marketplace:Subscribe", "aws-marketplace:ViewSubscriptions"],
+      "Resource": "*"
+    }
+  ]
+}
