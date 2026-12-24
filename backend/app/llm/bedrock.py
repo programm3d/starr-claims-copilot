@@ -1,7 +1,6 @@
-"""The only place that calls a hosted model: the Bedrock Converse API, through an India profile."""
+"""Calls the Bedrock Converse API, through an India profile."""
 
 import json
-from decimal import Decimal
 from typing import Any
 
 import boto3
@@ -9,6 +8,7 @@ from botocore.config import Config
 from botocore.exceptions import BotoCoreError, ClientError
 
 from app.llm.base import LabelledImage, Llm, LlmError, Reply, ResidencyError
+from app.llm.cost import cost_inr
 from app.settings import INDIA_REGIONS, Settings
 
 MAX_TOKENS = 16_000
@@ -18,12 +18,8 @@ CONFIG = Config(
 )
 
 
-def create_llm(settings: Settings) -> Llm | None:
-    """None when the LLM is switched off. Refuses any model that could leave India."""
-    if settings.llm_provider == "none":
-        return None
-    if not settings.llm_model:
-        raise ValueError("LLM_MODEL is empty. Set it, or set LLM_PROVIDER=none")
+def connect(settings: Settings) -> Llm:
+    """Refuses any model that could leave India."""
     region = settings.aws_region
     check_residency(boto3.client("bedrock", region_name=region, config=CONFIG), settings.llm_model)
     client = boto3.client("bedrock-runtime", region_name=region, config=CONFIG)
@@ -98,15 +94,8 @@ class BedrockLlm:
             input_tokens=usage["inputTokens"],
             output_tokens=usage["outputTokens"],
             latency_ms=response["metrics"]["latencyMs"],
-            cost_inr=self._cost(usage["inputTokens"], usage["outputTokens"]),
+            cost_inr=cost_inr(self._settings, usage["inputTokens"], usage["outputTokens"]),
         )
-
-    def _cost(self, input_tokens: int, output_tokens: int) -> Decimal | None:
-        s = self._settings
-        if s.llm_usd_per_m_input is None or s.llm_usd_per_m_output is None or s.usd_inr is None:
-            return None
-        usd = input_tokens * s.llm_usd_per_m_input + output_tokens * s.llm_usd_per_m_output
-        return (usd / 1_000_000 * s.usd_inr).quantize(Decimal("0.0001"))
 
 
 def _reason(exc: Exception) -> str:

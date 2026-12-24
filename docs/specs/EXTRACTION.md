@@ -9,7 +9,7 @@
 3. **Straighten** a copy for OCR: undo quarter turns and tilt. Keep the transform so boxes map back to the original.
 4. **OCR** locally: words with boxes and confidence.
 5. **Classify** the page: `bill`, `discharge`, `prescription`, `id`, `lab`, `other`. Keywords first (FINAL BILL, DISCHARGE SUMMARY, Member + Sum insured, MBBS + Rx, Haemoglobin). Ask the LLM only when keywords do not settle it. The brief has no lab type, so show `lab` as "other (lab report)".
-6. **Extract** with the vision LLM, one call per ten pages: page images turned upright, longest side 1,600 px, each labelled with its page ID, into a strict schema. Every value carries its page ID and the text exactly as printed.
+6. **Extract** with the vision LLM, one call per five pages: page images turned upright, longest side 1,600 px, each labelled with its page ID, into a strict schema. Every value carries its page ID and the text exactly as printed.
 7. **Extract** the same fields from OCR with label rules.
 8. **Reconcile** and attach evidence.
 

@@ -17,7 +17,7 @@ from app.llm.base import LabelledImage, Llm, LlmError, Reply
 
 PROMPT_VERSION = "extract_v1"
 MAX_SIDE = 1600
-PAGES_PER_CALL = 10
+PAGES_PER_CALL = 5  # Sarvam takes 10 MB per request
 
 
 class _Line(BaseModel):

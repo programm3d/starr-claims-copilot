@@ -49,7 +49,8 @@ If time runs short, cut in this order: Hindi, chat polish, metrics charts, LLM s
 Status: todo. Only the human can do these.
 - [x] Policy fetch, 23 Dec. Gold is still 20/20 with real start dates. Nine claims become `reject`, all clause 3.2: CLM029, 030, 037, 038, 040, 045, 051, 055, 059.
 - [ ] Paste the change request from the portal into `docs/CHANGE_REQUEST.md`.
-- [ ] AWS account with Bedrock access to the `LLM_MODEL` profile in `ap-south-1`.
+- [ ] Sarvam AI: training switched off, retention 0 days, key in `.env`, then run `python -m app.llm.check`.
+- [ ] AWS account with Bedrock access (blocked by AWS on 24 Dec; now only the alternative).
 - [ ] A VM in Mumbai and a domain name.
 - [x] A new **public** GitHub repo.
 - [ ] Answer the open questions in `docs/DECISIONS.md` if the organisers reply.

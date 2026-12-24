@@ -12,6 +12,7 @@ from botocore.stub import ANY, Stubber
 from app.extraction.vision import schema
 from app.llm import bedrock
 from app.llm.base import LabelledImage, LlmError, ResidencyError
+from app.llm.create import create_llm
 from app.settings import Settings
 
 MODEL = "in.example.model-1"
@@ -75,9 +76,9 @@ def test_refused_when_it_cannot_be_checked(control: Stubber) -> None:
 
 
 def test_switched_off_or_incomplete() -> None:
-    assert bedrock.create_llm(Settings(llm_provider="none")) is None
+    assert create_llm(Settings(llm_provider="none")) is None
     with pytest.raises(ValueError, match="LLM_MODEL"):
-        bedrock.create_llm(Settings(llm_provider="bedrock"))
+        create_llm(Settings(llm_provider="bedrock"))
 
 
 # The call itself

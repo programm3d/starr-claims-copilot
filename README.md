@@ -14,7 +14,7 @@ Reads scanned hospital claims, works out the payable amount with a policy clause
 Needs Python 3.12. The scans (55 MB) are not in git; the download link is in [docs/PROBLEM_STATEMENT.md](docs/PROBLEM_STATEMENT.md).
 
 ```
-cp .env.example .env                  # then fill in LLM_MODEL
+cp .env.example .env                  # then fill in the LLM settings
 python reference/rules_reference.py   # rules check against the 20 gold claims
 python scripts/fetch_policies.py      # caches member records from the sandbox core
 ```
@@ -27,7 +27,12 @@ docker compose run --rm --build tools pytest
 docker compose down
 ```
 
-To read pages with an LLM as well, create an AWS IAM user with [deploy/bedrock-policy.json](deploy/bedrock-policy.json), set `LLM_PROVIDER`, `LLM_MODEL` and its keys in `.env`, then check the connection. It sends one made-up page:
+To read pages with an LLM as well, set one of these in `.env`:
+
+- **Sarvam AI**: in its settings switch off model training and set data retention to 0 days. Then set `LLM_PROVIDER=sarvam`, `LLM_MODEL=gemma4` and `SARVAM_API_KEY`.
+- **Amazon Bedrock**: create an IAM user with [deploy/bedrock-policy.json](deploy/bedrock-policy.json). Then set `LLM_PROVIDER=bedrock`, `LLM_MODEL` and its keys.
+
+Then check the connection. It sends one made-up page:
 
 ```
 docker compose run --rm --build --no-deps worker python -m app.llm.check
@@ -44,7 +49,7 @@ None yet. Officer accounts arrive with the workbench.
 | Requirement | Status |
 |---|---|
 | M1 Discovery, architecture, rollout | Draft |
-| M2 Ingestion and extraction | Job queue with retries and crash recovery built and tested. Pages are read and sorted locally (286 of 286 correct); fields and bill lines are picked out by OCR with their position, and compared with an LLM reading when one is available. OCR alone gives the expected result on all 60 pack claims, which were also used to build it. On made-up layouts it had not seen, it read 24 of 36 claims fully and sent the other 12 to an officer, none wrong. The LLM reading is tested against the SDK only, not a live model. Not connected to the job queue yet |
+| M2 Ingestion and extraction | Job queue with retries and crash recovery built and tested. Pages are read and sorted locally (286 of 286 correct); fields and bill lines are picked out by OCR with their position, and compared with an LLM reading when one is available. OCR alone gives the expected result on all 60 pack claims, which were also used to build it. On made-up layouts it had not seen, it read 24 of 36 claims fully and sent the other 12 to an officer, none wrong. The LLM reading works with two providers, tested only against stand-ins, not a live model. Not connected to the job queue yet |
 | M3 Adjudication | Rules engine built and tested on values read from the documents, not connected to the job queue yet. 20/20 on gold, which is also the set the rules were derived from. LLM clause explanations not started |
 | M4 Fraud signals | Checks built and tested on values read from the documents, not connected to the job queue yet. All 7 suspicious pack claims flagged, no false alarms on the other 53; gold confirms 2 of the 7 |
 | M5 Officer workbench | Spec only |
@@ -68,5 +73,6 @@ None yet. Officer accounts arrive with the workbench.
 | 23 Dec 2026 | An AI coding agent wrote field extraction, the LLM client with its India check, and the comparison of the two readings (T05) | All 60 claims from saved OCR words to decision; 8 claims from the images; 4,800 random misreadings, which exposed a false fraud flag, now fixed; 20 deliberate breakages, all caught after tests were added for those first missed |
 | 23 Dec 2026 | An AI coding agent tested the OCR reader on made-up claims in 14 new layouts and generalised it | One set used for fixing, one kept unseen until the fixes were done; false fraud flags found and fixed; 11 deliberate breakages, 9 caught at first, then one test and one simplification added |
 | 24 Dec 2026 | An AI coding agent wrote the core adapter and a fake core (T09) | Tests against a fake core, including a worker killed while sending; 26 deliberate breakages, 23 caught at first, then two tests and one simplification added |
+| 24 Dec 2026 | An AI coding agent added a second LLM provider | Tests against a local stand-in server for errors, retries, redirects and key safety; no live call yet |
 
 Add a row whenever AI does a meaningful piece of work.

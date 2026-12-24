@@ -4,7 +4,7 @@ from decimal import Decimal
 from functools import lru_cache
 from typing import Literal, Self
 
-from pydantic import Field, model_validator
+from pydantic import Field, SecretStr, model_validator
 from pydantic_settings import BaseSettings
 
 INDIA_REGIONS = ("ap-south-1", "ap-south-2")
@@ -27,11 +27,14 @@ class Settings(BaseSettings):
     core_username: str = ""
     core_password: str = ""
 
-    llm_provider: Literal["bedrock", "none"] = "none"
+    llm_provider: Literal["sarvam", "bedrock", "none"] = "none"
+    sarvam_api_key: SecretStr = SecretStr("")
     aws_region: str = "ap-south-1"
     llm_model: str = ""
     llm_effort: Literal["", "low", "medium", "high"] = "low"
-    """How much the model thinks before it copies. Empty leaves it to the model."""
+    """Bedrock only: how much the model thinks before it copies. Empty leaves it to the model."""
+    llm_inr_per_m_input: Decimal | None = None
+    llm_inr_per_m_output: Decimal | None = None
     llm_usd_per_m_input: Decimal | None = None
     llm_usd_per_m_output: Decimal | None = None
     usd_inr: Decimal | None = None

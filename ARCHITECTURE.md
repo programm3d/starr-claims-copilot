@@ -31,7 +31,7 @@ One claim moves through named steps: `download → classify → extract → poli
 | Database and queue | Postgres 16, jobs table with `FOR UPDATE SKIP LOCKED` | One stateful service; job, data and audit commit together |
 | Files | Local volume behind a small `Storage` interface | On-prem ready; S3 Mumbai can be added later |
 | OCR | RapidOCR, inside the container. The worker needs about 0.5 GB of memory | Word boxes for highlights; works offline |
-| LLM | A vision-capable model on Amazon Bedrock, India profile, set by `LLM_MODEL` | Vision and structured output, processed in India |
+| LLM | A vision-capable model on Sarvam AI, or on Amazon Bedrock through an India profile. Set by `LLM_PROVIDER` and `LLM_MODEL` | Vision and structured output, processed in India. Two providers, so neither one can stop us |
 | UI | React, Vite, TypeScript | Static build |
 | Deploy | Docker Compose with Caddy for TLS, one VM in Mumbai | The same Compose file is the on-prem bonus |
 
@@ -59,7 +59,7 @@ backend/app/
   rules/          engine.py, plans.yaml, clauses.yaml     (no I/O)
   fraud/          signals.py                              (no I/O)
   core_adapter/   soap, client (session, retries), faults, policies, outbox, reconcile
-  llm/            interface, Bedrock client, India check
+  llm/            interface, choice of provider, Sarvam client, Bedrock client, India checks
   jobs/           queue, worker, steps
   audit/
   db/             models, migrations
@@ -109,27 +109,33 @@ Defined in `backend/app/db/models.py`. Everything read from documents belongs to
 | Data | Where |
 |---|---|
 | VM, database, files, backups, logs | AWS Mumbai (`ap-south-1`) |
-| LLM processing | The `in.` inference profile in `LLM_MODEL`, called from `ap-south-1`. AWS lists only Mumbai and Hyderabad as destinations |
+| LLM processing, Sarvam | Sarvam's trust page says production and inference are in India. See the limits below |
+| LLM processing, Bedrock | The `in.` inference profile in `LLM_MODEL`, called from `ap-south-1`. AWS lists only Mumbai and Hyderabad as destinations |
 | OCR | Inside our container, with the runtime's usage reporting switched off |
 | Core | Starr's own endpoint |
 
-Checked on 23 Dec 2026 against the AWS model card for the chosen model.
+Bedrock was checked on 23 Dec 2026 against the AWS model card, Sarvam on 24 Dec 2026 against its trust page, privacy policy and API docs.
 
-- AWS says not to trust the ID prefix alone. At startup call `GetInferenceProfile` and refuse to start the LLM provider if any destination is outside `ap-south-1` and `ap-south-2`. Reject model IDs that do not start with `in.`.
+- **Sarvam's word is all we have.** Its API has no way to ask where a request runs, and its privacy policy allows some transfers abroad for its own accounts. Only synthetic claims may go there until Sarvam confirms India-only processing in writing. A real rollout needs that contract, or Bedrock.
+- Sarvam trains on inputs unless the account owner switches it off, and keeps them for 30 days unless retention is set to 0 days. Do both before the first claim.
+- The code sends only to Sarvam's own address, only for models on a checked list, and does not follow redirects.
+
+- For Bedrock, AWS says not to trust the ID prefix alone. At startup call `GetInferenceProfile` and refuse to start the LLM provider if any destination is outside `ap-south-1` and `ap-south-2`. Reject model IDs that do not start with `in.`.
 - The `in.` profile is on the `bedrock-runtime` endpoint. The `bedrock-mantle` endpoint has no India region.
 - An IAM policy that allows only the India profile backs this up.
 - No third-party analytics, error tracking or fonts. Logs carry claim IDs, not names or document text.
 - The sandbox core sits behind CloudFront, so we cannot vouch for where it runs. It holds synthetic data. In production Starr's core would be reached over a private link. Say this in the walkthrough.
 
-Fallback if Bedrock access does not come through: `LLM_PROVIDER=none` (OCR only). Google lists Gemini Flash models with processing in Mumbai, but its page says regional use outside the US and EU needs provisioned throughput, so it is not a quick swap.
+If neither provider works: `LLM_PROVIDER=none` (OCR only). Google lists Gemini Flash models with processing in Mumbai, but its page says regional use outside the US and EU needs provisioned throughput, so it is not a quick swap.
 
 ## Calling the LLM
 
-- SDK: `boto3`, client `bedrock-runtime` in `ap-south-1`, Converse API. This keeps the code independent of the model vendor. Check the AWS docs before writing calls.
+- Sarvam: plain HTTPS to `/v2/chat/completions` with a strict JSON schema. One retry when busy, none after a 60-second timeout. A request may be 10 MB at most, so five pages go in one call.
+- Bedrock: `boto3`, client `bedrock-runtime` in `ap-south-1`, Converse API. This keeps the code independent of the model vendor. Check the AWS docs before writing calls.
 - Ask for JSON that follows a schema, with `outputConfig.textFormat` in Converse. A new schema can take up to about 90 seconds on first use. Do not send `temperature` or `topP`; some models reject them.
 - Check `stopReason` before reading content. Validate with Pydantic anyway.
-- `LLM_EFFORT` sets how much the model thinks. Compare settings and models in the evals.
-- Record model ID, prompt version, tokens, latency and rupee cost on every call. Take prices from the Bedrock pricing page into config; do not hardcode from memory.
+- `LLM_EFFORT` sets how much a Bedrock model thinks. Sarvam models get the least thinking each allows. Compare settings and models in the evals.
+- Record model ID, prompt version, tokens, latency and rupee cost on every call. Take prices from the provider's pricing page into config; do not hardcode from memory.
 - Start with one model everywhere. Try a smaller model on extraction only once evals exist to show it holds up.
 
 ## Security

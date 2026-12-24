@@ -37,6 +37,7 @@
 | D31 | Decisions on one claim reach the core in order: a newer one waits while an older one is being sent, and an older one not yet sent is dropped (T09, 24 Dec) | Otherwise a retry of the old decision could arrive last and win |
 | D32 | An error code we do not know is retried when it comes with HTTP 5xx, and refused otherwise (T09, 24 Dec) | The core sends every fault as 500. Repeating is safe because the `RequestId` stays the same |
 | D33 | The `RequestId` is built from our internal claim ID, not the claim number (T09, 24 Dec) | After a database reset the same claim number is a new decision, and must not get the old answer back |
+| D34 | Sarvam AI is the main LLM provider and Bedrock the alternative, chosen by one setting. Replaces D3 (24 Dec) | AWS refused every model on our new account, from two vendors, with no date for a fix. Sarvam says it runs in India, but its API cannot prove it, so only synthetic claims go there for now |
 
 Add new rows here with the date and the task.
 
@@ -62,7 +63,8 @@ Ask the organisers if there is a channel. Until then use the default.
 - Any `reject` against an official answer: gold has none. With real start dates nine pack claims are rejected under 3.2, and none of the gold claims is.
 - Five of the seven fraud labels. Gold confirms only CLM008 and CLM016.
 - LLM accuracy, cost and latency. Nothing has been measured.
-- Bedrock access and quotas on our AWS account.
+- Sarvam: no call has been made yet. Not documented: where a single request runs, image limits, and whether each model follows a strict schema.
+- Bedrock: our account is blocked for all models.
 
 ## Walkthrough notes
 

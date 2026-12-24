@@ -4,6 +4,7 @@ Newest first. For rule changes give the ruleset version, effective date, who ask
 
 ## Unreleased
 
+- The LLM can run on Sarvam AI or Amazon Bedrock, chosen by `LLM_PROVIDER`.
 - Core adapter: member lookup, sending decisions once and in order, and checking them against the core's record. Tested on a fake core only.
 - The OCR reader copes with many more bill and summary layouts, tested on made-up claims.
 - Field and bill line extraction from OCR and an LLM, compared and settled with evidence for each value. The LLM client refuses models that can run outside India.

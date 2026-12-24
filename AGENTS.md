@@ -31,7 +31,7 @@ We are building a claims copilot for a health insurer: documents in, a payable a
 
 1. **The LLM never decides money.** It may read documents, classify pages, map unusual item names to a category, and explain clauses. Every rupee, date comparison, fraud flag and decision comes from deterministic code.
 2. **The test hook contract is frozen**: `POST /api/eval/claims` and its status URL, exactly as in `docs/specs/API.md`. No extra auth, no renamed fields.
-3. **Claim data stays in India.** Compute, storage, backups and logs in Mumbai or Hyderabad. LLM calls only through an `in.` Bedrock profile from `ap-south-1`. Never use a `global.` profile, a model vendor's own API, or any other hosted OCR/LLM.
+3. **Claim data stays in India.** Compute, storage, backups and logs in Mumbai or Hyderabad. LLM calls only through Sarvam AI (the models listed in `app/llm/sarvam.py`) or an `in.` Bedrock profile from `ap-south-1`. Never use a `global.` profile, a model vendor's own API, or any other hosted OCR/LLM.
 4. **Never hardcode answers by claim ID**, and never tune on hidden-claim traffic. Gold is for measuring.
 5. **Uncertain means `query`, not a guess.** Missing or conflicting evidence goes to an officer with a reason.
 6. **Every automated and human decision writes an audit event** in the same database transaction. Audit rows are append-only.
