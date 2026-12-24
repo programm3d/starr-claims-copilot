@@ -16,7 +16,7 @@
         "arn:aws:bedrock:ap-south-2::foundation-model/*"
       ],
       "Condition": {
-        "StringLike": {
+        "ArnLike": {
           "bedrock:InferenceProfileArn": "arn:aws:bedrock:ap-south-1:*:inference-profile/in.*"
         }
       }

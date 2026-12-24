@@ -17,8 +17,9 @@ HINTS = {
     "NoCredentialsError": "Set AWS_ACCESS_KEY_ID and AWS_SECRET_ACCESS_KEY in .env.",
     "UnrecognizedClientException": "The access key is wrong or was deleted.",
     "InvalidSignatureException": "The secret key is wrong, or this computer's clock is off.",
-    "AccessDeniedException": "Attach deploy/bedrock-policy.json to the user and check that the AWS "
-    "account has a payment method. After the very first call, wait 15 minutes and try again.",
+    "AccessDeniedException": "If AWS gives no other reason above, attach "
+    "deploy/bedrock-policy.json to the user and check the account's payment method. The first "
+    "call can need 15 minutes.",
     "ResourceNotFoundException": "LLM_MODEL is not a known profile in this region.",
     "ValidationException": "The model refused the request. Check LLM_MODEL.",
     "ThrottlingException": "Quota reached. See Service Quotas, Amazon Bedrock, in ap-south-1.",
@@ -51,7 +52,9 @@ def main() -> None:
         print(run(get_settings()))
     except (LlmError, ResidencyError, ValueError) as exc:
         hint = next((text for code, text in HINTS.items() if code in str(exc)), "")
-        sys.exit(f"FAILED: {exc}\n{hint}".strip())
+        # Safe to show here only because the page is made up: AWS may repeat parts of a request.
+        reason = f"AWS says: {exc.__cause__}" if exc.__cause__ else ""
+        sys.exit("\n".join(filter(None, (f"FAILED: {exc}", reason, hint))))
 
 
 if __name__ == "__main__":

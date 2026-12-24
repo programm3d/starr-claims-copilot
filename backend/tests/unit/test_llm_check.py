@@ -32,8 +32,9 @@ def test_a_wrong_reading_is_a_failure(monkeypatch: pytest.MonkeyPatch) -> None:
 
 def test_failure_says_what_to_do(monkeypatch: pytest.MonkeyPatch) -> None:
     def refuse(_: Settings) -> None:
-        raise ResidencyError("could not check where in.x runs: AccessDeniedException")
+        cause = RuntimeError("Your account is currently being verified.")
+        raise ResidencyError("could not check where in.x runs: AccessDeniedException") from cause
 
     monkeypatch.setattr(check, "create_llm", refuse)
-    with pytest.raises(SystemExit, match=r"bedrock-policy\.json"):
+    with pytest.raises(SystemExit, match=r"being verified[\s\S]*bedrock-policy\.json"):
         check.main()
