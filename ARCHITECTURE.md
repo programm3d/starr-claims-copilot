@@ -58,7 +58,7 @@ backend/app/
   extraction/     files, ocr, classify, labels (from OCR), vision (from the LLM), parse, reconcile, prompts/
   rules/          engine.py, plans.yaml, clauses.yaml     (no I/O)
   fraud/          signals.py                              (no I/O)
-  core_adapter/   client, session, faults, outbox, reconcile
+  core_adapter/   soap, client (session, retries), faults, policies, outbox, reconcile
   llm/            interface, Bedrock client, India check
   jobs/           queue, worker, steps
   audit/

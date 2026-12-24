@@ -48,7 +48,7 @@ None yet. Officer accounts arrive with the workbench.
 | M3 Adjudication | Rules engine built and tested on values read from the documents, not connected to the job queue yet. 20/20 on gold, which is also the set the rules were derived from. LLM clause explanations not started |
 | M4 Fraud signals | Checks built and tested on values read from the documents, not connected to the job queue yet. All 7 suspicious pack claims flagged, no false alarms on the other 53; gold confirms 2 of the 7 |
 | M5 Officer workbench | Spec only |
-| M6 SOAP core adapter | Spec and a read-only policy fetch script |
+| M6 SOAP core adapter | Shared session, retries, submitting once and in order, and reconciling are built and tested against a fake core. Only login and policy lookup have been seen working on the real core; the reply formats for submitting and status are assumed from its published contract. No officer screen sends decisions yet |
 | M7 Change request | Waiting for the text |
 | G1 Evals | Spec only |
 | G2 Audit trail | Append-only log built and tested; records processing steps. Officer actions follow with the workbench |
@@ -67,5 +67,6 @@ None yet. Officer accounts arrive with the workbench.
 | 23 Dec 2026 | An AI coding agent compared two OCR engines and wrote page reading and sorting (T04) | Every page of the pack against the checked transcription; boxes viewed on the originals; 17 deliberate breakages all caught; network traffic checked |
 | 23 Dec 2026 | An AI coding agent wrote field extraction, the LLM client with its India check, and the comparison of the two readings (T05) | All 60 claims from saved OCR words to decision; 8 claims from the images; 4,800 random misreadings, which exposed a false fraud flag, now fixed; 20 deliberate breakages, all caught after tests were added for those first missed |
 | 23 Dec 2026 | An AI coding agent tested the OCR reader on made-up claims in 14 new layouts and generalised it | One set used for fixing, one kept unseen until the fixes were done; false fraud flags found and fixed; 11 deliberate breakages, 9 caught at first, then one test and one simplification added |
+| 24 Dec 2026 | An AI coding agent wrote the core adapter and a fake core (T09) | Tests against a fake core, including a worker killed while sending; 26 deliberate breakages, 23 caught at first, then two tests and one simplification added |
 
 Add a row whenever AI does a meaningful piece of work.

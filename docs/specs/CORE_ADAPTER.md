@@ -37,12 +37,14 @@ Read the fault from the body. `faultcode` says `Client` even for a busy server, 
 
 | ErrorCode | HTTP seen | Action |
 |---|---|---|
-| `SESSION_EXPIRED` | 500 | Log in again, repeat the call once with the same `RequestId`. Also returned for a bad token |
+| `SESSION_EXPIRED` | 500 | Log in again, repeat the call at once with the same `RequestId`. If it expires again, retry as busy. Also returned for a bad token |
 | `SYSTEM_BUSY` | 500 | Back off with jitter: 0.5 s doubling to 8 s, up to 8 tries |
 | `POLICY_NOT_FOUND` | not seen | Do not retry. Finding, and `query` |
 | `INVALID_REQUEST` | 400 | Do not retry. Alert; it is our bug |
 | `NOT_FOUND` | 404 | Wrong path. Configuration error |
-| Timeout, connection error, non-XML 5xx | | Retry as busy. Timeout 15 s |
+| Any other code | 5xx | Retry as busy. With another status, do not retry |
+| Redirect | 3xx | Do not follow or retry. Configuration error |
+| Timeout, connection error, non-XML 5xx, unreadable 200 | | Retry as busy. Timeout 15 s |
 
 `SYSTEM_BUSY` is common: it came back on 2 of our first 3 well-formed calls to `/core`.
 
@@ -61,7 +63,8 @@ Read the fault from the body. `faultcode` says `Client` even for a busy server, 
 2. `request_id = uuid5(NAMESPACE, f"{claim_id}:{decision_version}")`, saved before the first call and never changed on retry.
 3. The worker sends it. After a timeout the result is unknown: retry with the **same** `RequestId`.
 4. Save `ReferenceNumber`, state `submitted`.
-5. A changed decision is a new version, so a new `RequestId`.
+5. A changed decision is a new version, so a new `RequestId`. It waits while an older decision on the claim is `sending`. An older one that was not sent yet is dropped (`failed`, no Retry).
+6. The job is tried 10 times, each with the retries above, before it becomes `failed`.
 
 States: `pending → sending → submitted → confirmed`, or `failed` (after retries, with a Retry button) or `mismatch`.
 
@@ -69,7 +72,7 @@ States: `pending → sending → submitted → confirmed`, or `failed` (after re
 
 ## Reconciling
 
-After submitting, and every 10 minutes for anything unconfirmed, call `GetClaimStatus` and compare reference number and amount. Equal: `confirmed`. Different: `mismatch`, shown to an admin, never fixed automatically.
+After submitting, and every 10 minutes while it is unconfirmed, call `GetClaimStatus` and compare reference number and amount. Equal: `confirmed`. Different: `mismatch`, shown to an admin, never fixed automatically. Only the latest decision on a claim is compared, because the core reports one per claim.
 
 ## Tests (against `backend/tests/fake_core`)
 

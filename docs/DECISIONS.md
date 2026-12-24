@@ -34,6 +34,9 @@
 | D28 | The OCR reader is also tested on 84 made-up claims in 14 layouts the pack does not have, `backend/tools/new_layouts.py` (T05, 23 Dec) | The first reader could read none of them fully. After general fixes made on set A only, it read 24 of 36 in the unseen set B, sent 12 to an officer and got none wrong. Set B then showed missing label words; it is now 35 of 36 but no longer unseen. Both sets were drawn by the author of the reader, so real documents may still differ more |
 | D29 | The printed total is compared with the lines before any discount, tax or advance (T05, 23 Dec) | Otherwise an ordinary discount looks like a tampered total. If no such figure is printed, an officer looks |
 | D30 | Titles such as Mr and Smt are left out of the patient's name (T05, 23 Dec) | The core record has none, and the difference raised a false name mismatch |
+| D31 | Decisions on one claim reach the core in order: a newer one waits while an older one is being sent, and an older one not yet sent is dropped (T09, 24 Dec) | Otherwise a retry of the old decision could arrive last and win |
+| D32 | An error code we do not know is retried when it comes with HTTP 5xx, and refused otherwise (T09, 24 Dec) | The core sends every fault as 500. Repeating is safe because the `RequestId` stays the same |
+| D33 | The `RequestId` is built from our internal claim ID, not the claim number (T09, 24 Dec) | After a database reset the same claim number is a new decision, and must not get the old answer back |
 
 Add new rows here with the date and the task.
 

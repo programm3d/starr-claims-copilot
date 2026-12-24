@@ -61,7 +61,7 @@ Compose with `api`, `worker`, `db`, `web`; `Makefile` (`up`, `test`, `lint`, `ev
 
 ### T02 Schema, queue, audit
 Status: done. Tested on real Postgres: a killed worker's job is finished by another, 8 threads never run a job twice, a slow worker cannot write after losing its job, and audit rows refuse update, delete and truncate.
-How to add a step: put a `Step` in `app/jobs/steps.py`. `run` does the slow work and returns `Done(save)`; only `save` writes, in the transaction that ends the job, and it also enqueues the next step (use `dedupe_key`). Raise `PermanentError` to skip retries. Tests that need the database use the `engine` fixture. New migration: change `app/db/models.py`, then `alembic revision --autogenerate`.
+How to add a step: add a `Step` to `build_steps` in `app/jobs/steps.py`. `run` does the slow work and returns `Done(save)`; only `save` writes, in the transaction that ends the job, and it also enqueues the next step (use `dedupe_key`). Raise `PermanentError` to skip retries. Tests that need the database use the `engine` fixture. New migration: change `app/db/models.py`, then `alembic revision --autogenerate`.
 Needs T01. Owns: `db/`, `jobs/`, `audit/`.
 Tables from ARCHITECTURE, job queue with leases, backoff and step timing, append-only audit.
 **Done when** tests show a killed worker's job is retried, two workers never run the same job, and updating an audit row fails.
@@ -99,7 +99,8 @@ Item mapping, summary, quote checking.
 **Done when** every quote shown is verbatim in the right plan's wording, and a made-up quote or amount is dropped in a test.
 
 ### T09 Core adapter
-Status: todo. Needs T02. Best after the T00 policy fetch. Owns: `core_adapter/`, `tests/fake_core/`.
+Status: done. Every test in CORE_ADAPTER passes against the fake core, including a worker killed before and after the core got the decision. The reply formats of `SubmitClaimDecision` and `GetClaimStatus` are still a guess. Needs T02. Owns: `core_adapter/`, `tests/fake_core/`.
+For T06: `get_client()`, `get_policy(number, within=90)`, `policies.cached` and `policies.save`; `CoreUnavailable` and `CoreRefused` both mean `policy_unverified`. For T12: call `outbox.queue_decision(session, decision)` in the transaction that saves the decision, and `outbox.retry_failed` for the Retry button.
 **Done when** every test in CORE_ADAPTER passes. No test touches the real core.
 
 ### T10 Evals

@@ -15,7 +15,7 @@ from sqlalchemy.orm import Session
 from app.db.models import WorkerHeartbeat
 from app.db.session import get_engine
 from app.jobs.runner import Runner
-from app.jobs.steps import STEPS
+from app.jobs.steps import build_steps
 from app.settings import get_settings
 
 log = logging.getLogger(__name__)
@@ -66,7 +66,7 @@ def main() -> None:
     signal.signal(signal.SIGINT, _stop)
 
     engine = get_engine()
-    runner = Runner(engine, STEPS)
+    runner = Runner(engine, build_steps(engine))
     # Daemon threads: a job cut short by shutdown is picked up again when its lease ends.
     threads = [
         threading.Thread(target=work, args=(runner, stop), name=f"work-{i}", daemon=True)
