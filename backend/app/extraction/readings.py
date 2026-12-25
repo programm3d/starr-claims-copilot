@@ -45,3 +45,8 @@ class PageReading(Model):
     doc_type: DocType | None = None
     fields: dict[str, Found] = Field(default_factory=dict)
     lines: tuple[RawLine, ...] = ()
+    room_rate: Found | None = None
+    room_days: Found | None = None
+    """Printed apart from the room, and not yet checked against the rent."""
+    adjustments: tuple[Found, ...] = ()
+    """Amounts, unless zero, in rows about discounts, taxes, advances and dues."""

@@ -143,16 +143,26 @@ def read(page_id: str, page: PageText, doc_type: DocType | None) -> PageReading:
         for name, value in _told(rows):
             fields.setdefault(name, value)
     lines: tuple[RawLine, ...] = ()
+    rate = days = None
+    adjustments: tuple[Found, ...] = ()
     if doc_type is DocType.BILL:
         table = _table(rows)
-        lines = table.lines
+        lines, adjustments = table.lines, table.adjustments
         if table.total:
             fields["printed_total"] = table.total
         rate = fields.pop("rate", None) or table.rate
         days = fields.pop("days", None) or table.days
         if (room := fields.get("room")) and not parse.rooms(room.text):
             fields["room"] = _whole_room(room, rate, days, table.rent, _nights(fields))
-    return PageReading(page_id=page_id, doc_type=doc_type, fields=fields, lines=lines)
+    return PageReading(
+        page_id=page_id,
+        doc_type=doc_type,
+        fields=fields,
+        lines=lines,
+        room_rate=rate,
+        room_days=days,
+        adjustments=adjustments,
+    )
 
 
 def _labelled(rows: list[_Row]) -> Iterator[tuple[str, Found]]:
@@ -211,10 +221,7 @@ def _whole_room(
     per_day = parse.amount(rate.text) if rate else None
     if per_day is None and (m := re.search(rf"({parse.AMOUNT}) ?/ ?day", room.text)):
         per_day = parse.amount(m[1])
-    count = (
-        re.fullmatch(r"(\d{1,3})(?: ?days?)?", days.text.strip(), re.IGNORECASE) if days else None
-    )
-    stay = int(count[1]) if count else None
+    stay = parse.days(days.text) if days else None
     if stay is None and rent:
         # OCR often misses a lone digit. The dates give it, if rate and rent agree with them below.
         stay = nights
@@ -284,6 +291,7 @@ class _Table:
     days: Found | None = None
     rent: Found | None = None
     """Rate, quantity and amount of the only room rent line, when they are in the table."""
+    adjustments: tuple[Found, ...] = ()
 
 
 def _table(rows: list[_Row]) -> _Table:
@@ -291,7 +299,8 @@ def _table(rows: list[_Row]) -> _Table:
     start = next((i + 1 for i, r in enumerate(rows) if _is_header(r)), None)
     kept: list[tuple[_Row, tuple[int, int], list[tuple[int, int]]]] = []
     subtotals: list[Found] = []
-    total, adjusted = None, False
+    total = None
+    adjustments: list[Found] = []
     for row in rows[start or 0 :]:
         item = _item_cell(row)
         numbers = [
@@ -307,7 +316,8 @@ def _table(rows: list[_Row]) -> _Table:
         if _SUBTOTAL.fullmatch(label):
             subtotals += [amount] if amount else []
         elif _ADJUSTMENT.fullmatch(label):
-            adjusted = adjusted or not amount or parse.amount(amount.text) != 0
+            if not amount or parse.amount(amount.text) != 0:
+                adjustments.append(amount or Found(text=""))
         elif _TOTAL.fullmatch(label):
             total = amount
             break
@@ -316,7 +326,7 @@ def _table(rows: list[_Row]) -> _Table:
     else:
         # Without a total there is no end to the table, so rows without an amount are not lines.
         kept = [line for line in kept if line[2]]
-    if adjusted or total is None:
+    if adjustments or total is None:
         # After a discount or tax only the figure before it can equal the sum of the lines.
         total = subtotals[0] if len(subtotals) == 1 else None
 
@@ -334,12 +344,13 @@ def _table(rows: list[_Row]) -> _Table:
         if amount.text and _ROOM_LINE.search(row.text[slice(*item)]):
             rents.append((amount, [row.find(*cell) for cell in numbers[:-1]]))
     if len(rents) != 1:
-        return _Table(tuple(lines), total)
+        return _Table(tuple(lines), total, adjustments=tuple(adjustments))
     rent, before = rents[0]
-    if len(before) == 1 and before[0].text.isdigit() and len(before[0].text) < 3:
-        return _Table(tuple(lines), total, days=before[0], rent=rent)
     rate = before[-1] if before else None
-    return _Table(tuple(lines), total, rate, before[-2] if len(before) > 1 else None, rent)
+    days = before[-2] if len(before) > 1 else None
+    if rate and not days and rate.text.isdigit() and len(rate.text) < 3:
+        rate, days = None, rate
+    return _Table(tuple(lines), total, rate, days, rent, tuple(adjustments))
 
 
 def _item_cell(row: _Row) -> tuple[int, int] | None:

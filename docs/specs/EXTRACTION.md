@@ -21,6 +21,9 @@ Send the LLM the image, not OCR text, so the two readings are independent. If a 
 |---|---|
 | LLM and OCR agree | High confidence |
 | Bill amounts differ, and exactly one mix of the values read adds up to a total that was read | Take it, medium confidence |
+| OCR lists one more charge right after the LLM's lines, and its amount is the LLM's total | It is the total. Not if a discount was read and the lines do not add up to it, or if a later row could be a charge |
+| Room type, rate and days are printed apart | Put together only if the printed rate times the days, printed or from the dates, is exactly the printed rent |
+| Only one reader saw the room | Its rate times its days must be the rent. Otherwise `query` |
 | A name, date or policy number differs, and only one reading is also printed on another page | Take it, medium confidence |
 | Only one has a value | Take it, medium. Low if the page was hard to read |
 | They differ and nothing settles it | OCR reads a smoothed copy of the page once. If that agrees with the LLM, medium; otherwise low |
@@ -57,12 +60,14 @@ Not handled by OCR alone, so an officer decides: item names not in the catalogue
 | 20 gold claims, pages not yet straightened | 700 of 722 values copied correctly. All 22 mistakes were bill amounts one row off, on three pages tilted by 1 to 1.5 degrees |
 | Same claims, settled with OCR | Payable 20/20, decision 19/20. OCR alone gets 20/20, but was written with these claims |
 | 12 tilted made-up bills, all lines right | 6 as scanned, 11 straightened |
-| Set C, 30 claims in layouts new to the reader | OCR alone reads 0 completely, with the LLM 6. The rest go to an officer, none is wrong |
+| Set C, 30 claims in layouts new to the reader | OCR alone reads 0 completely, with the LLM 6. The rest go to an officer, none is wrong. After the two rules below were added, using these claims: 25, and the other 5 are altered claims |
 | Set C, bill lines copied by the LLM alone | 29 of 30 bills |
 | Cost | About ₹0.15 a claim with five pages |
 | Time | 7 to 56 s a claim in one run, 3 to 5 s in another with three pages a claim. The cause of the slow replies is not known |
 
-Some bills still go to an officer although the LLM read them well: OCR takes a total with unknown wording ("Nett Amount") for a charge, reads it the same way twice, and the LLM may not overrule it.
+Set C has now been used to write rules, so it no longer shows how unseen layouts are read. The next measurement needs a new set.
+
+6,000 random single misreadings on set C with saved LLM replies: one wrong bill passed silently, where the LLM had misread an amount and OCR then swapped that amount with its neighbour. About 5% raised a false fraud flag, nearly all from a date or age that only the LLM had read.
 
 ## Prompt rules
 

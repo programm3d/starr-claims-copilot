@@ -82,7 +82,7 @@ Compare OCR engines first and record the choice.
 
 ### T05 LLM extraction and reconciling
 Status: done. Live LLM results are in EXTRACTION. With OCR alone, all 20 gold claims and all 60 transcribed claims give the expected decision, amount and clauses; the pack was also used to write the readers. On unseen made-up layouts OCR alone read 24 of 36 claims and sent the other 12 to an officer (D28). A non-India model is refused. 4,800 random single misreadings led to no silent wrong answer. Needs T02, T04. Owns: `llm/`, the rest of `extraction/`.
-Left for T06: call `app.extraction.extract.extract`, save its values, lines and replies, call `create_llm` at worker start, and check the 60-second and worker-kill targets on the full pipeline. Left: let the LLM overrule OCR when OCR took a total for a charge. Left for T10: measure the LLM on the gold claims again, now that pages are straightened.
+Left for T06: call `app.extraction.extract.extract`, save its values, lines and replies, call `create_llm` at worker start, and check the 60-second and worker-kill targets on the full pipeline. Left: a date or age that only the LLM read should not raise a fraud flag on its own. Left for T10: measure the LLM on the gold claims again, now that pages are straightened.
 Bedrock provider with the India check, a `none` provider, schema, prompts, reconciling, evidence.
 **Done when** it meets the targets in EXTRACTION, a non-India model ID is refused, and claims still process with `LLM_PROVIDER=none`.
 

@@ -4,6 +4,7 @@ Newest first. For rule changes give the ruleset version, effective date, who ask
 
 ## Unreleased
 
+- With the LLM, a total in unknown wording is no longer taken for a charge, and a room type, rate and days printed apart are put together if they give the printed rent.
 - Pages are straightened before the LLM reads them, which stops it copying amounts one row off. It gets 40 seconds to answer, then OCR goes on alone.
 - The LLM can run on Sarvam AI or Amazon Bedrock, chosen by `LLM_PROVIDER`.
 - Core adapter: member lookup, sending decisions once and in order, and checking them against the core's record. Tested on a fake core only.

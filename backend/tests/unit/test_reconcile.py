@@ -178,6 +178,13 @@ def test_two_ways_to_add_up_settle_nothing() -> None:
     assert codes(found) == {"low_confidence_lines"}
 
 
+def test_swapped_amounts_do_not_win_because_they_add_up() -> None:
+    """OCR swaps two amounts and the LLM misreads a third, so only OCR's table adds up."""
+    ocr = ocr_with(BILL, lambda p: edit_line(edit_line(p, 1, "7,200.00"), 2, "4,800.00"))
+    llm = llm_with(BILL, lambda p: edit_line(p, 3, "6,300.00"))
+    assert codes(extracted(CLAIM, ocr, llm)) == {"low_confidence_lines"}
+
+
 @pytest.mark.parametrize("claim_id", ["CLM008", "CLM041"])
 def test_the_llm_cannot_hide_a_tampered_total(claim_id: str) -> None:
     lines = sum(row["amount"] for row in CLAIMS[claim_id]["bill"]["lines"])
@@ -275,6 +282,12 @@ def test_a_faint_room_rate_is_fine_if_it_gives_the_printed_rent() -> None:
     assert codes(extracted(CLAIM, ocr_with(BILL, faint("6,000")))) == {"low_confidence_room"}
 
 
+def test_a_room_rate_only_one_reader_saw_must_give_the_rent() -> None:
+    ocr = ocr_with(BILL, lambda p: edit(p, room="Single room @ Rs 3,000/day x 6"))
+    llm = llm_with(BILL, lambda p: edit(p, room=None))
+    assert codes(extracted(CLAIM, ocr, llm)) == {"low_confidence_room"}
+
+
 def test_the_llm_cannot_correct_a_date_that_ocr_reads_twice() -> None:
     """Even when the other pages support the LLM, the page itself may have been altered."""
     ocr = ocr_with(SUMMARY, lambda p: edit(p, admitted="2026-11-27"))
@@ -317,3 +330,166 @@ def test_two_rooms_that_cost_the_same_are_told_apart_by_name() -> None:
 
     found = extracted(CLAIM, ocr_with(BILL, two_rooms))
     assert [x.room for x in found.lines] == [1, 0]
+
+
+# A total with unknown wording, which OCR lists as if it were a charge
+
+
+def with_total_as_a_charge(*extra: tuple[str, str]) -> tuple[PageReading, ...]:
+    def change(page: PageReading) -> PageReading:
+        rows = tuple(line(item, amount) for item, amount in extra)
+        return edit(page, printed_total=None).model_copy(update={"lines": page.lines + rows})
+
+    return ocr_with(BILL, change)
+
+
+@pytest.mark.parametrize(
+    "extra",
+    [
+        [("Nett Amt", "51,950.00")],
+        [("Gross", "51,950.00"), ("Nett Amt", "51,950.00")],
+        [("TOT. AMT.", "51,950.00"), ("BAL. AMT.", "41,950.00")],
+    ],
+)
+def test_a_total_is_not_a_charge(extra: list[tuple[str, str]]) -> None:
+    ocr = with_total_as_a_charge(*extra)
+    same = {p.page_id: p for p in ocr}
+    found = extracted(CLAIM, ocr, llm_readings(CLAIM), same.__getitem__)
+    assert money(found) == (51950, 51950, Confidence.HIGH)
+    assert codes(found) == set()
+    alone = extracted(CLAIM, ocr, None, same.__getitem__)
+    assert decide(CLAIM, alone)[1].decision is Decision.QUERY, "OCR alone cannot tell"
+
+
+@pytest.mark.parametrize(
+    "extra",
+    [
+        [("Robot fee", "9,000.00")],  # a charge the LLM left out
+        [("Robot fee", "9,000.00"), ("Nett Amt", "60,950.00")],
+        [("Robot fee", "51,950.00"), ("Nett Amt", "1,03,900.00")],
+        [("Nett Amt", "51,950.00"), ("Late fee", "700.00")],
+        [("Nett Amt", "51,950.00"), ("Pharmacy", "700.00")],
+        [("Nett Amt", "51,950.00"), ("Balance", "")],
+    ],
+)
+def test_a_charge_the_llm_left_out_is_not_dropped(extra: list[tuple[str, str]]) -> None:
+    ocr = with_total_as_a_charge(*extra)
+    same = {p.page_id: p for p in ocr}
+    found = extracted(CLAIM, ocr, llm_readings(CLAIM), same.__getitem__)
+    assert codes(found) == {"low_confidence_lines"}
+
+
+def test_a_tampered_total_with_unknown_wording_is_still_found() -> None:
+    ocr = with_total_as_a_charge(("Nett Amt", "61,950.00"))
+    same = {p.page_id: p for p in ocr}
+    llm = llm_with(BILL, lambda p: edit(p, printed_total="61,950.00"))
+    fraud, _ = decide(CLAIM, extracted(CLAIM, ocr, llm, same.__getitem__))
+    assert fraud.flags == (FraudFlag.TOTAL_MISMATCH,)
+    # An LLM that "corrects" the total does not hide it.
+    found = extracted(CLAIM, ocr, llm_readings(CLAIM), same.__getitem__)
+    assert codes(found) == {"low_confidence_lines"}
+
+
+def test_a_discount_is_not_taken_for_a_tampered_total() -> None:
+    def discounted(page: PageReading) -> PageReading:
+        return page.model_copy(update={"adjustments": (Found(text="1,950.00"),)})
+
+    ocr = tuple(
+        discounted(p) if p.page_id == BILL else p
+        for p in with_total_as_a_charge(("Nett Amt", "50,000.00"))
+    )
+    same = {p.page_id: p for p in ocr}
+    llm = llm_with(BILL, lambda p: edit(p, printed_total="50,000.00"))
+    found = extracted(CLAIM, ocr, llm, same.__getitem__)
+    fraud, result = decide(CLAIM, found)
+    assert fraud.flags == ()
+    assert result.decision is Decision.QUERY
+
+
+@pytest.mark.parametrize(
+    ("due", "llm_total", "confidence"),
+    [
+        ("51,950.00", "51,950.00", Confidence.HIGH),
+        ("61,950.00", "51,950.00", Confidence.LOW),  # the LLM "corrected" a tampered total
+        ("41,950.00", "41,950.00", Confidence.LOW),  # a balance, or a tampered total
+    ],
+)
+def test_total_due_counts_if_it_is_the_sum(
+    due: str, llm_total: str, confidence: Confidence
+) -> None:
+    ocr = ocr_with(
+        BILL,
+        lambda p: edit(p, printed_total=None).model_copy(
+            update={"adjustments": (Found(text=due),)}
+        ),
+    )
+    same = {p.page_id: p for p in ocr}
+    llm = llm_with(BILL, lambda p: edit(p, printed_total=llm_total))
+    found = extracted(CLAIM, ocr, llm, same.__getitem__)
+    assert money(found)[2] is confidence
+    assert decide(CLAIM, found)[0].flags == ()
+
+
+# Room type, rate and days printed apart. The rent is 30,000 for 6 days.
+
+
+def room_apart(
+    rate: str | None, days: str | None = None, kind: str | None = "Single Private"
+) -> Any:
+    def change(page: PageReading) -> PageReading:
+        parts = {
+            "room_rate": Found(text=rate) if rate else None,
+            "room_days": Found(text=days) if days else None,
+        }
+        return edit(page, room=kind).model_copy(update=parts)
+
+    return ocr_with(BILL, change)
+
+
+def llm_room(text: str | None) -> dict[str, PageReading]:
+    return llm_with(BILL, lambda p: edit(p, room=text))
+
+
+def room(found: Extraction) -> tuple[str | None, int | None, int | None]:
+    (only,) = found.rooms
+    rate = None if only.rate is None else int(only.rate)
+    return only.room_type and only.room_type.value, rate, only.days
+
+
+def test_the_rate_may_carry_the_next_label() -> None:
+    found = extracted(CLAIM, room_apart("5,000.00 LOS (days) :6"), llm_room("Single Private"))
+    assert room(found) == ("normal", 5000, 6)
+
+
+@pytest.mark.parametrize("days", ["6", "6 days", None])
+def test_printed_rate_and_days_that_give_the_rent(days: str | None) -> None:
+    found = extracted(CLAIM, room_apart("5,000.00", days), llm_room("Single Private"))
+    assert room(found) == ("normal", 5000, 6)
+    assert value(found, BILL, "room").confidence is Confidence.MEDIUM
+    assert room(extracted(CLAIM, room_apart("5,000.00", days, None), llm_room("ICU"))) == (
+        "icu",
+        5000,
+        6,
+    )
+
+
+@pytest.mark.parametrize(("rate", "days"), [("6,000.00", None), ("30,000.00", None), (None, "6")])
+def test_a_rate_that_does_not_fit_is_not_used(rate: str | None, days: str | None) -> None:
+    """6,000 for 5 days or 30,000 for one also give the rent, but not for a stay of 6."""
+    found = extracted(CLAIM, room_apart(rate, days), llm_room("Single Private"))
+    assert room(found) == (None, None, None)
+
+
+def test_readers_that_differ_on_the_room_type_leave_it_open() -> None:
+    found = extracted(CLAIM, room_apart("5,000.00"), llm_room("ICU"))
+    assert room(found) == (None, 5000, 6)
+
+
+def test_a_room_is_not_completed_from_doubtful_amounts() -> None:
+    wrong = edit_line(llm_room("Single Private")[BILL], 3, "9,999.00")
+    llm = {BILL: edit(wrong, printed_total="1.00")}
+    ocr = tuple(edit(p, printed_total=None) for p in room_apart("5,000.00"))
+    same = {p.page_id: p for p in ocr}
+    found = extracted(CLAIM, ocr, llm, same.__getitem__)
+    assert codes(found) == {"low_confidence_lines"}
+    assert room(found) == (None, None, None)

@@ -35,6 +35,12 @@ def amount(text: str) -> Decimal | None:
     return Decimal(cleaned.replace(",", "")) if re.fullmatch(AMOUNT, cleaned) else None
 
 
+def leading_amount(text: str) -> Decimal | None:
+    """`4,800.00 LOS (days) :7`: the next label was not known, so its text came along."""
+    m = re.match(rf"(?i)(?:rs\.?|inr|₹)?\s*({AMOUNT})(?=[\s/]|$)", text.strip())
+    return amount(text) or (amount(m[1]) if m else None)
+
+
 def day(text: str) -> date | None:
     """ISO, or day first: 27/11/2026, 27-Nov-2026, 27 November 26."""
     text = re.sub(r"\s*([-/.,])\s*", r"\1", text.strip().lower())
@@ -124,8 +130,17 @@ def rooms(text: str) -> tuple[Room, ...] | None:
         r"\s*[x*\N{MULTIPLICATION SIGN}]\s*(\d+)"
     )
     for kind, rate, days in re.findall(pattern, text.lower()):
-        intensive = re.search(r"icu|intensive", kind)
-        known = intensive or re.search(r"room|ward|single|private|shar|deluxe|suite|general", kind)
-        room_type = RoomType.ICU if intensive else RoomType.NORMAL if known else None
-        found.append(Room(room_type=room_type, rate=amount(rate), days=int(days)))
+        found.append(Room(room_type=room_type(kind), rate=amount(rate), days=int(days)))
     return tuple(found) or None
+
+
+def room_type(text: str) -> RoomType | None:
+    if re.search(r"(?i)icu|intensive", text):
+        return RoomType.ICU
+    known = re.search(r"(?i)room|ward|single|private|shar|deluxe|suite|general", text)
+    return RoomType.NORMAL if known else None
+
+
+def days(text: str) -> int | None:
+    m = re.fullmatch(r"(\d{1,3})(?: ?days?)?", text.strip(), re.IGNORECASE)
+    return int(m[1]) if m else None

@@ -50,6 +50,11 @@ OUTPUT_NAMES = {
 """Names used outside extraction. The others keep their own."""
 REPEATED = ("name", "policy_number", "admitted", "discharged")
 """Printed on several pages, so another page can support one of two readings."""
+AFTER_TOTAL = re.compile(
+    r"(?i)\b(?:tot(?:al)?|nett?|gross|amount|amt|bal(?:ance)?|due|paid|payable|adv(?:ance)?"
+    r"|received|refund)\b"
+)
+"""Words that show a row below the total is not a charge."""
 
 
 class Value(Model):
@@ -153,8 +158,12 @@ def reconcile(
     known = _printed_elsewhere(pages)
     for page in pages:
         page.settle(known)
-    values = [value for page in pages for value in page.values.values()]
     issues: list[Issue] = []
+    bill_pages = [p for p in pages if p.doc_type is DocType.BILL]
+    summary = [p for p in pages if p.doc_type is DocType.DISCHARGE]
+    bills = _merge_copies(bill_pages, issues)
+    _complete_room(bill_pages, bills, _nights([*bill_pages, *summary]))
+    values = [value for page in pages for value in page.values.values()]
 
     numbers = {
         v.value for v in values if v.name == "policy_number" and v.confidence is not Confidence.LOW
@@ -163,8 +172,6 @@ def reconcile(
         message = f"The documents show policy number {', '.join(sorted(numbers))}."
         issues.append(Issue(code="policy_number_differs", message=message))
 
-    bill_pages = [p for p in pages if p.doc_type is DocType.BILL]
-    bills = _merge_copies(bill_pages, issues)
     for bill in bills:
         if bill.confidence is Confidence.LOW:
             message = "The bill's amounts could not be read with confidence."
@@ -172,13 +179,12 @@ def reconcile(
     if not any(bill.lines for bill in bills):
         issues.append(Issue(code="bill_missing", message="No readable hospital bill was found."))
 
-    summary = [p for p in pages if p.doc_type is DocType.DISCHARGE]
     diagnosis = _best(p.values.get("diagnosis") for p in [*summary, *bill_pages])
     if diagnosis is None or diagnosis.confidence is Confidence.LOW:
         message = "The diagnosis was not found or could not be read with confidence."
         issues.append(Issue(code="diagnosis_unclear", message=message))
     room = _best(p.values.get("room") for p in bill_pages)
-    if room and room.confidence is Confidence.LOW and not _fits_the_rent(room.value, bills):
+    if room and room.confidence is not Confidence.HIGH and not _fits_the_rent(room.value, bills):
         message = "The room type or rate could not be read with confidence."
         issues.append(Issue(code="low_confidence_room", message=message))
 
@@ -225,7 +231,7 @@ class _Page:
         look_again: Callable[[str], PageReading],
     ) -> None:
         self.page_id = ocr.page_id
-        self.ocr, self.llm = ocr, llm
+        self.ocr, self.llm = _end_at_total(ocr, llm), llm
         # Keywords decide the type; the LLM only when they do not.
         self.doc_type = ocr.doc_type or (llm.doc_type if llm else None) or DocType.OTHER
         self.values: dict[str, Value] = {}
@@ -235,7 +241,7 @@ class _Page:
 
     def second_look(self) -> PageReading:
         if self._second is None:
-            self._second = self._look_again(self.page_id)
+            self._second = _end_at_total(self._look_again(self.page_id), self.llm)
         return self._second
 
     def parsed(self) -> Iterable[tuple[str, Any]]:
@@ -435,15 +441,16 @@ def _same_row(a: tuple[str, Decimal | None], b: tuple[str, Decimal | None]) -> b
 def _the_one_that_adds_up(options: list[_Table]) -> _Table | None:
     """The only mix of values, each really read by someone, whose lines give the printed total."""
     whole = [t for t in options if t.adds_up]
-    if len(whole) == 1:
-        return whole[0]
-    if whole or len(options) != 2 or len(options[0].rows) != len(options[1].rows):
-        return None  # two different tables that both add up, or tables that do not line up
+    if len(whole) > 1:
+        return None
+    only = whole[0] if whole else None
+    if len(options) != 2 or len(options[0].rows) != len(options[1].rows):
+        return only
     pairs = list(zip(options[0].rows, options[1].rows, strict=True))
     if sum(a[1] != b[1] for a, b in pairs) > MAX_DIFFERENCES:
-        return None
+        return only
     if not all(_same_row((a[0], None), (b[0], None)) for a, b in pairs):
-        return None
+        return only
     totals = {t.total for t in options if t.total is not None}
     choices = [sorted({x for x in (a[1], b[1]) if x is not None}) for a, b in pairs]
     fits = [
@@ -453,9 +460,94 @@ def _the_one_that_adds_up(options: list[_Table]) -> _Table | None:
         if sum(amounts, Decimal(0)) == total
     ]
     if len(fits) != 1:
-        return None
+        return None  # two swapped amounts keep the sum, so adding up is no proof here
+    if only:
+        return only
     rows = [(b[0], amount) for (_, b), amount in zip(pairs, fits[0][0], strict=True)]
     return _Table("sum", rows, fits[0][1])
+
+
+def _end_at_total(ocr: PageReading, llm: PageReading | None) -> PageReading:
+    """OCR lists a total with unknown wording, such as `Nett Amt`, as one more charge.
+
+    It is the total if it comes right after the lines that the LLM read, holds the figure that
+    the LLM read as the total, and only rows such as a balance follow. The total itself is what
+    OCR read, so one that does not fit the lines still shows. If a discount or tax was read, that
+    may be why it does not fit, so an officer looks.
+    """
+    printed = llm.fields.get("printed_total") if llm else None
+    total = parse.amount(printed.text) if printed else None
+    count = len(llm.lines) if llm else 0
+    if not llm or total is None or not count or len(ocr.lines) < count:
+        return ocr
+    own = ocr.fields.get("printed_total")
+    if own and parse.amount(own.text) != total:
+        return ocr
+    rows = [_row(line) for line in ocr.lines]
+    theirs = [_row(line) for line in llm.lines]
+    if not all(
+        _same_row((a, None), (b, None)) for (a, _), (b, _) in zip(rows, theirs, strict=False)
+    ):
+        return ocr
+    fits = sum((amount or Decimal(0) for _, amount in rows[:count]), Decimal(0)) == total
+    after = rows[count:]
+    if not after:
+        # `Total Due` can be a balance. It is the total if it also equals the sum of the lines.
+        due = next((a for a in ocr.adjustments if parse.amount(a.text) == total), None)
+        if own or not due or not fits:
+            return ocr
+        return ocr.model_copy(update={"fields": ocr.fields | {"printed_total": due}})
+    if ocr.adjustments and not fits:
+        return ocr
+    if after[0][1] != total or any(
+        amount is None or amount > total or item_category(text) is not Category.UNKNOWN
+        for text, amount in after
+    ):
+        return ocr
+    if not all(AFTER_TOTAL.search(text) for text, _ in after[1:]):
+        return ocr
+    fields = ocr.fields | {"printed_total": own or ocr.lines[count].amount}
+    return ocr.model_copy(update={"lines": ocr.lines[:count], "fields": fields})
+
+
+def _nights(pages: list[_Page]) -> int | None:
+    ends = [_best(p.values.get(name) for p in pages) for name in ("admitted", "discharged")]
+    if any(end is None or end.confidence is Confidence.LOW for end in ends):
+        return None
+    admitted, discharged = (end.value for end in ends if end)
+    return int((discharged - admitted).days)
+
+
+def _complete_room(pages: list[_Page], bills: tuple[Bill, ...], nights: int | None) -> None:
+    """Puts together a room type, rate and days that are printed apart.
+
+    Only if the printed rate times the days, as printed or from the dates, is the printed rent.
+    """
+    if any("room" in p.values for p in pages) or len(bills) != 1:
+        return
+    rents = [line for line in bills[0].lines if line.category is Category.ROOM_RENT]
+    if bills[0].confidence is Confidence.LOW or len(rents) != 1:
+        return
+    for page in pages:
+        printed_rate, printed_days = page.ocr.room_rate, page.ocr.room_days
+        rate = parse.leading_amount(printed_rate.text) if printed_rate else None
+        days = parse.days(printed_days.text) if printed_days else nights
+        if not printed_rate or not rate or not days or rate * days != rents[0].amount:
+            continue
+        found = [r.fields["room"] for r in (page.ocr, page.llm) if r and "room" in r.fields]
+        types = {kind for f in found if (kind := parse.room_type(f.text))}
+        room = Room(room_type=types.pop() if len(types) == 1 else None, rate=rate, days=days)
+        name = found[0].text.split("@")[0].strip() if found else "Room"
+        page.values["room"] = Value(
+            name="room",
+            value=(room,),
+            text=f"{name} @ {rate}/day x {days}",
+            page_id=page.page_id,
+            box=printed_rate.box,
+            confidence=Confidence.MEDIUM,
+            method="ocr+rent",
+        )
+        return
 
 
 def _merge_copies(pages: list[_Page], issues: list[Issue]) -> tuple[Bill, ...]:
