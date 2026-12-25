@@ -1,4 +1,4 @@
-"""Scores the reader, OCR only, on claims in layouts the pack does not have."""
+"""Scores the reader on claims in layouts the pack does not have."""
 
 import gzip
 import json
@@ -33,19 +33,24 @@ def load(which: str) -> dict[str, Any]:
     return saved
 
 
-def read(claim: dict[str, Any]) -> Extraction:
+def read(claim: dict[str, Any], llm: dict[str, PageReading]) -> Extraction:
     pages: list[PageReading] = []
     for name, page in claim["pages"].items():
         words = tuple(Word(t, Box(*box), c, n) for t, box, c, n in page["words"])
         text = PageText(words, page["quarter_turns"], page["tilt"])
         pages.append(labels.read(name, text, classify(text.text)))
     again = {p.page_id: p for p in pages}
-    return reconcile(claim["truth"]["policy_number"], pages, {}, again.__getitem__)
+    return reconcile(claim["truth"]["policy_number"], pages, llm, again.__getitem__)
 
 
-def score(claim: dict[str, Any]) -> tuple[str, list[str]]:
-    """`right`, `officer` (sent to a person) or `WRONG`, and what was not read correctly."""
-    truth, found = claim["truth"], read(claim)
+def score(
+    claim: dict[str, Any], llm: dict[str, PageReading] | None = None
+) -> tuple[str, list[str]]:
+    """`right`, `officer` (sent to a person) or `WRONG`, and what was not read correctly.
+
+    OCR only, unless the LLM's readings are given.
+    """
+    truth, found = claim["truth"], read(claim, llm or {})
     born = date.fromisoformat(truth["dob"])
     core = Reading(source=Source.CORE, name=truth["name"], age=truth["age"], birth_year=born.year)
     fraud = check(

@@ -119,7 +119,7 @@ def find_tilt(image: Image) -> float:
 def _read_turned(image: Image, turns: int) -> tuple[PageText, bool]:
     turned = np.ascontiguousarray(np.rot90(image, turns))
     tilt = find_tilt(turned)
-    straight, to_straight = _straighten(turned, tilt)
+    straight, to_straight = straighten(turned, tilt)
     to_original = np.linalg.inv(to_straight @ _quarter_turns(image.shape[1], image.shape[0], turns))
     height, width = image.shape[:2]
 
@@ -158,7 +158,7 @@ def _quarter_turns(width: int, height: int, turns: int) -> NDArray[np.float64]:
     return matrix
 
 
-def _straighten(image: Image, angle: float) -> tuple[Image, NDArray[np.float64]]:
+def straighten(image: Image, angle: float) -> tuple[Image, NDArray[np.float64]]:
     """The turned image, large enough to keep every corner, and the matrix that made it."""
     height, width = image.shape[:2]
     matrix = np.vstack([cv2.getRotationMatrix2D((width / 2, height / 2), angle, 1), [0, 0, 1]])

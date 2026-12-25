@@ -38,6 +38,7 @@
 | D32 | An error code we do not know is retried when it comes with HTTP 5xx, and refused otherwise (T09, 24 Dec) | The core sends every fault as 500. Repeating is safe because the `RequestId` stays the same |
 | D33 | The `RequestId` is built from our internal claim ID, not the claim number (T09, 24 Dec) | After a database reset the same claim number is a new decision, and must not get the old answer back |
 | D34 | Sarvam AI is the main LLM provider and Bedrock the alternative, chosen by one setting. Replaces D3 (24 Dec) | AWS refused every model on our new account, from two vendors, with no date for a fix. Sarvam says it runs in India, but its API cannot prove it, so only synthetic claims go there for now |
+| D35 | Pages are straightened before the LLM sees them, and it gets 40 s to answer (T05, 25 Dec) | At a tilt of about one degree it copied amounts one row off. Replies took from 3 to 56 s, and a claim should be ready within 60 |
 
 Add new rows here with the date and the task.
 

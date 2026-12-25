@@ -39,7 +39,7 @@ def run(settings: Settings) -> str:
         return "LLM_PROVIDER is none, so nothing was called."
     image = Image.new("RGB", (900, 500), "white")
     ImageDraw.Draw(image).text((60, 60), TEXT, "black", ImageFont.load_default(36), spacing=24)
-    readings, (reply,) = vision.read(llm, [("test", np.asarray(image, dtype=np.uint8), 0)])
+    readings, (reply,) = vision.read(llm, [("test", np.asarray(image, dtype=np.uint8), 0, 0.0)])
     page = readings.get("test")
     name = page.fields.get("name") if page else None
     if name is None or name.text != "Asha Rao":

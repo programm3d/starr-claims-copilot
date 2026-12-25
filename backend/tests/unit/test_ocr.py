@@ -110,7 +110,7 @@ def test_misreadings_are_tidied_on_the_page(monkeypatch: pytest.MonkeyPatch) -> 
 
 @pytest.mark.parametrize("angle", [10, -10])
 def test_straightening_keeps_the_corners(angle: float) -> None:
-    straight, matrix = ocr._straighten(np.zeros((400, 300, 3), np.uint8), angle)
+    straight, matrix = ocr.straighten(np.zeros((400, 300, 3), np.uint8), angle)
     for corner in ((0, 0), (300, 0), (0, 400), (300, 400)):
         x, y, _ = matrix @ (*corner, 1)
         assert -1 <= x <= straight.shape[1] + 1

@@ -9,11 +9,11 @@
 3. **Straighten** a copy for OCR: undo quarter turns and tilt. Keep the transform so boxes map back to the original.
 4. **OCR** locally: words with boxes and confidence.
 5. **Classify** the page: `bill`, `discharge`, `prescription`, `id`, `lab`, `other`. Keywords first (FINAL BILL, DISCHARGE SUMMARY, Member + Sum insured, MBBS + Rx, Haemoglobin). Ask the LLM only when keywords do not settle it. The brief has no lab type, so show `lab` as "other (lab report)".
-6. **Extract** with the vision LLM, one call per five pages: page images turned upright, longest side 1,600 px, each labelled with its page ID, into a strict schema. Every value carries its page ID and the text exactly as printed.
+6. **Extract** with the vision LLM, one call per five pages: page images turned upright and straightened, longest side 1,600 px, each labelled with its page ID, into a strict schema. Every value carries its page ID and the text exactly as printed.
 7. **Extract** the same fields from OCR with label rules.
 8. **Reconcile** and attach evidence.
 
-Send the LLM the image, not OCR text, so the two readings are independent.
+Send the LLM the image, not OCR text, so the two readings are independent. If a request takes over 40 s, the claim goes on with OCR alone.
 
 ## Reconciling
 
@@ -49,6 +49,20 @@ Every field stores `page_id`, `bbox` and `raw_text`. The box comes from matching
 OCR rules handle values beside or below their label, summaries written in sentences, tables with extra columns (date, code, quantity, rate), room type, rate and days printed apart, and discounts, taxes and advances around the total. `python -m tests.layouts A` (or `B`) in the tools container prints the score for made-up layouts. New layouts go into a new set, scored once before changing the reader.
 
 Not handled by OCR alone, so an officer decides: item names not in the catalogue, labels with unknown wording, bills over several pages.
+
+## Measured with the LLM (25 Dec, `gemma4`)
+
+| Test | Result |
+|---|---|
+| 20 gold claims, pages not yet straightened | 700 of 722 values copied correctly. All 22 mistakes were bill amounts one row off, on three pages tilted by 1 to 1.5 degrees |
+| Same claims, settled with OCR | Payable 20/20, decision 19/20. OCR alone gets 20/20, but was written with these claims |
+| 12 tilted made-up bills, all lines right | 6 as scanned, 11 straightened |
+| Set C, 30 claims in layouts new to the reader | OCR alone reads 0 completely, with the LLM 6. The rest go to an officer, none is wrong |
+| Set C, bill lines copied by the LLM alone | 29 of 30 bills |
+| Cost | About ₹0.15 a claim with five pages |
+| Time | 7 to 56 s a claim in one run, 3 to 5 s in another with three pages a claim. The cause of the slow replies is not known |
+
+Some bills still go to an officer although the LLM read them well: OCR takes a total with unknown wording ("Nett Amount") for a charge, reads it the same way twice, and the LLM may not overrule it.
 
 ## Prompt rules
 

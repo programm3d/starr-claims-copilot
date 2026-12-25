@@ -12,6 +12,7 @@ from pydantic import BaseModel, ConfigDict, ValidationError
 
 from app.db.models import DocType
 from app.extraction.files import Image
+from app.extraction.ocr import straighten
 from app.extraction.readings import FIELDS, Found, PageReading, RawLine
 from app.llm.base import LabelledImage, Llm, LlmError, Reply
 
@@ -51,9 +52,9 @@ def schema() -> dict[str, Any]:
 
 
 def read(
-    llm: Llm, pages: Sequence[tuple[str, Image, int]]
+    llm: Llm, pages: Sequence[tuple[str, Image, int, float]]
 ) -> tuple[dict[str, PageReading], list[Reply]]:
-    """`pages` holds page ID, image and quarter turns. Returns readings by page ID."""
+    """`pages` holds page ID, image, quarter turns and tilt. Returns readings by page ID."""
     readings: dict[str, PageReading] = {}
     replies = []
     for start in range(0, len(pages), PAGES_PER_CALL):
@@ -64,8 +65,8 @@ def read(
             prompt=f"Copy the values from these {len(batch)} pages.",
             schema=schema(),
             images=tuple(
-                LabelledImage(label, _jpeg(image, turns))
-                for label, (_, image, turns) in batch.items()
+                LabelledImage(label, _jpeg(image, turns, tilt))
+                for label, (_, image, turns, tilt) in batch.items()
             ),
         )
         replies.append(reply)
@@ -99,8 +100,10 @@ def _reading(page_id: str, entry: dict[str, Any]) -> PageReading:
         raise LlmError("the answer does not follow the schema") from exc
 
 
-def _jpeg(image: Image, quarter_turns: int) -> bytes:
-    photo = Pillow.fromarray(np.ascontiguousarray(np.rot90(image, quarter_turns)))
+def _jpeg(image: Image, quarter_turns: int, tilt: float) -> bytes:
+    """Upright and level: on a page tilted by one degree, amounts were copied one row off."""
+    level, _ = straighten(np.ascontiguousarray(np.rot90(image, quarter_turns)), tilt)
+    photo = Pillow.fromarray(level)
     photo.thumbnail((MAX_SIDE, MAX_SIDE))
     out = io.BytesIO()
     photo.save(out, "JPEG", quality=90)

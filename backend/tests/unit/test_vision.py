@@ -5,11 +5,12 @@ from typing import Any
 import numpy as np
 import pytest
 from PIL import Image as Pillow
+from PIL import ImageDraw
 
 from app.db.models import DocType
 from app.extraction import vision
 from app.extraction.extract import PageInput, extract
-from app.extraction.ocr import PageText
+from app.extraction.ocr import PageText, find_tilt
 from app.extraction.readings import FIELDS
 from app.llm.base import LabelledImage, LlmError, Reply
 
@@ -37,7 +38,7 @@ def entry(page: str, **values: Any) -> dict[str, Any]:
 def test_reads_pages_by_label() -> None:
     lines = [{"description": "Gloves", "amount": "250.00"}]
     llm = Scripted({"pages": [entry("P2", name="Asha Rao", lines=lines), entry("P1", type="id")]})
-    found, _ = vision.read(llm, [("a", PAGE, 0), ("b", PAGE, 1)])
+    found, _ = vision.read(llm, [("a", PAGE, 0, 0.0), ("b", PAGE, 1, 0.0)])
     assert found["a"].doc_type is DocType.ID
     assert found["b"].fields["name"].text == "Asha Rao"
     assert found["b"].lines[0].amount.text == "250.00"
@@ -45,15 +46,28 @@ def test_reads_pages_by_label() -> None:
     assert sizes == [(1067, 1600), (1600, 1067)], "scaled down, and turned upright"
 
 
+def test_tilted_pages_are_straightened() -> None:
+    page = Pillow.new("RGB", (1600, 2300), "white")
+    for y in range(300, 2000, 60):
+        ImageDraw.Draw(page).line((200, y, 1400, y), "black", 6)
+    tilted = np.asarray(page.rotate(-1.5, expand=True, fillcolor="white"), dtype=np.uint8)
+    tilt = find_tilt(tilted)
+    assert tilt == 1.5
+    llm = Scripted({"pages": [entry("P1")]})
+    vision.read(llm, [("a", tilted, 0, tilt)])
+    sent = Pillow.open(io.BytesIO(llm.calls[0][0].jpeg))
+    assert find_tilt(np.asarray(sent, dtype=np.uint8)) == 0
+
+
 def test_unknown_and_repeated_pages_are_ignored() -> None:
     answer = {"pages": [entry("P1", name="A B"), entry("P1", name="C D"), entry("P9")]}
-    found, _ = vision.read(Scripted(answer), [("a", PAGE, 0)])
+    found, _ = vision.read(Scripted(answer), [("a", PAGE, 0, 0.0)])
     assert {k: v.fields["name"].text for k, v in found.items()} == {"a": "A B"}
 
 
 def test_long_claims_take_several_calls() -> None:
     llm = Scripted(*[{"pages": [entry("P1")]}] * 3)
-    found, replies = vision.read(llm, [(str(n), PAGE, 0) for n in range(12)])
+    found, replies = vision.read(llm, [(str(n), PAGE, 0, 0.0) for n in range(12)])
     assert [len(call) for call in llm.calls] == [5, 5, 2]
     assert found.keys() == {"0", "5", "10"}
     assert len(replies) == 3
@@ -71,7 +85,7 @@ def test_long_claims_take_several_calls() -> None:
 )
 def test_answers_that_break_the_schema(answer: dict[str, Any]) -> None:
     with pytest.raises(LlmError):
-        vision.read(Scripted(answer), [("a", PAGE, 0)])
+        vision.read(Scripted(answer), [("a", PAGE, 0, 0.0)])
 
 
 def test_schema_stays_within_the_service_limits() -> None:

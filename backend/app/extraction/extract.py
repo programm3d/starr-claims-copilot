@@ -42,7 +42,7 @@ def extract(policy_number: str, pages: Sequence[PageInput], llm: Llm | None) -> 
     if llm:
         try:
             by_llm, replies = vision.read(
-                llm, [(p.page_id, p.image, p.text.quarter_turns) for p in pages]
+                llm, [(p.page_id, p.image, p.text.quarter_turns, p.text.tilt) for p in pages]
             )
         except LlmError as exc:
             error = str(exc)
