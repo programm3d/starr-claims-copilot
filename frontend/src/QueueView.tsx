@@ -101,7 +101,6 @@ export function QueueView() {
             ["", "Any"],
             ["upload", "Upload"],
             ["eval", "Eval"],
-            ["seed", "Seed"],
           ]}
         />
         <Choice

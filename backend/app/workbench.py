@@ -250,10 +250,14 @@ def _findings(session: Session, run: Run, made: AdjudicationRow | None) -> list[
         select(FindingRow).where(FindingRow.run_id == run.id).order_by(FindingRow.id)
     ).all()
     named = {str(row.evidence["claim_id"]) for row in rows if "claim_id" in row.evidence}
+    # A seeded claim has no documents, so there is nothing to open.
     others = {
         name: str(claim_id)
         for name, claim_id in session.execute(
-            select(Claim.external_id, Claim.id).where(Claim.external_id.in_(named))
+            select(Claim.external_id, Claim.id).where(
+                Claim.external_id.in_(named),
+                select(Run.id).where(Run.claim_id == Claim.id).exists(),
+            )
         )
     }
     issues = made.trace["issues"] if made else []

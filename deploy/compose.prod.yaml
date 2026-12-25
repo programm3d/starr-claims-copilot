@@ -1,0 +1,55 @@
+# One server, on top of compose.yaml. deploy/setup.sh writes the .env that selects both files:
+#   COMPOSE_FILE=compose.yaml:deploy/compose.prod.yaml
+x-logging: &logging
+  logging:
+    driver: json-file
+    options: { max-size: 10m, max-file: "5" }
+
+x-app: &app
+  <<: *logging
+  environment:
+    APP_ENV: production
+    DATABASE_URL: postgresql+psycopg://claims:${DB_PASSWORD:?}@db:5432/claims
+    PUBLIC_BASE_URL: https://${SITE_DOMAIN:?}
+    SESSION_SECRET: ${SESSION_SECRET:?}
+
+services:
+  db:
+    <<: *logging
+    environment:
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?}
+
+  api: *app
+  worker: *app
+
+  web:
+    <<: *logging
+    environment:
+      SITE_DOMAIN: ${SITE_DOMAIN:?}
+    ports: !override
+      - "${HTTP_PORT:-80}:80"
+      - "${HTTPS_PORT:-443}:443"
+    volumes:
+      - certificates:/data
+
+  # A dump at every start and then once a day; the last 7 days are kept.
+  backup:
+    <<: *logging
+    image: postgres:16-alpine
+    command: ["sh", "/backup.sh"]
+    environment:
+      PGHOST: db
+      PGUSER: claims
+      PGDATABASE: claims
+      PGPASSWORD: ${DB_PASSWORD:?}
+    volumes:
+      - ./deploy/backup.sh:/backup.sh:ro
+      - backups:/backups
+    depends_on:
+      api: # its migrations come first
+        condition: service_healthy
+    restart: unless-stopped
+
+volumes:
+  certificates:
+  backups:

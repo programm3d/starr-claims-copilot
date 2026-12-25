@@ -1,0 +1,482 @@
+[
+ {
+  "claim_id": "CLM001",
+  "policy_number": "STH2400074",
+  "bill_no": "APO/2026/17113",
+  "admitted": "2026-11-21",
+  "discharged": "2026-11-27",
+  "line_total": 51950
+ },
+ {
+  "claim_id": "CLM002",
+  "policy_number": "STH2401147",
+  "bill_no": "SUN/2026/52229",
+  "admitted": "2026-10-02",
+  "discharged": "2026-10-04",
+  "line_total": 32900
+ },
+ {
+  "claim_id": "CLM003",
+  "policy_number": "STH2402405",
+  "bill_no": "APO/2026/31199",
+  "admitted": "2026-11-21",
+  "discharged": "2026-11-27",
+  "line_total": 139300
+ },
+ {
+  "claim_id": "CLM004",
+  "policy_number": "STH2400222",
+  "bill_no": "SUN/2026/91722",
+  "admitted": "2026-10-04",
+  "discharged": "2026-10-07",
+  "line_total": 35950
+ },
+ {
+  "claim_id": "CLM005",
+  "policy_number": "STH2402479",
+  "bill_no": "SUN/2026/42934",
+  "admitted": "2026-10-04",
+  "discharged": "2026-10-07",
+  "line_total": 53200
+ },
+ {
+  "claim_id": "CLM006",
+  "policy_number": "STH2402516",
+  "bill_no": "SUN/2026/84995",
+  "admitted": "2026-11-05",
+  "discharged": "2026-11-07",
+  "line_total": 85600
+ },
+ {
+  "claim_id": "CLM007",
+  "policy_number": "STH2401221",
+  "bill_no": "APO/2026/65010",
+  "admitted": "2026-10-14",
+  "discharged": "2026-10-20",
+  "line_total": 84900
+ },
+ {
+  "claim_id": "CLM008",
+  "policy_number": "STH2402072",
+  "bill_no": "APO/2026/61571",
+  "admitted": "2026-11-17",
+  "discharged": "2026-11-22",
+  "line_total": 57250
+ },
+ {
+  "claim_id": "CLM009",
+  "policy_number": "STH2400555",
+  "bill_no": "SHR/2026/73141",
+  "admitted": "2026-10-22",
+  "discharged": "2026-10-28",
+  "line_total": 125700
+ },
+ {
+  "claim_id": "CLM010",
+  "policy_number": "STH2402960",
+  "bill_no": "SHR/2026/11443",
+  "admitted": "2026-10-14",
+  "discharged": "2026-10-18",
+  "line_total": 68100
+ },
+ {
+  "claim_id": "CLM011",
+  "policy_number": "STH2401776",
+  "bill_no": "SUN/2026/81511",
+  "admitted": "2026-10-25",
+  "discharged": "2026-10-28",
+  "line_total": 114750
+ },
+ {
+  "claim_id": "CLM012",
+  "policy_number": "STH2401961",
+  "bill_no": "LOT/2026/64402",
+  "admitted": "2026-10-08",
+  "discharged": "2026-10-09",
+  "line_total": 107800
+ },
+ {
+  "claim_id": "CLM013",
+  "policy_number": "STH2401702",
+  "bill_no": "LOT/2026/62115",
+  "admitted": "2026-11-15",
+  "discharged": "2026-11-16",
+  "line_total": 84500
+ },
+ {
+  "claim_id": "CLM014",
+  "policy_number": "STH2400962",
+  "bill_no": "SUN/2026/64153",
+  "admitted": "2026-11-21",
+  "discharged": "2026-11-27",
+  "line_total": 70500
+ },
+ {
+  "claim_id": "CLM015",
+  "policy_number": "STH2400518",
+  "bill_no": "CIT/2026/31605",
+  "admitted": "2026-11-24",
+  "discharged": "2026-11-28",
+  "line_total": 97000
+ },
+ {
+  "claim_id": "CLM016",
+  "policy_number": "STH2402368",
+  "bill_no": "LOT/2026/94934",
+  "admitted": "2026-10-16",
+  "discharged": "2026-10-17",
+  "line_total": 139250
+ },
+ {
+  "claim_id": "CLM017",
+  "policy_number": "STH2402775",
+  "bill_no": "SUN/2026/50119",
+  "admitted": "2026-10-31",
+  "discharged": "2026-11-03",
+  "line_total": 133450
+ },
+ {
+  "claim_id": "CLM018",
+  "policy_number": "STH2400814",
+  "bill_no": "LOT/2026/21853",
+  "admitted": "2026-11-19",
+  "discharged": "2026-11-20",
+  "line_total": 110300
+ },
+ {
+  "claim_id": "CLM019",
+  "policy_number": "STH2401591",
+  "bill_no": "SUN/2026/96594",
+  "admitted": "2026-11-15",
+  "discharged": "2026-11-17",
+  "line_total": 45150
+ },
+ {
+  "claim_id": "CLM020",
+  "policy_number": "STH2401443",
+  "bill_no": "APO/2026/15831",
+  "admitted": "2026-11-02",
+  "discharged": "2026-11-03",
+  "line_total": 97000
+ },
+ {
+  "claim_id": "CLM021",
+  "policy_number": "STH2402627",
+  "bill_no": "CIT/2026/30544",
+  "admitted": "2026-11-07",
+  "discharged": "2026-11-11",
+  "line_total": 143800
+ },
+ {
+  "claim_id": "CLM022",
+  "policy_number": "STH2402183",
+  "bill_no": "CIT/2026/94365",
+  "admitted": "2026-11-05",
+  "discharged": "2026-11-11",
+  "line_total": 97400
+ },
+ {
+  "claim_id": "CLM023",
+  "policy_number": "STH2401332",
+  "bill_no": "APO/2026/91151",
+  "admitted": "2026-10-05",
+  "discharged": "2026-10-09",
+  "line_total": 38000
+ },
+ {
+  "claim_id": "CLM024",
+  "policy_number": "STH2400111",
+  "bill_no": "SHR/2026/85575",
+  "admitted": "2026-10-06",
+  "discharged": "2026-10-10",
+  "line_total": 110700
+ },
+ {
+  "claim_id": "CLM025",
+  "policy_number": "STH2400851",
+  "bill_no": "SUN/2026/95662",
+  "admitted": "2026-11-17",
+  "discharged": "2026-11-23",
+  "line_total": 56750
+ },
+ {
+  "claim_id": "CLM026",
+  "policy_number": "STH2401369",
+  "bill_no": "CIT/2026/75788",
+  "admitted": "2026-10-11",
+  "discharged": "2026-10-14",
+  "line_total": 98900
+ },
+ {
+  "claim_id": "CLM027",
+  "policy_number": "STH2401998",
+  "bill_no": "APO/2026/88609",
+  "admitted": "2026-10-11",
+  "discharged": "2026-10-12",
+  "line_total": 110000
+ },
+ {
+  "claim_id": "CLM028",
+  "policy_number": "STH2401924",
+  "bill_no": "APO/2026/22422",
+  "admitted": "2026-10-30",
+  "discharged": "2026-10-31",
+  "line_total": 103700
+ },
+ {
+  "claim_id": "CLM029",
+  "policy_number": "STH2402109",
+  "bill_no": "CIT/2026/71245",
+  "admitted": "2026-10-23",
+  "discharged": "2026-10-26",
+  "line_total": 107000
+ },
+ {
+  "claim_id": "CLM030",
+  "policy_number": "STH2402442",
+  "bill_no": "LOT/2026/17872",
+  "admitted": "2026-11-23",
+  "discharged": "2026-11-24",
+  "line_total": 103000
+ },
+ {
+  "claim_id": "CLM031",
+  "policy_number": "STH2401665",
+  "bill_no": "APO/2026/47448",
+  "admitted": "2026-10-15",
+  "discharged": "2026-10-20",
+  "line_total": 107400
+ },
+ {
+  "claim_id": "CLM032",
+  "policy_number": "STH2400222",
+  "bill_no": "SUN/2026/91722",
+  "admitted": "2026-10-04",
+  "discharged": "2026-10-07",
+  "line_total": 35950
+ },
+ {
+  "claim_id": "CLM033",
+  "policy_number": "STH2402220",
+  "bill_no": "APO/2026/20028",
+  "admitted": "2026-11-08",
+  "discharged": "2026-11-13",
+  "line_total": 126800
+ },
+ {
+  "claim_id": "CLM034",
+  "policy_number": "STH2401110",
+  "bill_no": "SUN/2026/10040",
+  "admitted": "2026-10-06",
+  "discharged": "2026-10-11",
+  "line_total": 52850
+ },
+ {
+  "claim_id": "CLM035",
+  "policy_number": "STH2403219",
+  "bill_no": "CIT/2026/24580",
+  "admitted": "2026-11-10",
+  "discharged": "2026-11-16",
+  "line_total": 143350
+ },
+ {
+  "claim_id": "CLM036",
+  "policy_number": "STH2400740",
+  "bill_no": "SUN/2026/73252",
+  "admitted": "2026-10-06",
+  "discharged": "2026-10-08",
+  "line_total": 95750
+ },
+ {
+  "claim_id": "CLM037",
+  "policy_number": "STH2402923",
+  "bill_no": "CIT/2026/31847",
+  "admitted": "2026-11-10",
+  "discharged": "2026-11-15",
+  "line_total": 76550
+ },
+ {
+  "claim_id": "CLM038",
+  "policy_number": "STH2402849",
+  "bill_no": "LOT/2026/73979",
+  "admitted": "2026-10-15",
+  "discharged": "2026-10-16",
+  "line_total": 117900
+ },
+ {
+  "claim_id": "CLM039",
+  "policy_number": "STH2402035",
+  "bill_no": "MED/2026/97679",
+  "admitted": "2026-11-25",
+  "discharged": "2026-11-30",
+  "line_total": 124600
+ },
+ {
+  "claim_id": "CLM040",
+  "policy_number": "STH2402590",
+  "bill_no": "LOT/2026/85552",
+  "admitted": "2026-11-25",
+  "discharged": "2026-11-26",
+  "line_total": 114200
+ },
+ {
+  "claim_id": "CLM041",
+  "policy_number": "STH2400185",
+  "bill_no": "MED/2026/92186",
+  "admitted": "2026-11-01",
+  "discharged": "2026-11-04",
+  "line_total": 81700
+ },
+ {
+  "claim_id": "CLM042",
+  "policy_number": "STH2403182",
+  "bill_no": "MED/2026/86298",
+  "admitted": "2026-11-16",
+  "discharged": "2026-11-21",
+  "line_total": 108450
+ },
+ {
+  "claim_id": "CLM043",
+  "policy_number": "STH2400925",
+  "bill_no": "APO/2026/54841",
+  "admitted": "2026-11-23",
+  "discharged": "2026-11-24",
+  "line_total": 96400
+ },
+ {
+  "claim_id": "CLM044",
+  "policy_number": "STH2400666",
+  "bill_no": "SUN/2026/47827",
+  "admitted": "2026-10-18",
+  "discharged": "2026-10-22",
+  "line_total": 88400
+ },
+ {
+  "claim_id": "CLM045",
+  "policy_number": "STH2400888",
+  "bill_no": "CIT/2026/38668",
+  "admitted": "2026-11-03",
+  "discharged": "2026-11-07",
+  "line_total": 123300
+ },
+ {
+  "claim_id": "CLM046",
+  "policy_number": "STH2400481",
+  "bill_no": "LOT/2026/80413",
+  "admitted": "2026-10-03",
+  "discharged": "2026-10-04",
+  "line_total": 106700
+ },
+ {
+  "claim_id": "CLM047",
+  "policy_number": "STH2403293",
+  "bill_no": "SHR/2026/51093",
+  "admitted": "2026-11-07",
+  "discharged": "2026-11-11",
+  "line_total": 74050
+ },
+ {
+  "claim_id": "CLM048",
+  "policy_number": "STH2402257",
+  "bill_no": "APO/2026/93277",
+  "admitted": "2026-10-03",
+  "discharged": "2026-10-07",
+  "line_total": 46350
+ },
+ {
+  "claim_id": "CLM049",
+  "policy_number": "STH2401036",
+  "bill_no": "LOT/2026/53379",
+  "admitted": "2026-11-18",
+  "discharged": "2026-11-19",
+  "line_total": 109100
+ },
+ {
+  "claim_id": "CLM050",
+  "policy_number": "STH2402664",
+  "bill_no": "MED/2026/38067",
+  "admitted": "2026-11-02",
+  "discharged": "2026-11-07",
+  "line_total": 46600
+ },
+ {
+  "claim_id": "CLM051",
+  "policy_number": "STH2400259",
+  "bill_no": "APO/2026/69675",
+  "admitted": "2026-11-13",
+  "discharged": "2026-11-14",
+  "line_total": 103600
+ },
+ {
+  "claim_id": "CLM052",
+  "policy_number": "STH2401295",
+  "bill_no": "MED/2026/78876",
+  "admitted": "2026-11-16",
+  "discharged": "2026-11-21",
+  "line_total": 66700
+ },
+ {
+  "claim_id": "CLM053",
+  "policy_number": "STH2400407",
+  "bill_no": "CIT/2026/27489",
+  "admitted": "2026-10-04",
+  "discharged": "2026-10-06",
+  "line_total": 87450
+ },
+ {
+  "claim_id": "CLM054",
+  "policy_number": "STH2400777",
+  "bill_no": "MED/2026/57892",
+  "admitted": "2026-11-07",
+  "discharged": "2026-11-11",
+  "line_total": 72900
+ },
+ {
+  "claim_id": "CLM055",
+  "policy_number": "STH2400703",
+  "bill_no": "SUN/2026/68990",
+  "admitted": "2026-10-04",
+  "discharged": "2026-10-10",
+  "line_total": 108900
+ },
+ {
+  "claim_id": "CLM056",
+  "policy_number": "STH2402627",
+  "bill_no": "CIT/2026/30544",
+  "admitted": "2026-11-07",
+  "discharged": "2026-11-11",
+  "line_total": 143800
+ },
+ {
+  "claim_id": "CLM057",
+  "policy_number": "STH2401480",
+  "bill_no": "CIT/2026/27332",
+  "admitted": "2026-10-21",
+  "discharged": "2026-10-27",
+  "line_total": 96900
+ },
+ {
+  "claim_id": "CLM058",
+  "policy_number": "STH2402886",
+  "bill_no": "CIT/2026/41631",
+  "admitted": "2026-10-06",
+  "discharged": "2026-10-09",
+  "line_total": 131400
+ },
+ {
+  "claim_id": "CLM059",
+  "policy_number": "STH2402812",
+  "bill_no": "APO/2026/66318",
+  "admitted": "2026-11-19",
+  "discharged": "2026-11-20",
+  "line_total": 81250
+ },
+ {
+  "claim_id": "CLM060",
+  "policy_number": "STH2400444",
+  "bill_no": "APO/2026/60445",
+  "admitted": "2026-10-12",
+  "discharged": "2026-10-13",
+  "line_total": 122200
+ }
+]

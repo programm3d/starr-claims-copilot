@@ -122,7 +122,7 @@ def next_claim(session: Tx, officer: Officer) -> dict[str, str | None]:
 @router.get("/claims/{claim_id}")
 def case(claim_id: UUID, session: Tx, officer: Officer) -> dict[str, Any]:
     claim = session.get(Claim, claim_id)
-    if claim is None:
+    if claim is None or claim.source is ClaimSource.SEED:
         raise HTTPException(404, "There is no such claim.")
     me = user(officer.id)
     seen = session.scalar(

@@ -45,6 +45,8 @@
 | D39 | Officers are created with `python -m app.users`, which prints a random password once (T11, 25 Dec) | No password is ever in git or in the settings |
 | D40 | "Process again" uses the stored files if all were fetched, and downloads otherwise (T11, 25 Dec) | Links to claim files may expire |
 | D41 | A scan is turned upright on screen by quarter turns only, together with its highlight (T11, 25 Dec) | The officer sees the real photo, and a box cannot drift from its words |
+| D42 | Pack claims are seeded as already seen, with a date before any claim we can be sent. Sent later under their own number they are judged as usual (T13, 25 Dec) | A new claim that reuses a pack bill is flagged, and all pack claims keep their answers in any order |
+| D43 | Caddy gets the certificate on the server itself; no tunnel or CDN in front (T13, 25 Dec) | Claim data would otherwise pass through servers outside India |
 
 Add new rows here with the date and the task.
 

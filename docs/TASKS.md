@@ -87,7 +87,7 @@ Bedrock provider with the India check, a `none` provider, schema, prompts, recon
 **Done when** it meets the targets in EXTRACTION, a non-India model ID is refused, and claims still process with `LLM_PROVIDER=none`.
 
 ### T06 Pipeline and test hook
-Status: done. All 60 pack claims go through the real queue and database with gold 20/20 on every field and exactly the seven flags. On the Compose stack 10 real claims were each ready in 8 to 12 s, and with the core off a claim ended `query` after 81 s. Tested with OCR only and the fake core. Left: `EVAL_AUTO_SUBMIT_TO_CORE` does nothing yet (T12), and the pack's bills are not seeded (T13). Needs T03, T05, T07, T09. Owns: `jobs/steps`, `api/eval`. Start against stubs.
+Status: done. All 60 pack claims go through the real queue and database with gold 20/20 on every field and exactly the seven flags. On the Compose stack 10 real claims were each ready in 8 to 12 s, and with the core off a claim ended `query` after 81 s. Tested with OCR only and the fake core. Left: `EVAL_AUTO_SUBMIT_TO_CORE` does nothing yet (T12). Needs T03, T05, T07, T09. Owns: `jobs/steps`, `api/eval`. Start against stubs.
 **Done when** contract tests pass, 10 claims sent one after another all reach `ready`, downloads to private addresses are blocked, and a core outage gives `query` rather than a hang.
 
 ### T07 Fraud
@@ -119,8 +119,8 @@ Status: todo. Needs T09, T11.
 **Done when** the end-to-end test passes, an override without a reason is refused, and two officers cannot both decide.
 
 ### T13 Deployment
-Status: todo. Needs T06. Owns: `deploy/`. Ask the human before deploying.
-Mumbai VM, TLS, backups, seeding the pack's bills into the duplicate index when `SEED_PACK=true` (still to be written), `EVAL_HOOK_ENABLED=true`, on-prem instructions.
+Status: doing. The files are written and tested on one computer: `deploy/setup.sh`, `deploy/compose.prod.yaml`, HTTPS, daily dumps with a tested restore, and the pack's bills in the duplicate index (`app/seed.py`). Left: a server and a name from the human, then `scripts/check_site.py` against it with gold claims and after a reboot. Needs T06. Owns: `deploy/`. Ask the human before deploying.
+Mumbai VM, TLS, backups, the pack's bills in the duplicate index when `SEED_PACK=true`, `EVAL_HOOK_ENABLED=true`, on-prem instructions.
 **Done when** the `hook` suite passes against the public URL and still passes after a reboot.
 
 ### T14 Change request

@@ -1,11 +1,18 @@
+# Port 8080 is plain HTTP, for local use and the health check.
+# With SITE_DOMAIN set (deploy/compose.prod.yaml), the same site is also on 443 with a
+# certificate that Caddy gets and renews by itself. No access log is kept.
 {
 	admin off
-	auto_https off
 }
 
-:8080 {
+:8080 {$SITE_DOMAIN} {
 	encode gzip
-	header X-Content-Type-Options nosniff
+	header {
+		X-Content-Type-Options nosniff
+		X-Frame-Options DENY
+		Referrer-Policy no-referrer
+		-Server
+	}
 
 	@backend path /api/* /healthz /readyz
 	handle @backend {
@@ -13,6 +20,7 @@
 	}
 
 	handle {
+		header Content-Security-Policy "default-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'"
 		root * /srv
 		try_files {path} /index.html
 		file_server

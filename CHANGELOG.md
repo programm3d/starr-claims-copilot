@@ -4,6 +4,8 @@ Newest first. For rule changes give the ruleset version, effective date, who ask
 
 ## Unreleased
 
+- Deployment on one server with one script: HTTPS, daily database dumps, restart after a reboot, and a check to run from outside.
+- Bills of the claims pack count as already used, so a new claim with one of them is flagged. `SEED_PACK=false` turns this off.
 - Officer workbench: login, queue with filters, claim view where each value and bill line opens its place on the scan, clause texts, the steps from billed to payable, upload, and processing again. Decisions follow.
 - Claims are processed from files to a recommendation, and the test hook `POST /api/eval/claims` is live when switched on. Downloads from private addresses are blocked. Without the core, a claim ends as `query`.
 - A name, date or age that only the LLM read, on one page, no longer raises a fraud flag. An officer looks instead.

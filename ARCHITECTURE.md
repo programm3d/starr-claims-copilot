@@ -69,7 +69,7 @@ backend/tests/    unit, contract, e2e, fake_core/
 frontend/
 evals/            run.py, reports/
 compose.yaml      local stack
-deploy/           Caddyfile, production overrides (T13)
+deploy/           Caddyfile, compose.prod.yaml, setup.sh, backup.sh
 ```
 
 `rules/` and `fraud/` import only `domain/`. Enforce this with an import test.

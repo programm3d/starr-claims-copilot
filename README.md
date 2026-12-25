@@ -40,6 +40,35 @@ docker compose run --rm --build --no-deps worker python -m app.llm.check
 
 With `make`, use `make up`, `make test`, `make lint` and `make eval`.
 
+## Deploy on one server
+
+The same steps work on a cloud server or on the insurer's own machine. Needs Ubuntu 24.04, 2 CPUs, 4 GB of memory, 30 GB of disk, ports 80 and 443 open, and a name that points to the server.
+
+```
+curl -fsSLO https://raw.githubusercontent.com/programm3d/starr-claims-copilot/main/deploy/setup.sh
+bash setup.sh claims.example.org
+```
+
+It installs Docker, writes a `.env` with random passwords, gets a certificate and starts everything. The stack comes back by itself after a reboot. Run it again to update. Without an LLM the pages are read by OCR alone, and claim documents then never leave the server.
+
+On AWS in Mumbai (`ap-south-1`): one instance with 4 GB such as `c7i-flex.large`, a 30 GB encrypted gp3 disk, an Elastic IP so the address stays, and a security group with 80 and 443 open to all and 22 to your own address only.
+
+Check it from another computer:
+
+```
+python scripts/check_site.py https://claims.example.org
+```
+
+The database is dumped every day and the last 7 dumps are kept on the same disk. Take disk snapshots as well, since they also cover the claim files and a lost disk. To restore the newest dump:
+
+```
+sudo docker compose stop api worker
+sudo docker compose exec -T backup sh -c 'pg_restore --clean --if-exists --exit-on-error --dbname=claims "$(ls /backups/claims-*.dump | tail -1)"'
+sudo docker compose up -d --wait
+```
+
+The test hook has no login, as the brief asks. Anyone who knows the address can send claims, and each one costs LLM money if an LLM is set. Keep a spending limit at the provider.
+
 ## Test logins
 
 Create an account; the command prints its password once. Run it again to replace a lost password. Add `--admin` for an admin.
@@ -61,7 +90,7 @@ docker compose exec api python -m app.users officer1 "First Officer"
 | M7 Change request | Waiting for the text |
 | G1 Evals | Spec only |
 | G2 Audit trail | Append-only log built and tested; records processing steps. Also officers' views, taking claims and uploads. Their decisions follow |
-| Docker Compose install (bonus) | Skeleton runs locally |
+| Docker Compose install (bonus) | One script sets up a server with HTTPS, backups and restart. Tested on one computer, not yet on a real server |
 | Live link | Not deployed |
 
 ## AI usage log
@@ -80,5 +109,6 @@ docker compose exec api python -m app.users officer1 "First Officer"
 | 24 Dec 2026 | An AI coding agent added a second LLM provider | Tests against a local stand-in server for errors, retries, redirects and key safety; no live call yet |
 | 25 Dec 2026 | An AI coding agent wrote the claim pipeline and test hook (T06) | All 60 pack claims through the real queue and database; 10 real claims on the running stack; core outage |
 | 25 Dec 2026 | An AI coding agent wrote the officer workbench (T11) | 25 API tests; all 412 source links on 16 claims clicked in a browser, with turned and tilted photos; this found a page image that stayed empty while a claim was processed, now fixed |
+| 25 Dec 2026 | An AI coding agent wrote the deployment files (T13) | Setup script in a clean Ubuntu container; the production stack run locally with HTTPS, a restart, and a restore after deleting data; no real server yet |
 
 Add a row whenever AI does a meaningful piece of work.
