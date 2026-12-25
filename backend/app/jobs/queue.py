@@ -19,7 +19,7 @@ from sqlalchemy import CursorResult, Update, and_, func, or_, select, text, upda
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.orm import Session
 
-from app.db.models import Job, JobState
+from app.db.models import Job, JobState, Run
 
 MAX_BACKOFF_SECONDS = 60.0
 
@@ -74,17 +74,22 @@ def enqueue(
 
 
 def lease_next(session: Session, steps: list[str], lease_seconds: float) -> LeasedJob | None:
-    """Take the oldest due job, or one whose worker stopped renewing its lease."""
+    """Take a due job, or one whose worker stopped renewing its lease.
+
+    From the claim that came first: otherwise a batch is read page by page for everyone, and even
+    its first claim is ready only at the end.
+    """
     due = and_(Job.state == JobState.QUEUED, Job.run_after <= func.now())
     abandoned = and_(
         Job.state == JobState.RUNNING,
         Job.locked_until < func.now(),
         Job.attempts < Job.max_attempts,
     )
+    came = select(Run.created_at).where(Run.id == Job.run_id).scalar_subquery()
     candidate = (
         select(Job.id)
         .where(Job.step.in_(steps), or_(due, abandoned))
-        .order_by(Job.run_after, Job.id)
+        .order_by(func.coalesce(came, Job.created_at), Job.run_after, Job.id)
         .limit(1)
         .with_for_update(skip_locked=True)
         .scalar_subquery()

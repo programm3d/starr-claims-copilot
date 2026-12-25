@@ -10,7 +10,7 @@ import pytest
 from sqlalchemy import Engine, func, select, update
 from sqlalchemy.orm import Session
 
-from app.db.models import AuditEvent, Claim, ClaimStatus, Job, JobState
+from app.db.models import AuditEvent, Claim, ClaimStatus, Job, JobState, Run
 from app.jobs import queue
 from app.jobs.queue import LeasedJob, LeaseLost
 from app.jobs.runner import Done, PermanentError, Runner, Step
@@ -100,6 +100,50 @@ def test_dedupe_key_and_delay(engine: Engine) -> None:
         assert queue.enqueue(session, "s", delay_seconds=60)
     assert lease(engine) is not None
     assert lease(engine) is None
+
+
+def test_the_claim_that_came_first_is_finished_first(engine: Engine, claim: Claim) -> None:
+    """Not one step for every claim, then the next step for every claim."""
+    done: list[str] = []
+
+    def step(name: str, following: str | None) -> Step:
+        def save(session: Session, job: LeasedJob) -> None:
+            if following:
+                queue.enqueue(session, following, claim_id=job.claim_id, run_id=job.run_id)
+
+        def run(job: LeasedJob) -> Done:
+            assert job.run_id
+            done.append(f"{name}{numbers[job.run_id]}")
+            return Done(lambda session: save(session, job))
+
+        return Step(run)
+
+    runs = [Run(claim_id=claim.id, number=n, request_hash=str(n)) for n in (1, 2, 3)]
+    with Session(engine, expire_on_commit=False) as session, session.begin():
+        for run in runs:
+            run.created_at = func.now() - func.make_interval(0, 0, 0, 0, 0, 10 - run.number)
+        session.add_all(runs)
+        session.flush()
+        for run in reversed(runs):  # the order of the runs counts, not of the jobs
+            queue.enqueue(session, "a", claim_id=claim.id, run_id=run.id)
+    numbers = {run.id: run.number for run in runs}
+    add(engine, claim)  # without a run: by its own time, so last here
+    steps = {"a": step("a", "b"), "b": step("b", None), "s": Step(succeed)}
+    runner = Runner(engine, steps)
+    while runner.run_one():
+        pass
+    assert done == ["a1", "b1", "a2", "b2", "a3", "b3"]
+
+
+def test_a_retry_that_waits_does_not_block_later_claims(engine: Engine, claim: Claim) -> None:
+    runs = [Run(claim_id=claim.id, number=n, request_hash=str(n)) for n in (1, 2)]
+    with Session(engine, expire_on_commit=False) as session, session.begin():
+        session.add_all(runs)
+        session.flush()
+        queue.enqueue(session, "s", run_id=runs[0].id, delay_seconds=60)
+        queue.enqueue(session, "s", run_id=runs[1].id)
+    job = lease(engine)
+    assert job and job.run_id == runs[1].id
 
 
 # Retries

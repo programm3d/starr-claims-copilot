@@ -57,6 +57,7 @@
 | D51 | The 15% cites clause 1.2, and the reason says what it is for (T14, 25 Dec) | The policies have no clause for it, and we never make one up |
 | D52 | "Take it from the hospital" means what an officer last said about the hospital named on the bill (T14, 25 Dec) | We were given no list of network hospitals |
 | D53 | An unknown network sends a 2027 claim to an officer (T14, 25 Dec) | 15% must not be guessed |
+| D54 | The queue takes jobs of the claim that came first (T13, 25 Dec) | With 20 claims sent at once, even the first was ready only after 165 s |
 
 Add new rows here with the date and the task.
 
