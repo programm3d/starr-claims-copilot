@@ -17,7 +17,7 @@ from app.extraction.reconcile import Extraction, reconcile
 from app.fraud.models import ClaimEvidence, FraudResult, IndexedBill, Reading, Source
 from app.fraud.signals import check
 from app.rules.engine import adjudicate
-from app.rules.ruleset import current_ruleset
+from app.rules.ruleset import ruleset_for
 from tools.save_ocr import load
 
 FIXTURES = Path(__file__).resolve().parents[2] / "fixtures"
@@ -129,7 +129,8 @@ def decide(
             lab_dates=found.lab_dates,
         )
     )
-    ruleset = current_ruleset()
+    assert fraud.admitted
+    ruleset = ruleset_for(fraud.admitted)
     plan = ruleset.plan_for_core_code(core["Plan"])
     result = adjudicate(
         ClaimFacts(
@@ -139,6 +140,7 @@ def decide(
             discharged=fraud.discharged,
             condition=found.condition,
             eyes=found.eyes,
+            says_day_care=found.day_care,
         ),
         Policy(
             plan=plan,

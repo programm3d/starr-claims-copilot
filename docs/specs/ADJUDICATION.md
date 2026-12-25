@@ -15,19 +15,21 @@
 | ICU, per day | 2% of sum insured | ₹12,000 | ₹10,000 | 4.1 |
 | Cataract, per eye | ₹40,000 | ₹35,000 | ₹30,000 | 4.3 |
 | Co-pay | 10% if aged 61+ at admission | none | 20% always | 6.1 |
+| From 1 Jan 2027: co-pay outside the network | 15% | 15% | 15% | 1.2 |
+| From 1 Jan 2027: most co-pay in total | 30% | 30% | 30% | |
 
 Same for all plans: 30-day initial wait except accidents (3.1), 24-month wait for listed treatments (3.2), proportionate deduction (4.2), non-payables (5.1).
 
-These are in `backend/app/rules/data/plans.yaml` with a `ruleset_version`. A co-pay rule can carry conditions: `min_age`, `claim_types`, `network`, `admitted_from`. The change request adds a claim type and a co-pay rule, so both must be data the engine evaluates, not new `if` branches.
+These are in `backend/app/rules/data/rules-<version>.yaml`, one whole file for each version. `ruleset_for` picks the version by admission date: 2026.1, or 2027.1 from 1 Jan 2027. Never edit a version that has decided claims. A co-pay rule can carry the conditions `min_age` and `network`. Day care and the network co-pay are explained in [CHANGE_REQUEST](../CHANGE_REQUEST.md).
 
 ## Order of operations
 
 1. **Billed** = sum of all line items.
 2. **Waiting periods.** If admission is before first start + 24 calendar months and the diagnosis is on the 3.2 list: reject, clause 3.2. Otherwise, if admission is less than 30 days after first start and it is not an accident: reject, clause 3.1.
 3. **Non-payables** (5.1): the eight listed items pay 0.
-4. **Room rent** (4.1, 4.2): `ratio = min(1, limit / rate)`. Multiply room rent, nursing, doctor visits, surgeon, anaesthetist and OT by the ratio. **Round each line half up.** Pharmacy, implants, consumables and diagnostics are not reduced.
+4. **Room rent** (4.1, 4.2), not for day care: `ratio = min(1, limit / rate)`. Multiply room rent, nursing, doctor visits, surgeon, anaesthetist and OT by the ratio. **Round each line half up.** Pharmacy, implants, consumables and diagnostics are not reduced.
 5. **Cataract sub-limit** (4.3): cap the claim total.
-6. **Co-pay** (6.1) on what is left.
+6. **Co-pay** (6.1, and 1.2 outside the network) on what is left. The percentages are added, then limited to 30%.
 7. **Sum insured** (1.3): cap the total.
 8. Round to whole rupees.
 
@@ -55,7 +57,7 @@ Check in this order:
 
 ## Clauses cited
 
-- 5.1 if any non-payable item was removed; 4.1 and 4.2 if the ratio is below 1; 4.3 only if the cap reduced the amount; 6.1 if co-pay applied.
+- 5.1 if any non-payable item was removed; 4.1 and 4.2 if the ratio is below 1; 4.3 only if the cap reduced the amount; 6.1 if co-pay applied; 1.2 if the network co-pay applied.
 - On a waiting-period reject, cite only 3.1 or 3.2.
 - Fraud flags mention clause 7.4 in the reason text. Gold does not put it in `policy_clauses`.
 

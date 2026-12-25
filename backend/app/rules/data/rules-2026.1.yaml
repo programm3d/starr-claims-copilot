@@ -1,0 +1,45 @@
+# The numbers and conditions of the policy wordings. The engine holds no plan names or amounts.
+# Claims were decided with this file, so never change it: a change needs a new file with its own
+# version and date, listed in ruleset.py, a CHANGELOG entry and an eval run.
+ruleset_version: "2026.1"
+effective_from: null # for every admission before the next version
+approve_ratio: "0.95" # inferred from gold, see docs/DECISIONS.md Q2
+claim_types: [inpatient]
+
+# Checked in order; the first match rejects the claim.
+waiting_periods:
+  - { clause: "3.2", months: 24, only: [cataract, inguinal_hernia, knee_replacement, hysterectomy, kidney_stones] }
+  - { clause: "3.1", days: 30, except: [accident] }
+
+minimum_stay_clause: "1.1"
+exclusions: { clause: "5.2", conditions: [cosmetic, self_inflicted] }
+non_payable_clause: "5.1"
+sum_insured_clause: "1.3"
+
+room_rent:
+  claim_types: [inpatient]
+  clauses: ["4.1", "4.2"]
+  reduced_with_room: [nursing, doctor_visit, surgeon, anaesthetist, ot]
+
+# room_limits: per day, either `amount` in rupees or `percent` of the sum insured.
+# copay: the percentages of all rules whose conditions hold are added up.
+#   Conditions: min_age, network.
+plans:
+  Starr Smart Health:
+    wording: smart
+    core_code: SMART
+    room_limits: { normal: { percent: "1" }, icu: { percent: "2" } }
+    sub_limits: [{ clause: "4.3", condition: cataract, per_eye: "40000" }]
+    copay: [{ clause: "6.1", percent: "10", min_age: 61 }]
+  Starr Family Floater:
+    wording: family
+    core_code: FAMILY
+    room_limits: { normal: { amount: "6000" }, icu: { amount: "12000" } }
+    sub_limits: [{ clause: "4.3", condition: cataract, per_eye: "35000" }]
+    copay: []
+  Starr Senior Care:
+    wording: senior
+    core_code: SENIOR
+    room_limits: { normal: { amount: "5000" }, icu: { amount: "10000" } }
+    sub_limits: [{ clause: "4.3", condition: cataract, per_eye: "30000" }]
+    copay: [{ clause: "6.1", percent: "20" }]

@@ -16,7 +16,7 @@ RULES: dict[DocType, tuple[tuple[str, int], ...]] = {
         (r"\b(grand )?total\b", 1),
     ),
     DocType.DISCHARGE: (
-        (r"discharge ?(summary|card|report)", 4),
+        (r"(discharge|day ?-?care) ?(summary|card|report)", 4),
         (r"\bdate of (admission|discharge)\b", 1),
         (r"\bdiagnosis\b", 1),
         (r"course in (the )?hospital", 2),

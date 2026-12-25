@@ -41,7 +41,10 @@ PARSERS: dict[str, Callable[[str], Any]] = {
     "plan": parse.phrase,
     "sum_insured": parse.amount,
     "collected": parse.day,
+    "hospital": parse.phrase,
+    "day_care": parse.phrase,
 }
+"""The last two are read by OCR alone."""
 OUTPUT_NAMES = {
     "name": "patient_name",
     "admitted": "admission_date",
@@ -102,6 +105,10 @@ class Extraction(Model):
     condition: Condition
     rooms: tuple[Room, ...]
     eyes: int | None
+    day_care: bool
+    """The discharge summary has the words "day care"."""
+    hospital: str | None
+    """As printed, if it was read well enough to recognise it on other claims."""
     doc_types: dict[str, DocType]
     issues: tuple[Issue, ...]
 
@@ -202,6 +209,9 @@ def reconcile(
     treatment = " ".join(
         p.values[n].text for p in summary for n in ("diagnosis", "procedure") if n in p.values
     )
+    hospital = _best(p.values.get("hospital") for p in bill_pages)
+    if hospital and hospital.confidence is Confidence.LOW:
+        hospital = None
     return Extraction(
         values=tuple(
             v.model_copy(update={"name": OUTPUT_NAMES.get(v.name, v.name)}) for v in values
@@ -218,6 +228,9 @@ def reconcile(
         condition=condition(diagnosis.value) if diagnosis else Condition.UNKNOWN,
         rooms=room.value if room else (Room(room_type=None),),
         eyes=2 if re.search(r"(?i)\bbilateral\b|both eyes", treatment) else 1,
+        day_care=any("day_care" in p.values for p in summary)
+        or bool(re.search(r"(?i)\bday ?-? ?care\b", treatment)),
+        hospital=hospital.value if hospital else None,
         doc_types={p.page_id: p.doc_type for p in pages},
         issues=tuple(issues),
     )

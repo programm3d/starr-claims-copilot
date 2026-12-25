@@ -1,6 +1,6 @@
 """The last step: fraud checks, then the rules, saved with everything that explains them."""
 
-from datetime import date
+from datetime import date, datetime, timedelta, timezone
 from decimal import Decimal
 from uuid import UUID
 
@@ -16,12 +16,15 @@ from app.db.models import (
     Confidence,
     ExtractedField,
     FindingRow,
+    Hospital,
+    NetworkSource,
     Run,
     RunStatus,
 )
 from app.domain.models import (
     Adjudication,
     ClaimFacts,
+    ClaimType,
     Decision,
     FraudFlag,
     Issue,
@@ -29,20 +32,32 @@ from app.domain.models import (
     Severity,
     TraceRow,
 )
+from app.extraction.parse import squash
 from app.fraud.models import ClaimEvidence, FraudResult, IndexedBill, Reading, Source
 from app.fraud.signals import check, normalize_bill_no
 from app.jobs.facts import Facts, PolicyUsed, Problem
 from app.jobs.queue import LeasedJob, enqueue
-from app.rules.engine import adjudicate
-from app.rules.ruleset import current_ruleset
+from app.rules.engine import adjudicate, claim_type
+from app.rules.ruleset import Ruleset, ruleset_for
 
 DERIVED = "derived"
 """Method of a value that no page shows, such as a sum or a corrected date."""
+IST = timezone(timedelta(hours=5, minutes=30))
 
 
 def is_current(session: Session, run: Run) -> bool:
     newest = session.scalar(select(func.max(Run.number)).where(Run.claim_id == run.claim_id))
     return newest == run.number
+
+
+def rules_for(admitted: date | None, received_at: datetime) -> Ruleset:
+    """By admission date. If that was not read, an officer looks anyway."""
+    return ruleset_for(admitted or received_at.astimezone(IST).date())
+
+
+def one_at_a_time(session: Session) -> None:
+    """Or two claims with the same bill could both look before either is indexed."""
+    session.execute(text("SELECT pg_advisory_xact_lock(hashtext('bill_index'))"))
 
 
 def assess(
@@ -51,7 +66,6 @@ def assess(
     used: PolicyUsed,
     problems: tuple[Problem, ...],
     *,
-    claim_type: str,
     network: bool | None,
 ) -> tuple[FraudResult, Adjudication]:
     """No I/O: the same input always gives the same answer."""
@@ -60,21 +74,22 @@ def assess(
     if used.problem:
         issues.append(Issue(code="policy_unverified", message=used.problem))
     issues += [*fraud.issues, *facts.issues]
-    ruleset = current_ruleset()
-    if used.plan is None or used.sum_insured is None:
-        message = "The plan or the sum insured is not known, so nothing was worked out."
-        issues.append(Issue(code="plan_unknown", message=message))
-        return fraud, _not_worked_out(facts, issues, fraud.flags)
+    ruleset = rules_for(fraud.admitted, evidence.received_at)
     claim = ClaimFacts(
         lines=facts.lines,
         rooms=facts.rooms,
         admitted=fraud.admitted,
         discharged=fraud.discharged,
         condition=facts.condition,
-        claim_type=claim_type,
+        says_day_care=facts.day_care,
         network=network,
         eyes=facts.eyes,
     )
+    if used.plan is None or used.sum_insured is None:
+        message = "The plan or the sum insured is not known, so nothing was worked out."
+        issues.append(Issue(code="plan_unknown", message=message))
+        kind, _ = claim_type(claim, ruleset)
+        return fraud, _not_worked_out(facts, issues, ruleset, kind, fraud.flags)
     policy = Policy(
         plan=used.plan,
         age=used.age,
@@ -85,21 +100,28 @@ def assess(
 
 
 def _not_worked_out(
-    facts: Facts, issues: list[Issue], flags: tuple[FraudFlag, ...] = ()
+    facts: Facts,
+    issues: list[Issue],
+    ruleset: Ruleset,
+    kind: ClaimType = ClaimType.INPATIENT,
+    flags: tuple[FraudFlag, ...] = (),
 ) -> Adjudication:
+    reason = "Not worked out yet: an officer has to look first."
     rows = tuple(
         TraceRow(
             label=line.description,
             billed=line.amount,
             payable=Decimal(0),
             clauses=(),
-            reason="Not worked out yet: an officer has to look first.",
+            reason=reason,
         )
         for line in facts.lines
     )
     return Adjudication(
-        ruleset_version=current_ruleset().ruleset_version,
+        ruleset_version=ruleset.ruleset_version,
+        claim_type=kind,
         decision=Decision.QUERY,
+        reason=reason,
         billed=facts.total_billed or Decimal(0),
         payable=0,
         clauses=(),
@@ -111,8 +133,7 @@ def _not_worked_out(
 
 
 def decide(session: Session, *, run_id: UUID) -> None:
-    # One at a time, or two claims with the same bill could both look before either is indexed.
-    session.execute(text("SELECT pg_advisory_xact_lock(hashtext('bill_index'))"))
+    one_at_a_time(session)
     run = session.get_one(Run, run_id, with_for_update=True)
     claim = session.get_one(Claim, run.claim_id, with_for_update=True)
     facts = Facts.model_validate(run.facts or {})
@@ -138,9 +159,8 @@ def decide(session: Session, *, run_id: UUID) -> None:
         index=_seen_before(session, claim, facts),
         lab_dates=facts.lab_dates,
     )
-    fraud, result = assess(
-        evidence, facts, used, problems, claim_type=claim.claim_type, network=claim.network
-    )
+    _network_from_hospital(session, claim, facts)
+    fraud, result = assess(evidence, facts, used, problems, network=claim.network)
 
     session.execute(delete(FindingRow).where(FindingRow.run_id == run.id))
     session.add_all(
@@ -162,6 +182,20 @@ def decide(session: Session, *, run_id: UUID) -> None:
         _index_bills(session, claim, facts, fraud)
         _recheck_later_claims(session, claim, facts)
     _finish(session, run, claim, result)
+
+
+def hospital_key(facts: Facts) -> str:
+    """Empty if the hospital is not known."""
+    return squash(facts.hospital or "")
+
+
+def _network_from_hospital(session: Session, claim: Claim, facts: Facts) -> None:
+    """Only if neither the claim nor its officer says it."""
+    if claim.network_source not in (None, NetworkSource.HOSPITAL):
+        return
+    known = session.get(Hospital, key) if (key := hospital_key(facts)) else None
+    claim.network = known.network if known else None
+    claim.network_source = NetworkSource.HOSPITAL if known else None
 
 
 def recheck(session: Session, *, run_id: UUID) -> None:
@@ -191,12 +225,15 @@ def give_up(session: Session, job: LeasedJob, _error: str) -> None:
     claim = session.get_one(Claim, run.claim_id, with_for_update=True)
     message = "The claim could not be worked out automatically."
     issue = Issue(code="processing_failed", message=message)
-    _finish(session, run, claim, _not_worked_out(Facts(), [issue]))
+    _finish(
+        session, run, claim, _not_worked_out(Facts(), [issue], rules_for(None, claim.received_at))
+    )
 
 
 def _finish(session: Session, run: Run, claim: Claim, result: Adjudication) -> None:
     trace = result.model_dump(
-        mode="json", include={"lines", "adjustments", "issues", "fraud_flags"}
+        mode="json",
+        include={"claim_type", "reason", "lines", "adjustments", "issues", "fraud_flags"},
     )
     session.add(
         AdjudicationRow(
@@ -213,6 +250,7 @@ def _finish(session: Session, run: Run, claim: Claim, result: Adjudication) -> N
     run.ready_at = run.ready_at or func.now()
     if is_current(session, run) and claim.status is not ClaimStatus.DECIDED:
         claim.status, claim.ready_at = ClaimStatus.READY, claim.ready_at or func.now()
+        claim.claim_type = result.claim_type.value
         claim.version += 1  # so nobody accepts a recommendation they have not seen
     record(
         session,
@@ -220,6 +258,7 @@ def _finish(session: Session, run: Run, claim: Claim, result: Adjudication) -> N
         claim_id=claim.id,
         after={
             "run": run.number,
+            "claim_type": result.claim_type.value,
             "decision": result.decision.value,
             "payable": result.payable,
             "fraud_flags": [flag.value for flag in result.fraud_flags],

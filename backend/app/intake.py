@@ -12,7 +12,15 @@ from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.orm import Session
 
 from app.audit.log import SYSTEM, record
-from app.db.models import Claim, ClaimSource, ClaimStatus, Document, Run, RunStatus
+from app.db.models import (
+    Claim,
+    ClaimSource,
+    ClaimStatus,
+    Document,
+    NetworkSource,
+    Run,
+    RunStatus,
+)
 from app.jobs.pipeline import CLASSIFY, DOWNLOAD
 from app.jobs.queue import enqueue
 
@@ -52,6 +60,7 @@ def start_run(
         return latest.id
 
     claim.policy_number, claim.network, claim.source = policy_number, network, source
+    claim.network_source = None if network is None else NetworkSource.REQUEST
     run = _new_run(session, claim, latest, request_hash=request_hash, urls=urls)
     _begin(session, claim, run, DOWNLOAD, "claim.received", files=len(urls))
     return run.id
@@ -70,6 +79,7 @@ def receive_upload(
         external_id=f"UP-{secrets.token_hex(4).upper()}",
         policy_number=policy_number,
         network=network,
+        network_source=None if network is None else NetworkSource.OFFICER,
         source=ClaimSource.UPLOAD,
     )
     session.add(claim)

@@ -37,7 +37,10 @@ def item_category(name: str) -> Category:
 
 
 def condition(diagnosis: str) -> Condition:
-    return _conditions().get(_key(diagnosis), Condition.UNKNOWN)
+    """`Cataract - day care surgery` is a cataract."""
+    name = _key(diagnosis)
+    plain = re.sub(r"daycare(?:procedure|surgery|treatment)?", "", name)
+    return _conditions().get(name) or _conditions().get(plain, Condition.UNKNOWN)
 
 
 @lru_cache

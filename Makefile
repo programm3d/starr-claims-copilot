@@ -18,4 +18,4 @@ lint:
 	docker compose build web
 
 eval:
-	docker compose run --rm --build --no-deps tools python ../reference/rules_reference.py
+	docker compose run --rm --build --no-deps tools sh -c "python ../reference/rules_reference.py && python -m tools.evals"

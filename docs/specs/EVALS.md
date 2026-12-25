@@ -10,7 +10,7 @@
 | `offline` | Pack images, saved LLM responses | Nothing | Whole pipeline, repeatable. Runs in CI |
 | `live` | Pack images | Bedrock | Real accuracy, cost, latency |
 | `hook` | Pack through the deployed test hook | Deployment | What the graders will see |
-| `change_request` | Cases for M7 | Nothing | The new claim type and co-pay |
+| `change_request` | `evals/change_request.json`, worked out by hand | Nothing | The new claim type and co-pay. Built: `python -m tools.evals`, with `--only 2026.1` for the numbers before |
 
 ## Metrics
 

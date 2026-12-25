@@ -4,13 +4,14 @@
 
 ## Queue
 
-Columns: claim, patient, plan, billed, recommended payable, recommendation, flags, age in queue, status, core status. Oldest first. Filters: recommendation, flagged, mine, status, source. Claims still processing show the current step. "Next claim" takes the oldest unassigned one.
+Columns: claim, patient, plan, billed, recommended payable, recommendation, flags, day care, age in queue, status, core status. Oldest first. Filters: recommendation, flagged, mine, status, source. Claims still processing show the current step. "Next claim" takes the oldest unassigned one.
 
 ## Claim view
 
 Two panes. Left: the page image, with thumbnails labelled by type. Right: the case.
 
-- **Header**: recommendation, payable, billed, flags, progress, core status.
+- **Header**: recommendation, payable, billed, claim type, the decision in a sentence, flags, progress, core status.
+- **Hospital network**: in, not in, or not known, and who said it. The officer can set it unless it came with the claim; the amount is worked out again at once.
 - **Fields**: each value is a link. Clicking opens its page, scrolls to it and highlights the box. Low confidence is marked. If documents disagree, show each value with its source.
 - **Lines**: billed, payable, reason, clause. Clicking a line highlights it on the bill. Clicking a clause shows the exact policy text.
 - **How we got here**: the running total from billed to payable, including room ratio, cataract cap and co-pay. It must add up on screen.

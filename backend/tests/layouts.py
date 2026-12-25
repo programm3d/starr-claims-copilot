@@ -7,7 +7,7 @@ from datetime import UTC, date, datetime
 from decimal import Decimal
 from typing import Any
 
-from app.domain.models import ClaimFacts, Decision, FraudFlag, Policy
+from app.domain.models import ClaimFacts, ClaimType, Decision, FraudFlag, Policy
 from app.extraction import labels
 from app.extraction.classify import classify
 from app.extraction.ocr import Box, PageText, Word
@@ -17,7 +17,7 @@ from app.extraction.reconcile import Extraction, reconcile
 from app.fraud.models import ClaimEvidence, Reading, Source
 from app.fraud.signals import check
 from app.rules.engine import adjudicate
-from app.rules.ruleset import current_ruleset
+from app.rules.ruleset import ruleset_for
 from tests.claims import FIXTURES
 
 ALTERED = {
@@ -33,11 +33,15 @@ def load(which: str) -> dict[str, Any]:
     return saved
 
 
+def page_text(page: dict[str, Any]) -> PageText:
+    words = tuple(Word(t, Box(*box), c, n) for t, box, c, n in page["words"])
+    return PageText(words, page["quarter_turns"], page["tilt"])
+
+
 def read(claim: dict[str, Any], llm: dict[str, PageReading]) -> Extraction:
     pages: list[PageReading] = []
     for name, page in claim["pages"].items():
-        words = tuple(Word(t, Box(*box), c, n) for t, box, c, n in page["words"])
-        text = PageText(words, page["quarter_turns"], page["tilt"])
+        text = page_text(page)
         pages.append(labels.read(name, text, classify(text.text)))
     again = {p.page_id: p for p in pages}
     return reconcile(claim["truth"]["policy_number"], pages, llm, again.__getitem__)
@@ -70,6 +74,8 @@ def score(
         discharged=fraud.discharged,
         condition=found.condition,
         eyes=found.eyes,
+        says_day_care=found.day_care,
+        network=True,
     )
     policy = Policy(
         plan=truth["plan"],
@@ -80,7 +86,7 @@ def score(
     result = adjudicate(
         facts,
         policy,
-        current_ruleset(),
+        ruleset_for(date.fromisoformat(truth["admitted"])),
         fraud_flags=fraud.flags,
         issues=(*fraud.issues, *found.issues),
     )
@@ -105,6 +111,8 @@ def score(
     want = ("icu" if truth["icu"] else "normal", truth["rate"], truth["days"])
     if more or (room.room_type and room.room_type.value.lower(), room.rate, room.days) != want:
         missed.append("room")
+    if (result.claim_type is ClaimType.DAYCARE) != truth["bill_no"].startswith("DC"):
+        missed.append(f"type={result.claim_type}")
     flags_right = fraud.flags == ALTERED[truth["altered"]]
     if not missed and flags_right:
         return "right", []

@@ -9,7 +9,7 @@ from sqlalchemy.orm import Session
 from app.core_adapter.client import CorePolicy
 from app.core_adapter.faults import CoreRefused
 from app.db.models import PolicyRecord
-from app.rules.ruleset import current_ruleset
+from app.rules.ruleset import latest_ruleset
 
 MAX_AGE = timedelta(hours=24)
 
@@ -43,6 +43,6 @@ def save(session: Session, policy: CorePolicy) -> None:
 
 def plan_name(policy: CorePolicy) -> str:
     try:
-        return current_ruleset().plan_for_core_code(policy.plan_code)
+        return latest_ruleset().plan_for_core_code(policy.plan_code)
     except KeyError:
         raise CoreRefused(f"UNKNOWN_PLAN: {policy.plan_code}") from None

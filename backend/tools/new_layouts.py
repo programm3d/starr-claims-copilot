@@ -6,6 +6,7 @@ written for. Every name, number and hospital is made up.
 Set A was used to improve the reader. Set B was written at the same time, before any
 improvement, and kept aside to check that the improvements hold for other layouts too.
 Set C came later, to compare OCR alone with OCR and the LLM. The reader was not changed for it.
+Set D has day-care claims of 2027 for the change request, in layouts of the other sets.
 Saves the OCR words and the true values to fixtures/new_layouts_<set>.json.gz.
 """
 
@@ -16,7 +17,7 @@ import json
 import random
 from collections.abc import Sequence
 from concurrent.futures import ProcessPoolExecutor
-from dataclasses import asdict, dataclass, field
+from dataclasses import asdict, dataclass, field, replace
 from datetime import date, timedelta
 from pathlib import Path
 from typing import Any
@@ -57,6 +58,8 @@ class Layout:
     """The summary gives dates and diagnosis in sentences."""
     caps: bool = False
     title_name: str = ""
+    care: str | None = None
+    """Not None: day-care claims. How the summary says so; empty if only the dates show it."""
 
 
 LABELS = {
@@ -395,17 +398,67 @@ SETS: dict[str, tuple[Layout, ...]] = {
     ),
 }
 
+_KNOWN = {layout.name: layout for layouts in SETS.values() for layout in layouts}
+SETS["D"] = (
+    replace(_KNOWN["plain"], name="care title", summary_title="DAY CARE SUMMARY", care="title"),
+    replace(_KNOWN["boxes"], name="care field", care="Type of Admission|Day Care"),
+    replace(_KNOWN["letter"], name="care story", care="It was done as a day-care procedure."),
+    replace(_KNOWN["typed"], name="care capitals", care="Admitted to the day care unit."),
+    replace(_KNOWN["dash"], name="care dates", care=""),
+)
+
 FIRST = "Aarti Bhavesh Chitra Dinesh Esha Farhan Gauri Harish Indira Jatin Kiran Lakshmi".split()
 LAST = (
     "Chawla Deshpande Fernandes Ghosh Iyer Jadhav Khanna Mukherjee Nambiar Qureshi Shetty".split()
 )
 SURGICAL = {"Cataract", "Kidney stones", "Inguinal hernia", "Acute appendicitis"}
+DAY_CARE = (
+    "Cataract", "Kidney stones", "Chemotherapy", "Dialysis", "Tonsillectomy", "Upper GI endoscopy"
+)  # fmt: skip
 MEDICAL = {"Dengue fever", "Pneumonia", "Typhoid fever"}
 PLANS = {"Starr Smart Health", "Starr Senior Care", "Starr Family Floater"}
 
 
+def make_day_care(number: int, layout: Layout) -> dict[str, Any]:
+    """One of each treatment. If the summary says day care, every second stay lasts a night."""
+    rng = random.Random(f"{layout.name} {number}")  # noqa: S311
+    rate = rng.choice([2500, 7000, 12000])
+    amounts = [
+        ("Room rent", rate),
+        ("Nursing charges", rng.randrange(500, 3000, 50)),
+        ("Surgeon fees", rng.randrange(8000, 40000, 500)),
+        ("OT charges", rng.randrange(4000, 20000, 500)),
+        ("Pharmacy", rng.randrange(400, 9000, 10)),
+        ("Consumables", rng.randrange(400, 5000, 10)),
+        *([("Gloves", rng.randrange(100, 900, 10))] if number % 3 == 0 else []),
+    ]
+    admitted = date(2027, 1, 1) + timedelta(days=rng.randrange(200))
+    age = rng.randint(24, 78)
+    return {
+        "layout": layout.name,
+        "altered": "",
+        "name": f"{rng.choice(FIRST)} {rng.choice(LAST)}",
+        "age": age,
+        "dob": f"{2027 - age}-01-01",
+        "policy_number": f"STH2{rng.randrange(10**6):06}",
+        "plan": rng.choice(sorted(PLANS)),
+        "sum_insured": rng.choice([300000, 500000, 1000000]),
+        "admitted": admitted.isoformat(),
+        "discharged": (admitted + timedelta(days=number % 2 if layout.care else 0)).isoformat(),
+        "diagnosis": DAY_CARE[number],
+        "icu": False,
+        "rate": rate,
+        "days": 1,
+        "bill_no": f"DC{number}/{rng.randrange(10**5):05}",
+        "lines": amounts,
+        "printed_total": sum(amount for _, amount in amounts),
+    }
+
+
 def make_claim(number: int, layout: Layout) -> dict[str, Any]:
     """Every third claim is altered: the total, then the discharge date."""
+    if layout.care is not None:
+        return make_day_care(number, layout)
     rng = random.Random(f"{layout.name} {number}")  # noqa: S311
     diagnosis = rng.choice(sorted(SURGICAL | MEDICAL))
     days = rng.randint(1, 8)
@@ -636,6 +689,13 @@ def draw(claim: dict[str, Any], layout: Layout, fonts: Path) -> dict[str, Image.
         )
         summary.paragraph("Course in hospital: the patient was treated and recovered well.")
         summary.paragraph("Review after one week. Take medicines as advised.")
+
+    if layout.care and layout.care != "title":
+        if "|" in layout.care:
+            label, value = layout.care.split("|")
+            summary.pairs([(label, value)])
+        else:
+            summary.paragraph(layout.care)
 
     card = Canvas(layout, fonts)
     card.heading(layout.card_title)

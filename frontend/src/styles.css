@@ -455,6 +455,9 @@ thead th {
   text-decoration-color: #a9c6e4;
   text-underline-offset: 3px;
 }
+.network button {
+  margin-left: 0.5rem;
+}
 .source[aria-current="true"] {
   background: #ffe28a;
   color: var(--ink);

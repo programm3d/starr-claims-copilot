@@ -1,5 +1,5 @@
 import type { MouseEvent, ReactNode } from "react";
-import type { Decision, QueueRow } from "./api";
+import type { ClaimType, Decision, QueueRow } from "./api";
 import { words } from "./format";
 import { navigate } from "./hooks";
 
@@ -17,6 +17,8 @@ export function DecisionTag({ decision }: { decision: Decision }) {
     </span>
   );
 }
+
+export const CLAIM_TYPE: Record<ClaimType, string> = { inpatient: "Inpatient", daycare: "Day care" };
 
 export function FlagTags({ flags }: { flags: string[] }) {
   return flags.map((flag) => (

@@ -47,9 +47,13 @@ Every field stores `page_id`, `bbox` and `raw_text`. The box comes from matching
 - If a bill appears twice in one claim, use one copy and keep both pages as evidence.
 - Two **different** bills in one claim (not in the pack): add them up and tell the officer.
 
+## Hospital and day care
+
+Read by OCR only. The hospital is the name in the first rows of a bill plus the row under it, since names alone are not unique. The words "day care" count anywhere in a discharge summary and keep their box.
+
 ## Layouts
 
-OCR rules handle values beside or below their label, summaries written in sentences, tables with extra columns (date, code, quantity, rate), room type, rate and days printed apart, and discounts, taxes and advances around the total. `python -m tests.layouts A` (or `B`) in the tools container prints the score for made-up layouts. New layouts go into a new set, scored once before changing the reader.
+OCR rules handle values beside or below their label, summaries written in sentences, tables with extra columns (date, code, quantity, rate), room type, rate and days printed apart, and discounts, taxes and advances around the total. `python -m tests.layouts A` (to `D`; D has day-care claims of 2027) in the tools container prints the score for made-up layouts. New layouts go into a new set, scored once before changing the reader.
 
 Not handled by OCR alone, so an officer decides: item names not in the catalogue, labels with unknown wording, bills over several pages.
 

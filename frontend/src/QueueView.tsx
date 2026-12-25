@@ -2,7 +2,7 @@ import { type FormEvent, useEffect, useRef, useState } from "react";
 import { api, type Queue, type QueueRow } from "./api";
 import { age, money, time, words } from "./format";
 import { navigate, useAction, useKeys, useLoad } from "./hooks";
-import { Alert, DECISION, DecisionTag, FlagTags, Link, progress } from "./parts";
+import { CLAIM_TYPE, Alert, DECISION, DecisionTag, FlagTags, Link, progress } from "./parts";
 
 const REFRESH_SECONDS = 5;
 const NO_FILTER = { q: "", status: "", decision: "", flagged: "", source: "", mine: "" };
@@ -187,6 +187,7 @@ function Row({ claim }: { claim: QueueRow }) {
       <td>
         {made ? <DecisionTag decision={made.decision} /> : "–"}{" "}
         {made && <FlagTags flags={made.flags} />}
+        {made?.claim_type === "daycare" && <span className="tag">{CLAIM_TYPE.daycare}</span>}
         {claim.final?.action === "override" && (
           <div className="note">
             Officer: {DECISION[claim.final.decision]}, {money(claim.final.payable)}

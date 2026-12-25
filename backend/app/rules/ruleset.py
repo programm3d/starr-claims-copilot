@@ -1,4 +1,7 @@
-"""Typed view of plans.yaml. A typo in the file fails at load, not on a claim."""
+"""Typed view of the rules files. A typo in a file fails at load, not on a claim.
+
+Each version of the rules is a whole file. A claim gets the version for its admission date.
+"""
 
 from datetime import date
 from decimal import Decimal
@@ -9,7 +12,10 @@ from typing import Any, Self
 import yaml
 from pydantic import Field, model_validator
 
-from app.domain.models import Category, Condition, Model, RoomType
+from app.domain.models import Category, ClaimType, Condition, Model, RoomType
+
+VERSIONS = ("rules-2026.1.yaml", "rules-2027.1.yaml")
+"""Oldest first."""
 
 
 def load_yaml(name: str) -> Any:
@@ -34,6 +40,8 @@ class Exclusions(Model):
 
 class RoomRent(Model):
     clauses: tuple[str, ...]
+    claim_types: frozenset[ClaimType]
+    """Types whose room rent is limited. The others have no room stay."""
     reduced_with_room: frozenset[Category]
 
 
@@ -64,9 +72,9 @@ class Copay(Model):
     clause: str
     percent: Decimal = Field(gt=0, le=100)
     min_age: int | None = None
-    claim_types: frozenset[str] | None = None
     network: bool | None = None
-    admitted_from: date | None = None
+    why: str = ""
+    """For the reason, such as `under this plan`."""
 
 
 class Plan(Model):
@@ -86,14 +94,17 @@ class Plan(Model):
 
 class Ruleset(Model):
     ruleset_version: str
+    effective_from: date | None
+    """The first admission date it applies to. None for the oldest."""
     approve_ratio: Decimal
-    claim_types: frozenset[str]
+    claim_types: frozenset[ClaimType]
     waiting_periods: tuple[WaitingPeriod, ...]
     minimum_stay_clause: str
     exclusions: Exclusions
     non_payable_clause: str
     sum_insured_clause: str
     room_rent: RoomRent
+    max_copay_percent: Decimal = Decimal(100)
     plans: dict[str, Plan]
 
     def plan_for_core_code(self, code: str) -> str:
@@ -102,5 +113,16 @@ class Ruleset(Model):
 
 
 @lru_cache
-def current_ruleset() -> Ruleset:
-    return Ruleset.model_validate(load_yaml("plans.yaml"))
+def rulesets() -> tuple[Ruleset, ...]:
+    return tuple(Ruleset.model_validate(load_yaml(name)) for name in VERSIONS)
+
+
+def ruleset_for(admitted: date) -> Ruleset:
+    return next(
+        r for r in reversed(rulesets()) if r.effective_from is None or r.effective_from <= admitted
+    )
+
+
+def latest_ruleset() -> Ruleset:
+    """For what every version has in common: the names of the plans and their wordings."""
+    return rulesets()[-1]

@@ -7,7 +7,7 @@ import pytest
 from tests.layouts import load, score
 
 
-@pytest.mark.parametrize(("which", "at_least"), [("A", 45), ("B", 35), ("C", 0)])
+@pytest.mark.parametrize(("which", "at_least"), [("A", 45), ("B", 35), ("C", 0), ("D", 29)])
 def test_right_or_to_an_officer_but_never_wrong(which: str, at_least: int) -> None:
     outcomes = {name: score(claim) for name, claim in load(which).items()}
     assert {n: notes for n, (outcome, notes) in outcomes.items() if outcome == "WRONG"} == {}

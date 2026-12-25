@@ -70,15 +70,29 @@ def test_gold_discharge_dates() -> None:
 
 
 def test_agreement_is_high_confidence_with_a_box_on_every_value() -> None:
+    ocr_only = ("procedure", "history", "collected", "hospital")
     for claim_id in CLAIMS:
         found = both(claim_id)
-        printed = [v for v in found.values if v.name not in ("procedure", "history", "collected")]
+        printed = [v for v in found.values if v.name not in ocr_only]
         for value in printed:
             if claim_id in ("CLM009", "CLM048") and value.name == "patient_name":
                 continue  # two handwritten names that OCR misreads
             assert value.confidence is Confidence.HIGH, (claim_id, value)
             assert value.box is not None, (claim_id, value)
         assert all(line.box for bill in found.bills for line in bill.lines)
+
+
+def test_the_hospital_is_read_from_every_bill() -> None:
+    found = {extracted(claim_id).hospital for claim_id in CLAIMS}
+    assert found == {
+        "Apollo Lite Clinic, Chennai",
+        "City Care Hospital, Lucknow",
+        "Lotus Eye Centre, Jaipur",
+        "Medipoint Hospital, Bengaluru",
+        "Shree Sai Nursing Home, Nagpur",
+        "Sunrise Multispeciality Hospital, Pune",
+    }
+    assert not any(extracted(claim_id).day_care for claim_id in CLAIMS)
 
 
 def test_a_bill_scanned_twice_is_one_bill() -> None:

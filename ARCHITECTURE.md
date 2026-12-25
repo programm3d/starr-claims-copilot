@@ -59,7 +59,7 @@ backend/app/
   users.py        accounts, passwords, session cookies
   domain/         pure models: Claim, Bill, LineItem, Finding, Adjudication
   extraction/     files, ocr, classify, labels (from OCR), vision (from the LLM), parse, reconcile, prompts/
-  rules/          engine.py, plans.yaml, clauses.yaml     (no I/O)
+  rules/          engine.py, one rules file per version, clauses.yaml     (no I/O)
   fraud/          signals.py                              (no I/O)
   core_adapter/   soap, client (session, retries), faults, policies, outbox, reconcile
   llm/            interface, choice of provider, Sarvam client, Bedrock client, India checks
@@ -82,7 +82,7 @@ Defined in `backend/app/db/models.py`. Everything read from documents belongs to
 | Table | Key columns |
 |---|---|
 | `users` | id, username (unique), display_name, role (`officer`, `admin`), password_hash |
-| `claims` | id, external_id (unique), policy_number, claim_type, source (`upload`, `eval`, `seed`), network, status, received_at, ready_at, decided_at, assigned_to, version |
+| `claims` | id, external_id (unique), policy_number, claim_type, source (`upload`, `eval`, `seed`), network, network_source (`request`, `hospital`, `officer`), status, received_at, ready_at, decided_at, assigned_to, version |
 | `runs` | id, claim_id, number (highest is current), request_hash, file_urls, status, step, error, problems (json: bad files, services down), facts (json: what the documents say), policy (json: as used, and its source), ready_at |
 | `documents` | id, run_id, position, sha256, storage_key, original_name, mime |
 | `pages` | id, document_id, page_no, doc_type, width, height, image_key, ocr_words (json), quarter_turns, tilt |
@@ -90,10 +90,11 @@ Defined in `backend/app/db/models.py`. Everything read from documents belongs to
 | `line_items` | id, run_id, position, page_id, bbox, description, category, amount, confidence |
 | `policies` | policy_number, plan, member_name, age, date_of_birth, sum_insured, first_start_date, fetched_at |
 | `findings` | id, run_id, code, severity (`flag`, `info`), message, evidence (json) |
-| `adjudications` | id, run_id, ruleset_version, decision, billed, payable, clauses, trace (json: lines, adjustments, issues), created_at |
+| `adjudications` | id, run_id, ruleset_version, decision, billed, payable, clauses, trace (json: claim type, reason, lines, adjustments, issues), created_at |
 | `decisions` | id, claim_id, version, adjudication_id, officer_id, action, decision, payable, reason, line_changes (json), created_at |
 | `core_submissions` | id, decision_id, request_id (unique), state, attempts, reference_number, last_error |
 | `jobs` | id, claim_id, run_id, step, payload, dedupe_key, state, attempts, run_after, lease, locked_until, last_error, duration_ms, cost_inr |
+| `hospitals` | key (name and place on the bill), name, network, set_by, set_at |
 | `worker_heartbeats` | name, last_seen |
 | `audit_events` | id, at, actor, claim_id, action, before, after, ruleset_version, model_id, prompt_version |
 | `bill_index` | bill_no, claim_id, policy_number, admitted, discharged, line_total, received_at |

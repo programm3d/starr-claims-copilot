@@ -2,6 +2,19 @@
 
 Newest first. For rule changes give the ruleset version, effective date, who asked, and eval results before and after.
 
+## Rules 2027.1, change request from Starr Health
+
+Built 25 Dec 2026. Applies to admissions from **1 Jan 2027**; earlier admissions keep rules 2026.1.
+
+- **Day-care claims.** Room limits and the proportionate deduction no longer apply when the discharge summary says day care, or admission and discharge are on the same date. Why: there is no room stay, and the policy pays these without 24 hours in hospital.
+- **15% co-pay outside the network**, added to the age co-pay, at most 30% together. Why: Starr Health's rule for its new policy year.
+- The claim type is in the workbench, the decision reason, the remarks to the core and the test hook (`claim_type`).
+- The officer sets the hospital network when it is not known. Later claims from the same hospital use the answer.
+- Claims already in the queue are not touched. A 2027 claim worked out with the old rules must be processed again before it can be decided.
+- More treatments are known, for all dates: dialysis, chemotherapy, tonsillectomy, endoscopy, lithotripsy.
+
+Evals, before and after: change request cases 3/15 and 15/15; gold 20/20 and 20/20.
+
 ## Unreleased
 
 - Officers can accept a recommendation, override it with a reason, or send the claim back. The decision goes to the core once, with a button to send it again after a failure. Test claims are not sent.

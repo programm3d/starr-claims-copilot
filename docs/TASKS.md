@@ -48,7 +48,7 @@ If time runs short, cut in this order: Hindi, chat polish, metrics charts, LLM s
 ### T00 Human setup
 Status: todo. Only the human can do these.
 - [x] Policy fetch, 23 Dec. Gold is still 20/20 with real start dates. Nine claims become `reject`, all clause 3.2: CLM029, 030, 037, 038, 040, 045, 051, 055, 059.
-- [ ] Paste the change request from the portal into `docs/CHANGE_REQUEST.md`.
+- [x] Paste the change request from the portal into `docs/CHANGE_REQUEST.md`.
 - [ ] Sarvam AI: training switched off, retention 0 days, key in `.env`, then run `python -m app.llm.check`.
 - [ ] AWS account with Bedrock access (blocked by AWS on 24 Dec; now only the alternative).
 - [x] A VM in Mumbai and a domain name.
@@ -123,7 +123,7 @@ Mumbai VM, TLS, backups, the pack's bills in the duplicate index when `SEED_PACK
 **Done when** the `hook` suite passes against the public URL and still passes after a reboot.
 
 ### T14 Change request
-Status: blocked (needs the text from the portal). Needs T03.
+Status: done, not live yet. 15 of 15 cases, gold 20/20, and the 60 pack claims moved to 2027 equal the reference. Tried in a browser on a local stack with a fake core. Needs T03. Owns: `rules/data/rules-2027.1.yaml`, `evals/change_request.json`, `tools/evals.py`.
 See CHANGE_REQUEST. **Done when** its cases pass, old gold is still 20/20, and the changelog and evals are updated.
 
 ### T15 Bonus

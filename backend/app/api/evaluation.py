@@ -20,6 +20,7 @@ from app.db.session import get_engine
 from app.intake import start_run
 from app.jobs.pipeline import OUTPUTS
 from app.settings import Settings, get_settings
+from app.workbench import claim_type
 
 MAX_FILES = 40
 
@@ -97,6 +98,7 @@ def _result(session: Session, run: Run) -> dict[str, Any]:
     return {
         "decision": made.decision.value,
         "payable_amount": made.payable,
+        "claim_type": claim_type(made),
         "fields": fields,
         "fraud_flags": made.trace["fraud_flags"],
         "policy_clauses": made.clauses,

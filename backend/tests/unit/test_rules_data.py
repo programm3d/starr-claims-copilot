@@ -6,10 +6,10 @@ from pydantic import ValidationError
 from app.domain.models import Category, Condition
 from app.rules.catalog import condition, item_category
 from app.rules.clauses import clause
-from app.rules.ruleset import Limit, current_ruleset
+from app.rules.ruleset import Limit, rulesets
 from tools import build_clauses
 
-PLANS = current_ruleset().plans
+PLANS = rulesets()[0].plans
 
 
 def test_clauses_file_matches_the_policy_pdfs() -> None:

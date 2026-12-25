@@ -1,7 +1,7 @@
 # Names as printed on bills and discharge summaries. Matching ignores case and punctuation.
 # A name that is not here is `unknown` and goes to an officer, unless T08 maps it first.
 items:
-  room_rent: [Room rent, Room charges, Bed charges, ICU charges]
+  room_rent: [Room rent, Room charges, Bed charges, ICU charges, Day care charges, Day care bed charges]
   nursing: [Nursing charges, Nursing]
   doctor_visit: [Doctor visit charges, Doctor visits, Consultant visit charges]
   surgeon: [Surgeon fees, Surgeon fee, Surgeon charges]
@@ -26,6 +26,29 @@ conditions:
   inguinal_hernia: [Inguinal hernia, Inguinal hernia repair]
   knee_replacement: [Knee replacement, Total knee replacement]
   hysterectomy: [Hysterectomy]
-  kidney_stones: [Kidney stones, Kidney stone, Renal calculus, Renal calculi, Nephrolithiasis]
+  kidney_stones: [Kidney stones, Kidney stone, Renal calculus, Renal calculi, Nephrolithiasis, Lithotripsy]
   accident: [Fracture of radius]
-  other_illness: [Pneumonia, Typhoid fever, Dengue fever, Acute appendicitis]
+  other_illness:
+    - Pneumonia
+    - Typhoid fever
+    - Dengue fever
+    - Acute appendicitis
+    # Day-care treatments in the change request, and what they are usually done for.
+    - Dialysis
+    - Haemodialysis
+    - Hemodialysis
+    - Chronic kidney disease
+    - End stage renal disease
+    - Chemotherapy
+    - Breast cancer
+    - Carcinoma breast
+    - Tonsillectomy
+    - Tonsillitis
+    - Acute tonsillitis
+    - Chronic tonsillitis
+    - Recurrent tonsillitis
+    - Endoscopy
+    - Upper GI endoscopy
+    - Endoscopic procedure
+    - Colonoscopy
+    - Gastritis

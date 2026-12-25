@@ -74,6 +74,7 @@ def case(client: TestClient, claim_id: str) -> JSON:
         ("POST", f"/api/claims/{'0' * 32}/claim"),
         ("DELETE", f"/api/claims/{'0' * 32}/claim"),
         ("POST", f"/api/claims/{'0' * 32}/reprocess"),
+        ("PUT", f"/api/claims/{'0' * 32}/network"),
         ("POST", f"/api/claims/{'0' * 32}/decision"),
         ("POST", f"/api/claims/{'0' * 32}/core/retry"),
         ("GET", f"/api/claims/{'0' * 32}/audit"),
@@ -137,7 +138,8 @@ def test_queue_order_and_filters(stack: Stack, officer: TestClient) -> None:
     stack.work()
     first = queue(officer)[0]
     assert first["recommendation"] == {
-        "decision": "partial", "billed": "68100.00", "payable": "44145", "flags": []
+        "decision": "partial", "billed": "68100.00", "payable": "44145", "flags": [],
+        "claim_type": "inpatient",
     }  # fmt: skip
     assert first["patient"] == CLAIMS["CLM010"]["bill"]["patient"]
     assert first["plan"]

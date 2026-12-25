@@ -20,6 +20,8 @@ class Facts(Model):
     diagnosis: str | None = None
     condition: Condition = Condition.UNKNOWN
     eyes: int | None = 1
+    day_care: bool = False
+    hospital: str | None = None
     total_billed: Decimal | None = None
     issues: tuple[Issue, ...] = ()
 
@@ -34,6 +36,8 @@ class Facts(Model):
             diagnosis=found.diagnosis,
             condition=found.condition,
             eyes=found.eyes,
+            day_care=found.day_care,
+            hospital=found.hospital,
             total_billed=found.total_billed,
             issues=found.issues,
         )

@@ -79,13 +79,26 @@ _ITEM_HEAD = re.compile(r"particular|description|item|service|details|charge ?he
 _AMOUNT_HEAD = re.compile(r"amount|amt|charges|total|value|price|rs\b|inr|₹", re.IGNORECASE)
 _ROOM_LINE = re.compile(r"room|\bicu\b|\bbed\b|\bward\b", re.IGNORECASE)
 _NUMBERING = re.compile(rf"(?:\d{{1,3}}[.)]?\s+|{parse.DATE}\s+)+", re.IGNORECASE)
+_HOSPITAL = re.compile(
+    r"hospital|clinic|nursing ?home|cent(?:re|er)\b|medical|health ?care|institute|infirmary",
+    re.IGNORECASE,
+)
+_NOT_HOSPITAL = re.compile(
+    r"bill|invoice|receipt|statement|particular|charges|patient|insurance", re.IGNORECASE
+)
+_AFTER_PLACE = re.compile(
+    r"\s*(?:\||\t|gstin|\bph(?:one)?\b|\btel\b|\bmob|\bemail\b|\bdate\b).*", re.IGNORECASE
+)
 _STORY = {
     "admitted": rf"admitted\b[^.]{{0,60}}?\b(?:on|from) ({parse.DATE})",
     "discharged": rf"discharged\b[^.]{{0,60}}?\bon ({parse.DATE})",
     "diagnosis": r"diagnos(?:is|ed)(?: was| is| of| as| with| to have)* ([a-z][^.,;:]{3,80}?)"
     r"(?= ?\(|[.,;]| and was\b)",
+    "day_care": r"(?<!\bnot )(?<!\bnot a )(?<!\bnot as )(?<!\bnon )(?<!\bnon-)"
+    r"\b(day ?[-\N{EN DASH}]? ?care)\b",
 }
-"""For summaries written in sentences. Used only when no label gives the value."""
+"""For summaries written in sentences. Used only when no label gives the value.
+`day_care` is only ever found this way: the words count wherever they are in the summary."""
 
 
 @dataclass(frozen=True)
@@ -146,6 +159,8 @@ def read(page_id: str, page: PageText, doc_type: DocType | None) -> PageReading:
     rate = days = None
     adjustments: tuple[Found, ...] = ()
     if doc_type is DocType.BILL:
+        if hospital := _hospital(rows):
+            fields["hospital"] = hospital
         table = _table(rows)
         lines, adjustments = table.lines, table.adjustments
         if table.total:
@@ -163,6 +178,20 @@ def read(page_id: str, page: PageText, doc_type: DocType | None) -> PageReading:
         room_days=days,
         adjustments=adjustments,
     )
+
+
+def _hospital(rows: list[_Row]) -> Found | None:
+    """The name at the top of the bill, with the place under it: names alone are not unique."""
+    for row, below in zip_longest(rows[:4], rows[1:5]):
+        if row and _HOSPITAL.search(row.text) and not _NOT_HOSPITAL.search(row.text):
+            name = row.find(0, len(row.text))
+            place = _AFTER_PLACE.sub("", below.text) if below else ""
+            if not below or not place or _LABEL.search(place) or _NOT_HOSPITAL.search(place):
+                return name
+            under = below.find(0, len(place))
+            text, sure = f"{name.text}, {under.text}", min(name.confidence, under.confidence)
+            return Found(text=text, box=name.box, confidence=sure)
+    return None
 
 
 def _labelled(rows: list[_Row]) -> Iterator[tuple[str, Found]]:

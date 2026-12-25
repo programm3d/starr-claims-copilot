@@ -73,6 +73,14 @@ class RunStatus(StrEnum):
     FAILED = "failed"
 
 
+class NetworkSource(StrEnum):
+    """Who said whether the hospital is in the network."""
+
+    REQUEST = "request"
+    HOSPITAL = "hospital"
+    OFFICER = "officer"
+
+
 class ClaimStatus(StrEnum):
     QUEUED = "queued"
     PROCESSING = "processing"
@@ -158,8 +166,12 @@ class Claim(Base):
     external_id: Mapped[str] = mapped_column(unique=True)
     policy_number: Mapped[str]
     claim_type: Mapped[str] = mapped_column(server_default="inpatient")
+    """As in the newest recommendation. The rules decide it."""
     source: Mapped[ClaimSource] = mapped_column(choice(ClaimSource, "source"))
     network: Mapped[bool | None]
+    network_source: Mapped[NetworkSource | None] = mapped_column(
+        choice(NetworkSource, "network_source")
+    )
     status: Mapped[ClaimStatus] = mapped_column(
         choice(ClaimStatus, "status"), server_default=ClaimStatus.QUEUED.value
     )
@@ -170,6 +182,19 @@ class Claim(Base):
     assigned_to: Mapped[UUID | None] = mapped_column(ForeignKey("users.id"))
     version: Mapped[int] = mapped_column(server_default="1")
     """Raised by every decision, new run and new recommendation; a stale version is refused."""
+
+
+class Hospital(Base):
+    """What officers have said about a hospital, for later claims from it."""
+
+    __tablename__ = "hospitals"
+
+    key: Mapped[str] = mapped_column(primary_key=True)
+    """Name and place as printed on its bills, without spaces and signs."""
+    name: Mapped[str]
+    network: Mapped[bool]
+    set_by: Mapped[UUID] = mapped_column(ForeignKey("users.id"))
+    set_at: Mapped[datetime] = mapped_column(server_default=func.now())
 
 
 class Run(Base):

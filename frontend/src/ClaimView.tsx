@@ -13,7 +13,7 @@ import { Decide, type Mode } from "./Decide";
 import { age, date, fieldValue, money, pageType, time, words } from "./format";
 import { navigate, useAction, useKeys, useLoad } from "./hooks";
 import { PageViewer } from "./PageViewer";
-import { Alert, DecisionTag, FlagTags, Link, progress, STEPS } from "./parts";
+import { Alert, CLAIM_TYPE, DecisionTag, FlagTags, Link, progress, STEPS } from "./parts";
 import { openNextClaim } from "./QueueView";
 
 const LABELS: Record<string, string> = {
@@ -34,6 +34,8 @@ const LABELS: Record<string, string> = {
   plan: "Plan on card",
   sum_insured: "Sum insured on card",
   collected: "Lab sample date",
+  hospital: "Hospital",
+  day_care: "Day care",
 };
 const NEEDED = ["patient_name", "admission_date", "discharge_date", "diagnosis", "total_billed"];
 
@@ -62,6 +64,8 @@ const SHOWN_BY: Record<string, string[]> = {
   bill_before_admission: ["bill_date", "admission_date"],
   lab_outside_stay: ["collected", "admission_date", "discharge_date"],
   eyes_unknown: ["procedure", "diagnosis"],
+  network_unknown: ["hospital"],
+  day_care_long_stay: ["day_care", "admission_date", "discharge_date"],
 };
 
 interface Reading {
@@ -141,10 +145,10 @@ export function ClaimView({ id, me }: { id: string; me: Me }) {
   if (!data)
     return <main className="center">{error ? <Alert>{error}</Alert> : <p>Loading…</p>}</main>;
 
-  const change = (method: string, path: string) =>
+  const change = (method: string, path: string, body?: unknown) =>
     action.run(async () => {
       try {
-        await api(method, `/claims/${id}/${path}`);
+        await api(method, `/claims/${id}/${path}`, body);
       } finally {
         await reload();
       }
@@ -195,8 +199,6 @@ export function ClaimView({ id, me }: { id: string; me: Me }) {
           <p className="note">
             Policy {data.policy_number} · received {time(data.received_at)} ({age(data.received_at)}{" "}
             ago) · {data.source}
-            {data.network !== null &&
-              (data.network ? " · network hospital" : " · not a network hospital")}
             {" · "}
             <Link to={`/claims/${id}/audit`}>Audit trail</Link>
           </p>
@@ -235,6 +237,10 @@ export function ClaimView({ id, me }: { id: string; me: Me }) {
                 <dd>{money(made.billed)}</dd>
               </div>
               <div>
+                <dt>Claim type</dt>
+                <dd>{CLAIM_TYPE[made.claim_type]}</dd>
+              </div>
+              <div>
                 <dt>Core</dt>
                 <dd>
                   {data.core ? words(data.core.state) : "Not sent"}
@@ -244,6 +250,12 @@ export function ClaimView({ id, me }: { id: string; me: Me }) {
                 </dd>
               </div>
             </dl>
+            {made.reason && <p>{made.reason}</p>}
+            <Network
+              claim={data}
+              busy={action.busy}
+              onSet={(network) => change("PUT", "network", { network })}
+            />
             {data.decision && <Decided made={data.decision} again={open} />}
             {data.core?.error && <Alert>Core system: {data.core.error}</Alert>}
             {(mayDecide || mayChange || data.core?.can_retry) && (
@@ -318,6 +330,36 @@ export function ClaimView({ id, me }: { id: string; me: Me }) {
         )}
       </section>
     </main>
+  );
+}
+
+const NETWORK_SOURCE = {
+  request: "came with the claim",
+  hospital: "set by an officer on an earlier claim from this hospital",
+  officer: "set by an officer",
+};
+
+function Network(props: { claim: Case; busy: boolean; onSet: (network: boolean) => void }) {
+  const { network, network_source, can_set_network } = props.claim;
+  const says = { true: "In the network", false: "Not in the network", null: "Not known" };
+  return (
+    <p className="network">
+      Hospital network: <strong>{says[`${network}`]}</strong>{" "}
+      {network_source && <span className="note">{NETWORK_SOURCE[network_source]}</span>}
+      {can_set_network &&
+        [true, false]
+          .filter((choice) => choice !== network)
+          .map((choice) => (
+            <button
+              type="button"
+              disabled={props.busy}
+              onClick={() => props.onSet(choice)}
+              key={String(choice)}
+            >
+              {network === null ? says[`${choice}`] : `Change to “${says[`${choice}`]}”`}
+            </button>
+          ))}
+    </p>
   );
 }
 

@@ -22,10 +22,11 @@ from app.domain.models import (
 )
 from app.domain.money import rupees
 from app.rules.engine import add_months, adjudicate
-from app.rules.ruleset import Copay, current_ruleset
+from app.rules.ruleset import Copay, rulesets
 
 SMART, FAMILY, SENIOR = "Starr Smart Health", "Starr Family Floater", "Starr Senior Care"
-RULES = current_ruleset()
+RULES = rulesets()[0]
+"""Today's rules. For the version from 2027 see test_change_request.py."""
 
 
 def line(category: Category, amount: int | str, room: int | None = None) -> LineItem:
@@ -298,19 +299,16 @@ def test_senior_copay_comes_after_the_cataract_cap() -> None:
 
 
 def test_copay_rules_are_data() -> None:
-    """A new co-pay rule must need only a plans.yaml entry."""
-    extra = Copay(
-        clause="6.2", percent=Decimal(50), network=False, admitted_from=date(2026, 10, 14)
-    )
+    """A new co-pay rule must need only an entry in the rules file. Percentages are added up."""
+    extra = Copay(clause="6.2", percent=Decimal(50), network=False)
     plan = RULES.plans[SENIOR]
-    rules = RULES.model_copy(
-        update={"plans": {SENIOR: plan.model_copy(update={"copay": (*plan.copay, extra)})}}
-    )
+    plans = {SENIOR: plan.model_copy(update={"copay": (*plan.copay, extra)})}
+    rules = RULES.model_copy(update={"plans": plans})
     outside = facts(network=False)
-    assert adjudicate(outside, policy(SENIOR), rules).payable == 400
+    assert adjudicate(outside, policy(SENIOR), rules).payable == 300
+    capped = rules.model_copy(update={"max_copay_percent": Decimal(60)})
+    assert adjudicate(outside, policy(SENIOR), capped).payable == 400
     assert adjudicate(facts(network=True), policy(SENIOR), rules).payable == 800
-    early = facts(network=False, admitted=date(2026, 10, 13))
-    assert adjudicate(early, policy(SENIOR), rules).payable == 800
     unclear = adjudicate(facts(network=None), policy(SENIOR), rules)
     assert "network_unknown" in codes(unclear)
 
@@ -373,7 +371,6 @@ def test_upstream_issue_is_a_query() -> None:
         ({"condition": Condition.COSMETIC}, "possible_exclusion"),
         ({"condition": Condition.SELF_INFLICTED}, "possible_exclusion"),
         ({"outside_india": True}, "possible_exclusion"),
-        ({"claim_type": "daycare"}, "claim_type_unsupported"),
         ({"lines": ()}, "no_bill_lines"),
         ({"lines": (line(Category.UNKNOWN, 700),)}, "item_unknown"),
         ({"lines": (line(Category.PHARMACY, -5), line(Category.OT, 50))}, "negative_amount"),

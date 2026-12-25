@@ -87,11 +87,26 @@ docker compose exec api python -m app.users officer1 "First Officer"
 | M4 Fraud signals | Checks built and run in the claim pipeline. All 7 suspicious pack claims flagged, no false alarms on the other 53; gold confirms 2 of the 7 |
 | M5 Officer workbench | Login, queue, claim view with source highlights, clause texts, upload and processing again built and checked in a browser. Accept, override with a reason, send back, audit trail and metrics built and tested with a fake core |
 | M6 SOAP core adapter | Shared session, retries, submitting once and in order, and reconciling are built and tested against a fake core. Only login and policy lookup have been seen working on the real core; the reply formats for submitting and status are assumed from its published contract. Officers' decisions are sent from the workbench |
-| M7 Change request | Waiting for the text |
-| G1 Evals | Spec only |
+| M7 Change request | Built and tested: day-care claims, the co-pay outside the network, and rules by admission date. See [below](#change-request-before-and-after) |
+| G1 Evals | `make eval` measures the rules on gold and on the change request cases, and writes a report to [evals/reports](evals/reports). The other suites are not built |
 | G2 Audit trail | Append-only log built and tested; records every processing step, officers' views and decisions with before and after, and what the core answered. Shown per claim, with a JSON download |
 | Docker Compose install (bonus) | One script sets up a server with HTTPS, backups and restart. Runs on a server in Mumbai and came back by itself after a reboot |
 | Live link | https://insurance-ocr-pushan.duckdns.org. Reads with OCR alone for now. No real claim has been sent to it yet |
+
+## Change request, before and after
+
+For admissions from 1 Jan 2027, day-care claims have no room limit, and hospitals outside the network carry a 15% co-pay, at most 30% together with the age co-pay. Earlier admissions keep the old rules. How it works and how it was rolled out: [docs/CHANGE_REQUEST.md](docs/CHANGE_REQUEST.md).
+
+| Eval | Before | After |
+|---|---|---|
+| Gold claims with the right decision, amount and clauses | 20/20 | 20/20 |
+| New cases with everything right | 3/15 | 15/15 |
+| New cases with the exact amount | 7/15 | 15/15 |
+| Average error of the amount in the new cases | ₹4,185 | ₹0 |
+
+"Before" is the code as it was before the change, run on the same cases. The [15 cases](evals/change_request.json) were worked out by hand from the client's text: 5 on the hospital network alone, 4 on day care, 2 on both together, and 4 on 2026 admissions that keep the old rules.
+
+The report with `--only 2026.1` shows 4 instead of 3, because it uses the old rules with today's list of treatments.
 
 ## AI usage log
 
@@ -111,5 +126,6 @@ docker compose exec api python -m app.users officer1 "First Officer"
 | 25 Dec 2026 | An AI coding agent wrote the officer workbench (T11) | 25 API tests; all 412 source links on 16 claims clicked in a browser, with turned and tilted photos; this found a page image that stayed empty while a claim was processed, now fixed |
 | 25 Dec 2026 | An AI coding agent wrote the deployment files (T13) | Setup script in a clean Ubuntu container; the production stack run locally with HTTPS, a restart, and a restore after deleting data; later a real server, checked from outside and after a reboot |
 | 25 Dec 2026 | An AI coding agent wrote officer decisions, the audit view and metrics (T12) | 29 tests written first, with a fake core; the screens tried in a browser, which found a dialog where Enter cancelled instead of confirming, now fixed |
+| 25 Dec 2026 | An AI coding agent built the change request (T14) | Expected amounts worked out by hand first, and an independent reference written; all 60 pack claims moved to 2027; 30 drawn and scanned day-care claims; the upgrade tried on a database with old claims; 13 deliberate breakages, 11 caught at first and tests added for the other two |
 
 Add a row whenever AI does a meaningful piece of work.

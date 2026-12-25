@@ -39,6 +39,11 @@ class Condition(StrEnum):
     UNKNOWN = "unknown"
 
 
+class ClaimType(StrEnum):
+    INPATIENT = "inpatient"
+    DAYCARE = "daycare"
+
+
 class RoomType(StrEnum):
     NORMAL = "normal"
     ICU = "icu"
@@ -78,7 +83,8 @@ class ClaimFacts(Model):
     admitted: date | None
     discharged: date | None
     condition: Condition
-    claim_type: str = "inpatient"
+    says_day_care: bool = False
+    """The discharge summary has the words "day care"."""
     network: bool | None = None
     eyes: int | None = 1
     """Eyes treated. None when the documents do not make it clear."""
@@ -126,7 +132,10 @@ class TraceRow(Model):
 
 class Adjudication(Model):
     ruleset_version: str
+    claim_type: ClaimType
     decision: Decision
+    reason: str
+    """The decision in a sentence or two, starting with the type of claim."""
     billed: Decimal
     payable: int
     clauses: tuple[str, ...]

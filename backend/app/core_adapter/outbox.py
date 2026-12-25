@@ -20,7 +20,7 @@ from app.db.models import (
     OfficerDecision,
     SubmissionState,
 )
-from app.domain.models import Decision
+from app.domain.models import ClaimType, Decision
 from app.jobs import queue
 from app.jobs.queue import LeasedJob
 from app.jobs.runner import Done, PermanentError, Step
@@ -104,9 +104,13 @@ def has_newer(session: Session, decision: OfficerDecision) -> bool:
     return session.scalar(newer) is not None
 
 
-def remarks(decision: Decision, clauses: list[str], *, changed: bool = False) -> str:
+def remarks(
+    decision: Decision, clauses: list[str], *, changed: bool = False, day_care: bool = False
+) -> str:
     """Short, and without anything medical. The clauses explain only what the rules worked out."""
     parts = ["Provisional amount, query open."] if decision is Decision.QUERY else []
+    if day_care:
+        parts.append("Day-care claim.")
     if changed:
         parts.append("Amount or decision changed by an officer.")
     elif clauses:
@@ -128,7 +132,8 @@ def submit_step(engine: Engine, client: CoreClient) -> Step:
             )
             if session.scalar(in_flight.limit(1)) is not None:
                 raise EarlierDecisionInFlight
-            clauses = session.get_one(AdjudicationRow, decision.adjudication_id).clauses
+            made = session.get_one(AdjudicationRow, decision.adjudication_id)
+            day_care = made.trace.get("claim_type") == ClaimType.DAYCARE
             submission.state = SubmissionState.SENDING
             submission.attempts += 1
         try:
@@ -137,7 +142,10 @@ def submit_step(engine: Engine, client: CoreClient) -> Step:
                 decision=decision.decision,
                 payable=decision.payable,
                 remarks=remarks(
-                    decision.decision, clauses, changed=decision.action is OfficerAction.OVERRIDE
+                    decision.decision,
+                    made.clauses,
+                    changed=decision.action is OfficerAction.OVERRIDE,
+                    day_care=day_care,
                 ),
                 request_id=submission.request_id,
             )

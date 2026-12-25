@@ -12,6 +12,7 @@ const ACTION: Record<string, string> = {
   "claim.extracted": "Documents read",
   "policy.looked_up": "Policy looked up",
   "claim.adjudicated": "Recommendation made",
+  "claim.network_set": "Hospital network set",
   "claim.viewed": "Claim opened",
   "claim.taken": "Claim taken",
   "claim.released": "Claim put back",
@@ -60,12 +61,15 @@ function details({ action, before, after }: AuditEvent): string[] {
     case "claim.adjudicated":
       return [
         result(after),
+        data.claim_type === "daycare" ? "Day care" : "",
         ...((data.fraud_flags as string[]) ?? []).map((flag) => `⚑ ${words(flag)}`),
       ];
     case "claim.extracted":
       return [`${data.fields} values`, `${data.lines} bill lines`, `cost ₹${data.cost_inr}`];
     case "policy.looked_up":
       return [String(data.plan ?? "plan not known"), `source: ${words(String(data.source))}`];
+    case "claim.network_set":
+      return [data.network ? "In the network" : "Not in the network", String(data.hospital ?? "")];
     case "core.submitted":
       return [result(after), `reference ${data.reference_number}`];
     case "core.confirmed":

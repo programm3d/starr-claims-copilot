@@ -46,7 +46,7 @@ from app.jobs.fetch import Blocked, Unreachable, fetch, file_name
 from app.jobs.queue import LeasedJob, enqueue
 from app.jobs.runner import Done, Step
 from app.llm.base import Llm
-from app.rules.ruleset import current_ruleset
+from app.rules.ruleset import latest_ruleset
 from app.storage import Storage
 
 log = logging.getLogger(__name__)
@@ -437,7 +437,7 @@ def _save_policy_without_core(session: Session, *, job: LeasedJob, error: str) -
             )
         )
         card = {name: value for name, value in rows if value}
-        plans = {parse.squash(name): name for name in current_ruleset().plans}
+        plans = {parse.squash(name): name for name in latest_ruleset().plans}
         insured = card.get("sum_insured")
         used = PolicyUsed(
             source=PolicySource.ID_CARD,

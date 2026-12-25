@@ -59,6 +59,9 @@ def decide(claim_id: UUID, body: DecisionIn, session: Tx, officer: Officer, cfg:
     _check_may_decide(claim, officer, body, earlier)
     if made is None:
         raise HTTPException(409, "There is no recommendation for this claim yet.")
+    if claim.status is ClaimStatus.READY and workbench.rules_changed(session, claim, run, made):
+        message = "The rules for this claim have changed since. Use “Process again” first."
+        raise HTTPException(409, message)
 
     decision, payable, changes = made.decision, made.payable, list[dict[str, Any]]()
     if body.action is OfficerAction.OVERRIDE:

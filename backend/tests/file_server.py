@@ -12,8 +12,18 @@ import numpy as np
 
 from app.extraction import ocr
 from app.extraction.files import MAX_FILE_BYTES, Image, to_png
+from tests import layouts
 from tests.claims import CLAIMS, SAVED
 
+NEW: dict[str, Any] = {
+    name.replace(" ", "_"): claim["truth"] for name, claim in layouts.load("D").items()
+}
+"""Day-care claims of 2027, such as `care_story_4`. Their pages are bill, discharge and id."""
+SAVED = SAVED | {
+    f"{name.replace(' ', '_')}/{page}": layouts.page_text(saved)
+    for name, claim in layouts.load("D").items()
+    for page, saved in claim["pages"].items()
+}
 NAMES = sorted(SAVED)
 
 
@@ -54,7 +64,8 @@ class FileServer:
         self._server.server_close()
 
     def urls(self, claim_id: str) -> list[str]:
-        return [f"{self.url}/{claim_id}/{name}" for name in CLAIMS[claim_id]["doc_types"]]
+        pages = ("bill", "discharge", "id") if claim_id in NEW else CLAIMS[claim_id]["doc_types"]
+        return [f"{self.url}/{claim_id}/{name}" for name in pages]
 
 
 class _Handler(BaseHTTPRequestHandler):

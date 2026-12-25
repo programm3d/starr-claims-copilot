@@ -45,6 +45,7 @@ We are building a claims copilot for a health insurer: documents in, a payable a
 - `approve` does not mean "zero deductions". Gold approves claims that lose up to 1.5% to non-payables.
 - `total_billed` is the **sum of the line items**, not the printed TOTAL (CLM008).
 - Rounding is **per line**, half up. Rounding only at the end is off by ₹1 (CLM010, CLM015).
+- Rules depend on the **admission date**: `rules-2026.1.yaml`, or `rules-2027.1.yaml` from 1 Jan 2027. Never edit a version that has decided claims; add a new one.
 - A `query` still returns a computed payable amount.
 - The same bill scanned twice inside one claim is normal, not fraud.
 - With reused bills, only the **later** claim is flagged. The first stays `approve` (CLM004, then CLM032).
@@ -69,7 +70,7 @@ Needs Docker only. No `make` (Windows)? Run the line on the right.
 | `make test` | `docker compose run --rm --build tools pytest` |
 | (no short form) | `docker compose run --rm --no-deps tools pytest -m pack` reads the whole claims pack, about 3 minutes. Run it after changing `extraction/` |
 | `make lint` | `docker compose run --rm --build --no-deps tools sh -c "ruff check . && ruff format --check . && mypy ."` and `docker compose build web` |
-| `make eval` | `docker compose run --rm --build --no-deps tools python ../reference/rules_reference.py` (T10 replaces this) |
+| `make eval` | `docker compose run --rm --build --no-deps tools sh -c "python ../reference/rules_reference.py && python -m tools.evals"` (T10 adds the other suites) |
 
 After changing dependencies in `backend/pyproject.toml`, regenerate both lock files in a Python 3.12 Linux container with the `uv pip compile` commands in their headers.
 

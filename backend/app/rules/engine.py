@@ -1,6 +1,6 @@
 """Payable amount, decision and a reason for every line. See docs/specs/ADJUDICATION.md.
 
-Pure and deterministic. All limits and conditions come from plans.yaml. Anything uncertain
+Pure and deterministic. All limits and conditions come from the rules file. Anything uncertain
 adds an Issue, which makes the decision `query`; an amount is still worked out.
 """
 
@@ -13,6 +13,7 @@ from app.domain.models import (
     Adjudication,
     Category,
     ClaimFacts,
+    ClaimType,
     Condition,
     Decision,
     FraudFlag,
@@ -27,6 +28,8 @@ from app.domain.money import money, rupees
 from app.rules.ruleset import Copay, Plan, Ruleset, WaitingPeriod
 
 ZERO, ONE = Decimal(0), Decimal(1)
+ROOM_DOUBTS = {"low_confidence_room"}
+"""Doubts found upstream that do not matter when room rent is not limited."""
 
 
 def add_months(day: date, months: int) -> date:
@@ -50,22 +53,26 @@ def adjudicate(
 ) -> Adjudication:
     """`issues` are doubts found upstream, such as low-confidence readings."""
     plan = ruleset.plans[policy.plan]
-    found = [*issues, *_input_issues(facts, policy, ruleset)]
+    kind, kind_reason = claim_type(facts, ruleset)
+    room_limits = kind in ruleset.room_rent.claim_types
+    found = [issue for issue in issues if room_limits or issue.code not in ROOM_DOUBTS]
+    found += _input_issues(facts, policy, ruleset, kind)
     billed = sum((line.amount for line in facts.lines), ZERO)
 
     waiting = _waiting_period(facts, policy, ruleset)
     before_cover = _before_cover(facts, policy)
+    refusal = ""
     if waiting or before_cover:
-        reason = (
+        refusal = (
             _waiting_reason(waiting, policy)
             if waiting
             else "Not payable: admitted before the policy started."
         )
         clauses = (waiting.clause,) if waiting else ()
-        rows = [_row(line, ZERO, clauses, reason) for line in facts.lines]
+        rows = [_row(line, ZERO, clauses, refusal) for line in facts.lines]
         adjustments: list[TraceRow] = []
     else:
-        rows, line_issues = _price_lines(facts, policy, plan, ruleset)
+        rows, line_issues = _price_lines(facts, policy, plan, ruleset, room_limits)
         steps, step_issues = _claim_steps(rows, facts, policy, plan, ruleset)
         adjustments = steps
         found += [*line_issues, *step_issues]
@@ -75,9 +82,16 @@ def adjudicate(
     if waiting:
         cited = {waiting.clause}
     cited |= {issue.clause for issue in found if issue.clause}
+    decision = _decide(payable, billed, ruleset.approve_ratio, bool(found or fraud_flags))
+    if decision is Decision.QUERY:
+        outcome = "An officer has to look at it before anything is paid."
+    else:
+        outcome = refusal or f"{money(Decimal(payable))} of {money(billed)} is payable."
     return Adjudication(
         ruleset_version=ruleset.ruleset_version,
-        decision=_decide(payable, billed, ruleset.approve_ratio, bool(found or fraud_flags)),
+        claim_type=kind,
+        decision=decision,
+        reason=f"{kind_reason} {outcome}",
         billed=billed,
         payable=payable,
         clauses=tuple(sorted(cited)),
@@ -86,6 +100,17 @@ def adjudicate(
         issues=tuple(found),
         fraud_flags=tuple(fraud_flags),
     )
+
+
+def claim_type(facts: ClaimFacts, ruleset: Ruleset) -> tuple[ClaimType, str]:
+    """With the reason, as a sentence."""
+    if ClaimType.DAYCARE in ruleset.claim_types:
+        if facts.says_day_care:
+            return ClaimType.DAYCARE, "Day-care claim: the discharge summary says so."
+        if facts.admitted and facts.admitted == facts.discharged:
+            why = "admission and discharge are on the same date"
+            return ClaimType.DAYCARE, f"Day-care claim: {why}."
+    return ClaimType.INPATIENT, "Inpatient claim."
 
 
 def _decide(payable: int, billed: Decimal, approve_ratio: Decimal, needs_officer: bool) -> Decision:
@@ -106,14 +131,14 @@ def _row(line: LineItem, payable: Decimal, clauses: Iterable[str], reason: str) 
     )
 
 
-def _input_issues(facts: ClaimFacts, policy: Policy, ruleset: Ruleset) -> list[Issue]:
+def _input_issues(
+    facts: ClaimFacts, policy: Policy, ruleset: Ruleset, kind: ClaimType
+) -> list[Issue]:
     found = []
 
     def add(code: str, message: str, clause: str | None = None) -> None:
         found.append(Issue(code=code, message=message, clause=clause))
 
-    if facts.claim_type not in ruleset.claim_types:
-        add("claim_type_unsupported", f"No rules for claim type '{facts.claim_type}'.")
     if not facts.lines:
         add("no_bill_lines", "No bill lines were read.")
     if any(line.amount < 0 for line in facts.lines):
@@ -125,7 +150,11 @@ def _input_issues(facts: ClaimFacts, policy: Policy, ruleset: Ruleset) -> list[I
     if facts.discharged is None:
         add("discharge_date_missing", "The discharge date was not found.")
     if facts.admitted and facts.discharged:
-        if facts.discharged == facts.admitted:
+        nights = (facts.discharged - facts.admitted).days
+        if kind is ClaimType.DAYCARE and nights > 1:
+            message = f"The discharge summary says day care, but the stay had {nights} nights."
+            add("day_care_long_stay", message)
+        if facts.discharged == facts.admitted and kind is ClaimType.INPATIENT:
             clause = ruleset.minimum_stay_clause
             message = f"The stay may be under 24 hours, so day care rules may apply ({clause})."
             add("short_stay", message, clause)
@@ -184,7 +213,7 @@ class _RoomShare:
 
 
 def _price_lines(
-    facts: ClaimFacts, policy: Policy, plan: Plan, ruleset: Ruleset
+    facts: ClaimFacts, policy: Policy, plan: Plan, ruleset: Ruleset, room_limits: bool
 ) -> tuple[list[TraceRow], list[Issue]]:
     issues: dict[str, Issue] = {}
 
@@ -192,7 +221,7 @@ def _price_lines(
         issues.setdefault(code, Issue(code=code, message=message))
 
     shares = []
-    for index, room in enumerate(facts.rooms):
+    for index, room in enumerate(facts.rooms if room_limits else ()):
         limit = plan.room_limits[room.room_type or RoomType.NORMAL].per_day(policy.sum_insured)
         rate = _room_rate(facts, index)
         if room.room_type is None and rate and rate > limit:
@@ -214,6 +243,9 @@ def _price_lines(
         elif line.category is Category.NON_PAYABLE:
             clause = ruleset.non_payable_clause
             rows.append(_row(line, ZERO, (clause,), f"Non-payable item ({clause})."))
+        elif depends_on_room and not room_limits:
+            reason = "Payable in full: room rent limits do not apply to day care."
+            rows.append(_row(line, line.amount, (), reason))
         elif depends_on_room:
             if line.room is not None and line.room < len(shares):
                 share = shares[line.room]
@@ -298,16 +330,20 @@ def _claim_steps(
             reason = f"Capped at {money(limit)} for {cap.condition.value} ({cap.clause})."
             move_to(limit, f"{cap.condition.value.capitalize()} limit", (cap.clause,), reason)
 
+    copays = []
     for copay in plan.copay:
         applies, issue = _copay_applies(copay, facts, policy)
         if issue:
             issues.append(issue)
-        if applies and exact > 0:
-            target = exact * (100 - copay.percent) / 100
-            reason = (
-                f"The patient pays {_percent(copay.percent)} of {money(exact)} ({copay.clause})."
-            )
-            move_to(target, "Co-pay", (copay.clause,), reason)
+        if applies:
+            copays.append(copay)
+    if copays and exact > 0:
+        total = sum((copay.percent for copay in copays), ZERO)
+        percent = min(total, ruleset.max_copay_percent)
+        target = exact * (100 - percent) / 100
+        clauses = tuple(copay.clause for copay in copays)
+        reason = _copay_reason(copays, percent, exact, limited=percent < total)
+        move_to(target, "Co-pay", clauses, reason)
 
     if exact > policy.sum_insured:
         clause = ruleset.sum_insured_clause
@@ -319,11 +355,19 @@ def _claim_steps(
     return steps, issues
 
 
+def _copay_reason(
+    copays: Sequence[Copay], percent: Decimal, base: Decimal, *, limited: bool
+) -> str:
+    pays = f"The patient pays {_percent(percent)} of {money(base)}"
+    if len(copays) == 1:
+        why = f" {copays[0].why}" if copays[0].why else ""
+        return f"{pays}{why} ({copays[0].clause})."
+    parts = [f"{_percent(c.percent)} {c.why} ({c.clause})" for c in copays]
+    most = f", limited to {_percent(percent)} in total" if limited else ""
+    return f"{pays}: {' plus '.join(parts)}{most}."
+
+
 def _copay_applies(copay: Copay, facts: ClaimFacts, policy: Policy) -> tuple[bool, Issue | None]:
-    if copay.claim_types is not None and facts.claim_type not in copay.claim_types:
-        return False, None
-    if copay.admitted_from and (facts.admitted is None or facts.admitted < copay.admitted_from):
-        return False, None
     if copay.min_age is not None:
         if policy.age is None:
             message = f"Age is unknown, so the co-pay in {copay.clause} was not decided."
@@ -332,7 +376,11 @@ def _copay_applies(copay: Copay, facts: ClaimFacts, policy: Policy) -> tuple[boo
             return False, None
     if copay.network is not None:
         if facts.network is None:
-            message = f"Network status is unknown, so the co-pay in {copay.clause} was not decided."
+            percent = _percent(copay.percent)
+            message = (
+                f"It is not known if the hospital is in the network. "
+                f"If it is not, a co-pay of {percent} applies ({copay.clause})."
+            )
             return False, Issue(code="network_unknown", message=message)
         if facts.network is not copay.network:
             return False, None

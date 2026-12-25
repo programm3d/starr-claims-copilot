@@ -15,7 +15,7 @@
 | D9 | An unmatched bill item counts as billed but pays 0 until an officer places it (T03, 23 Dec) | Overpaying is harder to undo than asking. The claim is a `query` either way |
 | D10 | An admission before the first policy start date is a `query` with payable 0, not a 3.1 reject (T03, 23 Dec) | The documents and the core contradict each other |
 | D11 | If a stay used several rooms and a charge cannot be split, use the lowest ratio and `query` (T03, 23 Dec) | Never overstates the amount shown |
-| D12 | When several co-pay rules apply, each is taken in turn on what is left (T03, 23 Dec) | Only one applies today. Check this against the change request |
+| D12 | When several co-pay rules apply, each is taken in turn on what is left (T03, 23 Dec) | Replaced by D49 |
 | D13 | A value that may be misread never raises a fraud flag; it adds an issue and the claim is still a `query` (T07, 23 Dec) | A false accusation is worse than a second look |
 | D14 | A missing bill number or printed total, or different stay dates on bill and summary, goes to an officer without a flag (T07, 23 Dec) | The check could not be done, which is not evidence of fraud |
 | D15 | Names match in any word order, with initials, or with a middle name missing (T07, 23 Dec) | These are common on real documents and are not mismatches |
@@ -51,6 +51,12 @@
 | D45 | An officer's decision on a test claim goes to the core only with `EVAL_AUTO_SUBMIT_TO_CORE=true`. No claim is ever sent without an officer (T12, 25 Dec) | The core has no undo, and an officer approves everything |
 | D46 | Only the officer who decided a claim, or an admin, can change the decision (T12, 25 Dec) | Two officers must not undo each other's work |
 | D47 | An override may not pay more than was billed, unless no bill could be read (T12, 25 Dec) | Stops typing mistakes. If the bill was misread, process it again or send it back |
+| D48 | Each version of the rules is a whole file, chosen by admission date (T14, 25 Dec) | An old claim gives the same result whenever it is worked out |
+| D49 | Co-pay percentages are added, then limited to 30%, as in the client's example. Replaces D12 (T14, 25 Dec) | Only one co-pay ever applied before, so no 2026 claim changes |
+| D50 | "Day care" in the summary makes it a day-care claim, as the client wrote, even if the stay passed midnight. With two or more nights an officer looks (T14, 25 Dec) | Under 24 hours can pass midnight once, not twice |
+| D51 | The 15% cites clause 1.2, and the reason says what it is for (T14, 25 Dec) | The policies have no clause for it, and we never make one up |
+| D52 | "Take it from the hospital" means what an officer last said about the hospital named on the bill (T14, 25 Dec) | We were given no list of network hospitals |
+| D53 | An unknown network sends a 2027 claim to an officer (T14, 25 Dec) | 15% must not be guessed |
 
 Add new rows here with the date and the task.
 
@@ -60,7 +66,6 @@ Ask the organisers if there is a channel. Until then use the default.
 
 | # | Question | Default | If wrong |
 |---|---|---|---|
-| Q1 | What does the change request say? | None. Needs the human | 12 points |
 | Q2 | When does a small deduction become `partial`? | payable/billed ≥ 0.95 is `approve`. Gold allows any cut-off from about 0.91 to 0.98 | Wrong decision on claims in the gap; amount unaffected |
 | Q3 | Payable amount for a waiting-period reject? | 0, citing only 3.1 or 3.2 | Rejects scored wrong |
 | Q4 | Fraud flag on a claim that would be rejected? | `query`, payable 0 | Rare |
@@ -83,4 +88,4 @@ Ask the organisers if there is a channel. Until then use the default.
 
 - **Kept out of the LLM**: amounts, limits, waiting periods, fraud flags, decisions. See D1.
 - **Trusting a number**: click any value to see it on the page; every line has a clause; the trace adds up on screen; two readings must agree; unsure means `query`; quotes are checked against the policy text.
-- **Change request**: fill in from CHANGE_REQUEST step 8.
+- **Change request**: see "How it was rolled out" in CHANGE_REQUEST.

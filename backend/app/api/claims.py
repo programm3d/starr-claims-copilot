@@ -6,17 +6,29 @@ from typing import Annotated, Any
 from uuid import UUID
 
 from fastapi import APIRouter, Depends, File, Form, HTTPException, Query, Response, UploadFile
-from pydantic import StringConstraints
+from pydantic import BaseModel, StringConstraints
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from app import workbench
 from app.api.sessions import Config, Db, Officer
 from app.audit.log import record, user
-from app.db.models import AuditEvent, Claim, ClaimSource, ClaimStatus, Page, Role, RunStatus
+from app.db.models import (
+    AuditEvent,
+    Claim,
+    ClaimSource,
+    ClaimStatus,
+    Hospital,
+    NetworkSource,
+    Page,
+    Role,
+    RunStatus,
+)
 from app.domain.models import Decision
 from app.extraction.files import MAX_FILE_BYTES, UnreadableFile, sniff
 from app.intake import StoredFile, process_again, receive_upload
+from app.jobs import decision as rules
+from app.jobs.facts import Facts
 from app.storage import Storage
 
 MAX_FILES = 40
@@ -178,6 +190,48 @@ def reprocess(claim_id: UUID, session: Tx, officer: Officer) -> None:
     if latest.status not in (RunStatus.READY, RunStatus.FAILED):
         raise HTTPException(409, "This claim is being processed already.")
     process_again(session, claim, latest, actor=user(officer.id))
+
+
+class NetworkIn(BaseModel):
+    network: bool
+
+
+@router.put("/claims/{claim_id}/network", status_code=204)
+def set_network(claim_id: UUID, body: NetworkIn, session: Tx, officer: Officer) -> None:
+    """Works the claim out again, and remembers the answer for later claims from this hospital."""
+    rules.one_at_a_time(session)  # before the claim is locked, in the same order as the worker
+    claim = locked_claim(session, claim_id)
+    if claim.status is not ClaimStatus.READY:
+        raise HTTPException(409, "This can only be set on a claim that waits for a decision.")
+    if claim.assigned_to not in (None, officer.id):
+        raise HTTPException(409, "Another officer has this claim.")
+    if claim.network_source is NetworkSource.REQUEST:
+        raise HTTPException(409, "The claim came with this information, so it cannot be changed.")
+    run = workbench.latest_run(session, claim)
+    if run.policy is None:
+        raise HTTPException(409, "This claim was never worked out. Use “Process again” first.")
+    facts = Facts.model_validate(run.facts or {})
+    before = {"network": claim.network}
+    claim.network, claim.network_source = body.network, NetworkSource.OFFICER
+    if key := rules.hospital_key(facts):
+        session.merge(
+            Hospital(
+                key=key,
+                name=facts.hospital,
+                network=body.network,
+                set_by=officer.id,
+                set_at=func.now(),
+            )
+        )
+    record(
+        session,
+        "claim.network_set",
+        actor=user(officer.id),
+        claim_id=claim.id,
+        before=before,
+        after={"network": body.network, "hospital": facts.hospital},
+    )
+    rules.decide(session, run_id=run.id)
 
 
 @router.get("/pages/{page_id}/image")

@@ -1,6 +1,7 @@
 """What the officer's screens show, read from the database. Amounts go out as text, never float."""
 
 from collections.abc import Iterable
+from datetime import date
 from decimal import Decimal
 from typing import Any
 from uuid import UUID
@@ -18,6 +19,7 @@ from app.db.models import (
     Document,
     ExtractedField,
     FindingRow,
+    NetworkSource,
     OfficerDecision,
     Page,
     Role,
@@ -25,9 +27,10 @@ from app.db.models import (
     SubmissionState,
     User,
 )
-from app.domain.models import Decision, FraudFlag, TraceRow
+from app.domain.models import ClaimType, Decision, FraudFlag, TraceRow
+from app.jobs.decision import rules_for
 from app.rules.clauses import clause
-from app.rules.ruleset import current_ruleset
+from app.rules.ruleset import latest_ruleset
 from app.settings import Settings
 
 PAGE_SIZE = 50
@@ -157,8 +160,14 @@ def _summary(claim: Claim, holder: str | None) -> dict[str, Any]:
     }
 
 
+def claim_type(made: AdjudicationRow) -> str:
+    """Recommendations from before there were other types do not name one."""
+    return str(made.trace.get("claim_type", ClaimType.INPATIENT.value))
+
+
 def _totals(made: AdjudicationRow) -> dict[str, Any]:
     return {
+        "claim_type": claim_type(made),
         "decision": made.decision.value,
         "billed": str(made.billed),
         "payable": str(made.payable),
@@ -211,6 +220,19 @@ def latest_submission(session: Session, claim: Claim) -> CoreSubmission | None:
     ).first()
 
 
+def rules_changed(session: Session, claim: Claim, run: Run, made: AdjudicationRow) -> bool:
+    """The recommendation is older than the rules for its admission date."""
+    admitted = session.scalar(
+        select(ExtractedField.value).where(
+            ExtractedField.run_id == run.id,
+            ExtractedField.name == "admission_date",
+            ExtractedField.chosen,
+        )
+    )
+    now = rules_for(date.fromisoformat(admitted) if admitted else None, claim.received_at)
+    return made.ruleset_version != now.ruleset_version
+
+
 def goes_to_core(claim: Claim, settings: Settings) -> bool:
     """Decisions on test claims stay here unless the setting says otherwise."""
     return claim.source is not ClaimSource.EVAL or settings.eval_auto_submit_to_core
@@ -229,6 +251,10 @@ def case(session: Session, claim: Claim, viewer: User) -> dict[str, Any]:
         "mine": claim.assigned_to == viewer.id,
         "version": claim.version,
         "network": claim.network,
+        "network_source": claim.network_source.value if claim.network_source else None,
+        "can_set_network": claim.status is ClaimStatus.READY
+        and claim.network_source is not NetworkSource.REQUEST
+        and claim.assigned_to in (None, viewer.id),
         "run": {
             "number": run.number,
             "status": run.status.value,
@@ -397,6 +423,7 @@ def _recommendation(session: Session, run: Run, made: AdjudicationRow) -> dict[s
         cited |= set(FRAUD_CLAUSES)
     return _totals(made) | {
         "ruleset_version": made.ruleset_version,
+        "reason": made.trace.get("reason"),
         "clauses": _clause_texts(plan, cited),
         "lines": shown,
         "steps": running_total(made.billed, made.payable, lines, adjustments),
@@ -405,7 +432,7 @@ def _recommendation(session: Session, run: Run, made: AdjudicationRow) -> dict[s
 
 def _clause_texts(plan: str | None, numbers: Iterable[str]) -> dict[str, str]:
     """As worded in this member's own policy."""
-    if plan not in current_ruleset().plans:
+    if plan not in latest_ruleset().plans:
         return {}
     return {number: clause(plan, number).text for number in sorted(numbers)}
 

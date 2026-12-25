@@ -2,6 +2,7 @@
 
 export type Decision = "approve" | "partial" | "reject" | "query";
 export type ClaimStatus = "queued" | "processing" | "ready" | "failed" | "decided";
+export type ClaimType = "inpatient" | "daycare";
 export type Confidence = "high" | "medium" | "low";
 export type Box = [left: number, top: number, right: number, bottom: number];
 
@@ -12,6 +13,7 @@ export interface Me {
 }
 
 export interface Totals {
+  claim_type: ClaimType;
   decision: Decision;
   billed: string;
   payable: string;
@@ -179,6 +181,9 @@ export interface Case extends ClaimSummary {
   version: number;
   sends_to_core: boolean;
   network: boolean | null;
+  /** Who said it: it came with the claim, is known of the hospital, or an officer set it. */
+  network_source: "request" | "hospital" | "officer" | null;
+  can_set_network: boolean;
   run: { number: number; status: string; step: string | null; error: string | null };
   policy: Policy | null;
   pages: PageInfo[];
@@ -187,6 +192,8 @@ export interface Case extends ClaimSummary {
   recommendation:
     | (Totals & {
         ruleset_version: string;
+        /** Null for recommendations made before reasons were kept. */
+        reason: string | null;
         clauses: Record<string, string>;
         lines: Line[];
         steps: Step[];

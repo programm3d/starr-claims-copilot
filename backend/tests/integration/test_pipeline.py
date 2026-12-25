@@ -159,9 +159,10 @@ def test_the_frozen_contract(stack: Stack) -> None:
     assert set(answer) == {"status", "result"}
     result = answer["result"]
     assert set(result) == {
-        "decision", "payable_amount", "fields", "fraud_flags", "policy_clauses", "lines"
+        "decision", "payable_amount", "claim_type", "fields", "fraud_flags", "policy_clauses",
+        "lines",
     }  # fmt: skip
-    assert result["decision"] == "partial"
+    assert (result["decision"], result["claim_type"]) == ("partial", "inpatient")
     assert (type(result["payable_amount"]), result["payable_amount"]) == (int, 44145)
     assert set(result["fields"]) == FIELDS
     assert type(result["fields"]["total_billed"]) is int
