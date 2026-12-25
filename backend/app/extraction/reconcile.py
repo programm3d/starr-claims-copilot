@@ -207,7 +207,7 @@ def reconcile(
             v.model_copy(update={"name": OUTPUT_NAMES.get(v.name, v.name)}) for v in values
         ),
         bills=bills,
-        readings=tuple(r for p in pages if (r := p.reading())),
+        readings=tuple(r for p in pages if (r := p.reading(known))),
         bill_readings=tuple(_bill_reading(b, bill_pages) for b in bills),
         lab_dates=tuple(
             p.values["collected"].value
@@ -374,7 +374,8 @@ class _Page:
                 method=method,
             )
 
-    def reading(self) -> Reading | None:
+    def reading(self, known: dict[str, Counter[Any]]) -> Reading | None:
+        """A value that only the LLM read, on this page alone, is no ground for an accusation."""
         sources = {
             DocType.BILL: Source.BILL,
             DocType.DISCHARGE: Source.DISCHARGE,
@@ -383,7 +384,12 @@ class _Page:
         if self.doc_type not in sources:
             return None
         got = {name: v.value for name, v in self.values.items()}
-        low = {name for name, v in self.values.items() if v.confidence is Confidence.LOW}
+        low = {
+            name
+            for name, v in self.values.items()
+            if v.confidence is Confidence.LOW
+            or (v.method == "llm" and known[name][_key(v.value)] < 2)
+        }
         born = got.get("birth_date")
         return Reading(
             source=sources[self.doc_type],
@@ -611,10 +617,10 @@ def _best(values: Iterable[Value | None]) -> Value | None:
 
 def _printed_elsewhere(pages: list[_Page]) -> dict[str, Counter[Any]]:
     """On how many pages each value was read. Handwriting supports nothing."""
-    seen: dict[str, Counter[Any]] = {name: Counter() for name in REPEATED}
+    seen: dict[str, Counter[Any]] = {name: Counter() for name in PARSERS}
     for page in pages:
         if page.doc_type is not DocType.PRESCRIPTION:
-            for name, value in {(n, _key(v)) for n, v in page.parsed() if n in REPEATED}:
+            for name, value in {(n, _key(v)) for n, v in page.parsed()}:
                 seen[name][value] += 1
     return seen
 

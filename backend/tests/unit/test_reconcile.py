@@ -297,6 +297,27 @@ def test_the_llm_cannot_correct_a_date_that_ocr_reads_twice() -> None:
     assert (str(kept.value), kept.confidence) == ("2026-11-27", Confidence.LOW)
 
 
+@pytest.mark.parametrize(
+    ("name", "text"), [("age", "31 / F"), ("admitted", "2026-11-29"), ("name", "Rekha Rao")]
+)
+def test_what_only_the_llm_read_on_one_page_is_a_doubt_not_an_accusation(
+    name: str, text: str
+) -> None:
+    ocr = ocr_with(SUMMARY, lambda p: edit(p, **{name: None}))
+    llm = llm_with(SUMMARY, lambda p: edit(p, **{name: text}))
+    fraud, result = decide(CLAIM, extracted(CLAIM, ocr, llm))
+    assert fraud.flags == ()
+    assert result.decision is Decision.QUERY
+
+
+def test_impossible_dates_that_only_the_llm_read_on_two_pages_are_flagged() -> None:
+    claim = "CLM016"
+    dates = {"admitted": None, "discharged": None}
+    ocr = tuple(edit(p, **dates) for p in ocr_readings(claim))
+    fraud, _ = decide(claim, extracted(claim, ocr, llm_readings(claim)))
+    assert fraud.flags == (FraudFlag.IMPOSSIBLE_DATES,)
+
+
 def test_handwriting_supports_neither_reading() -> None:
     script = page_of(CLAIM, "rx")
     ocr = tuple(
