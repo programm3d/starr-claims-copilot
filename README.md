@@ -91,7 +91,7 @@ docker compose exec api python -m app.users officer1 "First Officer"
 | G1 Evals | `make eval` measures the rules on gold and on the change request cases, and writes a report to [evals/reports](evals/reports). The other suites are not built |
 | G2 Audit trail | Append-only log built and tested; records every processing step, officers' views and decisions with before and after, and what the core answered. Shown per claim, with a JSON download |
 | Docker Compose install (bonus) | One script sets up a server with HTTPS, backups and restart. Runs on a server in Mumbai and came back by itself after a reboot |
-| Live link | https://insurance-ocr-pushan.duckdns.org. Reads with OCR alone for now. No real claim has been sent to it yet |
+| Live link | https://insurance-ocr-pushan.duckdns.org. Reads with OCR alone for now. All 20 gold claims sent to its test hook on 25 Dec matched gold in every field, amount, decision and clause. Sent all at once, they were ready after 165 to 185 seconds |
 
 ## Change request, before and after
 
