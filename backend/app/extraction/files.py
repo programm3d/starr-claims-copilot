@@ -84,6 +84,13 @@ def _photo(data: bytes) -> Image:
     return np.array(upright, dtype=np.uint8)
 
 
+def to_jpeg(image: Image) -> bytes:
+    """For the officer's screen. A scan is ten times smaller this way than as PNG."""
+    out = io.BytesIO()
+    Pillow.fromarray(image).save(out, "JPEG", quality=85)
+    return out.getvalue()
+
+
 def to_png(image: Image) -> bytes:
     out = io.BytesIO()
     Pillow.fromarray(image).save(out, "PNG")

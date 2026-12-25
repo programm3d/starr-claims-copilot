@@ -2,7 +2,7 @@
 
 Reads scanned hospital claims, works out the payable amount with a policy clause on every line, flags fraud, and lets an officer approve before the decision goes to the insurer's SOAP core.
 
-**Status: early build.** The specs, rules reference and test fixtures exist. The API, worker, database and web shell run locally, but no claim can be processed yet and nothing is deployed.
+**Status: early build.** The specs, rules reference and test fixtures exist. The API, worker, database and web shell run locally, and claims sent to the test hook are processed to a recommendation. There is no officer screen yet and nothing is deployed.
 
 - Design: [ARCHITECTURE.md](ARCHITECTURE.md)
 - Discovery and rollout plan: [docs/DISCOVERY_AND_ROLLOUT.md](docs/DISCOVERY_AND_ROLLOUT.md)
@@ -49,9 +49,9 @@ None yet. Officer accounts arrive with the workbench.
 | Requirement | Status |
 |---|---|
 | M1 Discovery, architecture, rollout | Draft |
-| M2 Ingestion and extraction | Job queue with retries and crash recovery built and tested. Pages are read and sorted locally (286 of 286 correct); fields and bill lines are picked out by OCR with their position, and compared with an LLM reading when one is available. OCR alone gives the expected result on all 60 pack claims, which were also used to build it. On made-up layouts it had not seen, it read 24 of 36 claims fully and sent the other 12 to an officer, none wrong. The LLM reading works with two providers, tested only against stand-ins, not a live model. Not connected to the job queue yet |
-| M3 Adjudication | Rules engine built and tested on values read from the documents, not connected to the job queue yet. 20/20 on gold, which is also the set the rules were derived from. LLM clause explanations not started |
-| M4 Fraud signals | Checks built and tested on values read from the documents, not connected to the job queue yet. All 7 suspicious pack claims flagged, no false alarms on the other 53; gold confirms 2 of the 7 |
+| M2 Ingestion and extraction | Job queue with retries and crash recovery built and tested. Pages are read and sorted locally (286 of 286 correct); fields and bill lines are picked out by OCR with their position, and compared with an LLM reading when one is available. OCR alone gives the expected result on all 60 pack claims, which were also used to build it. On made-up layouts it had not seen, it read 24 of 36 claims fully and sent the other 12 to an officer, none wrong. The LLM reading works with two providers; one has been tried live on 50 made-up or synthetic claims. Runs as part of the claim pipeline |
+| M3 Adjudication | Rules engine built and runs in the claim pipeline. 20/20 on gold, which is also the set the rules were derived from. LLM clause explanations not started |
+| M4 Fraud signals | Checks built and run in the claim pipeline. All 7 suspicious pack claims flagged, no false alarms on the other 53; gold confirms 2 of the 7 |
 | M5 Officer workbench | Spec only |
 | M6 SOAP core adapter | Shared session, retries, submitting once and in order, and reconciling are built and tested against a fake core. Only login and policy lookup have been seen working on the real core; the reply formats for submitting and status are assumed from its published contract. No officer screen sends decisions yet |
 | M7 Change request | Waiting for the text |

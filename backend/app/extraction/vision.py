@@ -2,6 +2,7 @@
 
 import io
 from collections.abc import Sequence
+from concurrent.futures import ThreadPoolExecutor
 from functools import lru_cache
 from pathlib import Path
 from typing import Any
@@ -19,6 +20,7 @@ from app.llm.base import LabelledImage, Llm, LlmError, Reply
 PROMPT_VERSION = "extract_v1"
 MAX_SIDE = 1600
 PAGES_PER_CALL = 5  # Sarvam takes 10 MB per request
+CALLS_AT_ONCE = 4
 
 
 class _Line(BaseModel):
@@ -55,12 +57,14 @@ def read(
     llm: Llm, pages: Sequence[tuple[str, Image, int, float]]
 ) -> tuple[dict[str, PageReading], list[Reply]]:
     """`pages` holds page ID, image, quarter turns and tilt. Returns readings by page ID."""
-    readings: dict[str, PageReading] = {}
-    replies = []
+    batches = []
     for start in range(0, len(pages), PAGES_PER_CALL):
         # Short labels: the model does not see our IDs, and cannot return one it was not given.
-        batch = {f"P{n}": page for n, page in enumerate(pages[start : start + PAGES_PER_CALL], 1)}
-        reply = llm.ask(
+        some = pages[start : start + PAGES_PER_CALL]
+        batches.append({f"P{n}": page for n, page in enumerate(some, 1)})
+
+    def ask(batch: dict[str, tuple[str, Image, int, float]]) -> Reply:
+        return llm.ask(
             system=system_prompt(),
             prompt=f"Copy the values from these {len(batch)} pages.",
             schema=schema(),
@@ -69,7 +73,11 @@ def read(
                 for label, (_, image, turns, tilt) in batch.items()
             ),
         )
-        replies.append(reply)
+
+    with ThreadPoolExecutor(CALLS_AT_ONCE) as pool:
+        replies = list(pool.map(ask, batches))
+    readings: dict[str, PageReading] = {}
+    for batch, reply in zip(batches, replies, strict=True):
         for entry in _entries(reply.data):
             if entry.get("page") in batch:
                 page_id = batch[entry["page"]][0]

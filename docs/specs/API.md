@@ -47,11 +47,13 @@ Use status 200: the brief names no code, and 200 suits the most clients. Downloa
 
 ### Behaviour
 
-- Same `claim_id` and same body sent again: return the existing status URL.
+- The status URL names the run, so an old URL keeps showing its own result.
+- Same `claim_id` and same body sent again: return the existing status URL. If that run `failed`, start a new one.
+- At most 40 files; more, or a missing field, gets 422.
 - Same `claim_id` with different files: start a new run, keep the first `received_at`, and make the new run current. A reviewer may reuse IDs.
 - One unreachable file out of several: retry, then continue with the rest and add a finding.
 - `network` is stored and shown. No clause in the three policies uses it. The change request might.
-- Eval claims appear in the workbench tagged `eval`. They are not sent to the core unless `EVAL_AUTO_SUBMIT_TO_CORE=true`.
+- Eval claims appear in the workbench tagged `eval`. They are not sent to the core unless `EVAL_AUTO_SUBMIT_TO_CORE=true` (not built yet: the setting does nothing).
 
 Contract tests must check the exact key names and types.
 

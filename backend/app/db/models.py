@@ -189,6 +189,12 @@ class Run(Base):
     )
     step: Mapped[str | None]
     error: Mapped[str | None]
+    problems: Mapped[list[Any]] = mapped_column(server_default="[]")
+    """What went wrong on the way, such as a file that could not be downloaded."""
+    facts: Mapped[dict[str, Any] | None]
+    """What the documents say, as input for the fraud checks and the rules."""
+    policy: Mapped[dict[str, Any] | None]
+    """The policy as used for this run, and where it came from."""
     created_at: Mapped[datetime] = created()
     ready_at: Mapped[datetime | None]
 
@@ -218,6 +224,9 @@ class Page(Base):
     height: Mapped[int]
     image_key: Mapped[str]
     ocr_words: Mapped[list[Any] | None]
+    """Text, box, confidence and line number of each word."""
+    quarter_turns: Mapped[int] = mapped_column(server_default="0")
+    tilt: Mapped[float] = mapped_column(server_default="0")
 
 
 class ExtractedField(Base):

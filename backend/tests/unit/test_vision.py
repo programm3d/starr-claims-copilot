@@ -68,7 +68,7 @@ def test_unknown_and_repeated_pages_are_ignored() -> None:
 def test_long_claims_take_several_calls() -> None:
     llm = Scripted(*[{"pages": [entry("P1")]}] * 3)
     found, replies = vision.read(llm, [(str(n), PAGE, 0, 0.0) for n in range(12)])
-    assert [len(call) for call in llm.calls] == [5, 5, 2]
+    assert sorted(len(call) for call in llm.calls) == [2, 5, 5]
     assert found.keys() == {"0", "5", "10"}
     assert len(replies) == 3
 

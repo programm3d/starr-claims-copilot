@@ -4,6 +4,7 @@ Newest first. For rule changes give the ruleset version, effective date, who ask
 
 ## Unreleased
 
+- Claims are processed from files to a recommendation, and the test hook `POST /api/eval/claims` is live when switched on. Downloads from private addresses are blocked. Without the core, a claim ends as `query`.
 - A name, date or age that only the LLM read, on one page, no longer raises a fraud flag. An officer looks instead.
 - With the LLM, a total in unknown wording is no longer taken for a charge, and a room type, rate and days printed apart are put together if they give the printed rent.
 - Pages are straightened before the LLM reads them, which stops it copying amounts one row off. It gets 40 seconds to answer, then OCR goes on alone.

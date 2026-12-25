@@ -21,7 +21,7 @@ flowchart LR
   UI -->|approve or override| DB
 ```
 
-One claim moves through named steps: `download → classify → extract → policy_lookup → fraud → adjudicate → explain → ready`. After an officer decides: `submit → reconcile`. Every step is a retryable job that stores its result, duration and cost, which gives progress and per-step latency for free.
+One claim moves through named steps: `download → classify → extract → policy_lookup → decide → ready`. `decide` runs the fraud checks and the rules in one transaction. If an earlier claim with the same bill is read late, `recheck` decides the later one again. After an officer decides: `submit → reconcile`. Every step is a retryable job that stores its result, duration and cost, which gives progress and per-step latency for free.
 
 ## Stack
 
@@ -80,9 +80,9 @@ Defined in `backend/app/db/models.py`. Everything read from documents belongs to
 |---|---|
 | `users` | id, username (unique), display_name, role (`officer`, `admin`), password_hash |
 | `claims` | id, external_id (unique), policy_number, claim_type, source (`upload`, `eval`, `seed`), network, status, received_at, ready_at, decided_at, assigned_to, version |
-| `runs` | id, claim_id, number (highest is current), request_hash, file_urls, status, step, error, ready_at |
+| `runs` | id, claim_id, number (highest is current), request_hash, file_urls, status, step, error, problems (json: bad files, services down), facts (json: what the documents say), policy (json: as used, and its source), ready_at |
 | `documents` | id, run_id, position, sha256, storage_key, original_name, mime |
-| `pages` | id, document_id, page_no, doc_type, width, height, image_key, ocr_words (json) |
+| `pages` | id, document_id, page_no, doc_type, width, height, image_key, ocr_words (json), quarter_turns, tilt |
 | `fields` | id, run_id, name, value, raw_text, page_id, bbox, confidence, method, chosen (one per name) |
 | `line_items` | id, run_id, position, page_id, bbox, description, category, amount, confidence |
 | `policies` | policy_number, plan, member_name, age, date_of_birth, sum_insured, first_start_date, fetched_at |
@@ -99,10 +99,10 @@ Defined in `backend/app/db/models.py`. Everything read from documents belongs to
 
 ## Failure handling
 
-- A job that raises is retried with backoff (at most 5 tries), then the claim gets a finding and becomes `query`, or `failed` only if there is nothing to read.
+- A job that raises is retried with backoff (3 tries for the claim steps, 5 for the core), then the claim gets a finding and becomes `query`, or `failed` only if there is nothing to read.
 - A worker holds a job through a 30-second lease that it keeps renewing. If it crashes, the job is picked up again when the lease ends. If it was only slow, its old lease is refused and its results are dropped. Steps must be safe to run twice.
 - LLM down: carry on with OCR only. If required fields are missing, the decision is `query`.
-- Core down: keep retrying the lookup up to `POLICY_LOOKUP_DEADLINE` (default 90 s for eval claims, 30 min otherwise). Then use the ID card for plan and sum insured, add the finding `policy_unverified`, and return `query`, because waiting periods cannot be checked.
+- Core down: keep retrying the lookup for 90 s. Then use an older copy of the member record, or else the ID card for plan and sum insured, add the issue `policy_unverified`, and return `query`. With only the ID card, waiting periods cannot be checked.
 
 ## Data residency
 
@@ -130,7 +130,7 @@ If neither provider works: `LLM_PROVIDER=none` (OCR only). Google lists Gemini F
 
 ## Calling the LLM
 
-- Sarvam: plain HTTPS to `/v2/chat/completions` with a strict JSON schema. One retry when busy, none after a 60-second timeout. A request may be 10 MB at most, so five pages go in one call.
+- Sarvam: plain HTTPS to `/v2/chat/completions` with a strict JSON schema. One retry when busy, none after a 40-second timeout. A request may be 10 MB at most, so five pages go in one call.
 - Bedrock: `boto3`, client `bedrock-runtime` in `ap-south-1`, Converse API. This keeps the code independent of the model vendor. Check the AWS docs before writing calls.
 - Ask for JSON that follows a schema, with `outputConfig.textFormat` in Converse. A new schema can take up to about 90 seconds on first use. Do not send `temperature` or `topP`; some models reject them.
 - Check `stopReason` before reading content. Validate with Pydantic anyway.
@@ -140,7 +140,7 @@ If neither provider works: `LLM_PROVIDER=none` (OCR only). Google lists Gemini F
 
 ## Security
 
-- The test hook must be open, so guard its downloads: `http`/`https` only, resolve the host and block private, loopback, link-local and metadata addresses (re-check on redirect), 25 MB per file, 20 files, PDF/JPEG/PNG by content, 30 s timeout. Allow localhost only when `APP_ENV=test`.
+- The test hook must be open, so guard its downloads: `http`/`https` only, resolve the host and block private, loopback, link-local and metadata addresses (re-check on redirect), 25 MB per file, 40 files, 100 pages per claim, PDF/JPEG/PNG by content, 30 s timeout. The connection goes to the address that was checked, so a second DNS answer cannot lead elsewhere. Allow localhost only when `APP_ENV=test`.
 - The workbench needs a login: seeded officer accounts, `httpOnly` cookie, passwords printed once by the seed command. Roles: officer, admin.
 - Uploaded files are served only to signed-in users, with `nosniff`. Render page images, never the raw PDF.
 - XML: escape every value going out; parse with `defusedxml`.

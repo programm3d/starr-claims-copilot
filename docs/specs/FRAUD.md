@@ -20,7 +20,8 @@ The brief's list ends in `...`, so other codes are allowed, but do not send any:
 **Duplicate bills**
 - Normalise: uppercase, remove spaces, unify `/`.
 - Ignore repeats inside the same claim, and the same claim ID sent again. Keep the first `received_at` on a resend.
-- Index the bill in the same transaction that creates the finding, and take an advisory lock on the bill number, so two claims at once cannot both look first.
+- Index the bill in the same transaction that creates the finding, and take one advisory lock for the whole index, so two claims at once cannot both look first. The step takes about 10 ms, so a lock per bill number is not needed.
+- If the later claim is decided first, decide it again once the earlier one is indexed. If an officer has already decided it, only add the finding.
 - The hidden set may reuse a bill from the pack, so seed the 60 pack claims into the index on deployment (`SEED_PACK=true`), in claim order and with an old `received_at`.
 - Same policy, dates and total under a different bill number is an `info` finding for the officer, not a flag.
 
