@@ -34,6 +34,11 @@ export const STEPS: [name: string, label: string][] = [
   ["decide", "Work out amount"],
 ];
 
+export const stepName = (id: string) =>
+  ({ "core.submit": "Send to core", recheck: "Check again for a duplicate" })[id] ??
+  STEPS.find(([name]) => name === id)?.[1] ??
+  id;
+
 export function progress(row: Pick<QueueRow, "status" | "step">): string {
   if (row.status === "processing") {
     const at = STEPS.findIndex(([name]) => name === row.step);

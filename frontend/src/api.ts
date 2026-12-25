@@ -34,6 +34,77 @@ export interface QueueRow extends ClaimSummary {
   step: string | null;
   recommendation: Totals | null;
   core: string | null;
+  /** What the officer decided, once the claim is decided. */
+  final: Outcome | null;
+}
+
+export interface Outcome {
+  action: "approve" | "override";
+  decision: Decision;
+  payable: string;
+}
+
+export interface OfficerDecision extends Outcome {
+  reason: string | null;
+  line_changes: { line: number; label: string; billed: string; before: string; after: string }[];
+  officer: string;
+  at: string;
+  run: number;
+  can_change: boolean;
+}
+
+export interface AuditEvent {
+  id: number;
+  at: string;
+  actor: string;
+  action: string;
+  before: Record<string, unknown> | null;
+  after: Record<string, unknown> | null;
+  ruleset_version: string | null;
+  model_id: string | null;
+  prompt_version: string | null;
+}
+
+export interface AuditTrail {
+  claim_id: string;
+  events: AuditEvent[];
+}
+
+interface Spread {
+  median: number | null;
+  p90: number | null;
+}
+
+export interface Metrics {
+  received: number;
+  decided: number;
+  turnaround_seconds: Spread;
+  ready_seconds: Spread;
+  accepted_share: number | null;
+  overrides: { from: Decision; to: Decision; count: number }[];
+  flags: { paid: number; rejected: number; query: number };
+  steps: {
+    step: string;
+    count: number;
+    failed: number;
+    median_ms: number | null;
+    p90_ms: number | null;
+  }[];
+  waiting_jobs: number;
+  oldest_waiting_seconds: number;
+  cost_inr_per_claim: string | null;
+}
+
+export interface Override {
+  id: string;
+  claim_id: string;
+  source: ClaimSummary["source"];
+  at: string;
+  officer: string;
+  recommended: Pick<Outcome, "decision" | "payable">;
+  final: Pick<Outcome, "decision" | "payable">;
+  lines_changed: number;
+  reason: string;
 }
 
 export interface Queue {
@@ -105,6 +176,8 @@ export interface Policy {
 
 export interface Case extends ClaimSummary {
   mine: boolean;
+  version: number;
+  sends_to_core: boolean;
   network: boolean | null;
   run: { number: number; status: string; step: string | null; error: string | null };
   policy: Policy | null;
@@ -119,7 +192,13 @@ export interface Case extends ClaimSummary {
         steps: Step[];
       })
     | null;
-  core: { state: string; error: string | null } | null;
+  decision: OfficerDecision | null;
+  core: {
+    state: string;
+    error: string | null;
+    reference_number: string | null;
+    can_retry: boolean;
+  } | null;
 }
 
 export class ApiError extends Error {

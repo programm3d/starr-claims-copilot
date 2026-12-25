@@ -4,9 +4,11 @@ Newest first. For rule changes give the ruleset version, effective date, who ask
 
 ## Unreleased
 
+- Officers can accept a recommendation, override it with a reason, or send the claim back. The decision goes to the core once, with a button to send it again after a failure. Test claims are not sent.
+- Audit trail for each claim, with a JSON download, and a metrics page with turnaround, step times, cost and all overrides.
 - Deployment on one server with one script: HTTPS, daily database dumps, restart after a reboot, and a check to run from outside.
 - Bills of the claims pack count as already used, so a new claim with one of them is flagged. `SEED_PACK=false` turns this off.
-- Officer workbench: login, queue with filters, claim view where each value and bill line opens its place on the scan, clause texts, the steps from billed to payable, upload, and processing again. Decisions follow.
+- Officer workbench: login, queue with filters, claim view where each value and bill line opens its place on the scan, clause texts, the steps from billed to payable, upload, and processing again.
 - Claims are processed from files to a recommendation, and the test hook `POST /api/eval/claims` is live when switched on. Downloads from private addresses are blocked. Without the core, a claim ends as `query`.
 - A name, date or age that only the LLM read, on one page, no longer raises a fraud flag. An officer looks instead.
 - With the LLM, a total in unknown wording is no longer taken for a charge, and a room type, rate and days printed apart are put together if they give the printed rent.

@@ -17,7 +17,9 @@ Two panes. Left: the page image, with thumbnails labelled by type. Right: the ca
 - **Findings**: what is wrong, with links to both places. For a duplicate, link to the other claim.
 - **Actions**: Accept recommendation, Override, Send back (query).
 
-Override: choose a decision, edit line amounts or the total, and give a reason. The form shows the difference from the recommendation. A flagged claim needs a reason even to accept a payment.
+Override: choose a decision, edit line amounts or the total, and give a reason. The form shows the difference from the recommendation. A flagged claim needs a reason even to accept a payment. Changed lines move the total by the same amount; co-pay and limits are not worked out again, and the form says so. The recommendation stays on screen next to the decision.
+
+Every decision is confirmed in a dialog, since the core has no undo. The officer who decided, or an admin, can change it later with a reason.
 
 Order on the right: findings, the five main fields, lines, how we got here, policy, other details.
 
@@ -33,10 +35,10 @@ A timeline per claim: received, each step with version and duration, recommendat
 
 - Turnaround from received to decided: median and 90th percentile, against the 4-day baseline.
 - Processing time by step, queue depth and oldest item.
-- Share accepted without change, override rate by reason, flags confirmed or dismissed.
+- Share accepted without change, overrides by kind of change (such as query to approve), and flagged claims rejected, queried or paid. Reasons are free text, listed one by one.
 - Rupee cost per claim.
 
-Label eval and seeded claims and leave them out by default, or the turnaround numbers mean nothing.
+Turnaround starts when the files first arrived. Label eval and seeded claims and leave them out by default, or the turnaround numbers mean nothing.
 
 ## Officer chat (bonus)
 

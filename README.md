@@ -2,7 +2,7 @@
 
 Reads scanned hospital claims, works out the payable amount with a policy clause on every line, flags fraud, and lets an officer approve before the decision goes to the insurer's SOAP core.
 
-**Status: early build.** The specs, rules reference and test fixtures exist. The API, worker, database and web shell run locally, and claims sent to the test hook are processed to a recommendation. Officers can sign in, work through the queue and check every value against the scan, but cannot decide a claim yet. Nothing is deployed.
+**Status: early build.** The specs, rules reference and test fixtures exist. The API, worker, database and web shell run locally, and claims sent to the test hook are processed to a recommendation. Officers can sign in, work through the queue, check every value against the scan, and accept, override or send back each claim. It runs on one server in Mumbai: https://insurance-ocr-pushan.duckdns.org
 
 - Design: [ARCHITECTURE.md](ARCHITECTURE.md)
 - Discovery and rollout plan: [docs/DISCOVERY_AND_ROLLOUT.md](docs/DISCOVERY_AND_ROLLOUT.md)
@@ -85,13 +85,13 @@ docker compose exec api python -m app.users officer1 "First Officer"
 | M2 Ingestion and extraction | Job queue with retries and crash recovery built and tested. Pages are read and sorted locally (286 of 286 correct); fields and bill lines are picked out by OCR with their position, and compared with an LLM reading when one is available. OCR alone gives the expected result on all 60 pack claims, which were also used to build it. On made-up layouts it had not seen, it read 24 of 36 claims fully and sent the other 12 to an officer, none wrong. The LLM reading works with two providers; one has been tried live on 50 made-up or synthetic claims. Runs as part of the claim pipeline |
 | M3 Adjudication | Rules engine built and runs in the claim pipeline. 20/20 on gold, which is also the set the rules were derived from. LLM clause explanations not started |
 | M4 Fraud signals | Checks built and run in the claim pipeline. All 7 suspicious pack claims flagged, no false alarms on the other 53; gold confirms 2 of the 7 |
-| M5 Officer workbench | Login, queue, claim view with source highlights, clause texts, upload and processing again built and checked in a browser. Accept, override and the audit view not started |
-| M6 SOAP core adapter | Shared session, retries, submitting once and in order, and reconciling are built and tested against a fake core. Only login and policy lookup have been seen working on the real core; the reply formats for submitting and status are assumed from its published contract. No officer screen sends decisions yet |
+| M5 Officer workbench | Login, queue, claim view with source highlights, clause texts, upload and processing again built and checked in a browser. Accept, override with a reason, send back, audit trail and metrics built and tested with a fake core |
+| M6 SOAP core adapter | Shared session, retries, submitting once and in order, and reconciling are built and tested against a fake core. Only login and policy lookup have been seen working on the real core; the reply formats for submitting and status are assumed from its published contract. Officers' decisions are sent from the workbench |
 | M7 Change request | Waiting for the text |
 | G1 Evals | Spec only |
-| G2 Audit trail | Append-only log built and tested; records processing steps. Also officers' views, taking claims and uploads. Their decisions follow |
-| Docker Compose install (bonus) | One script sets up a server with HTTPS, backups and restart. Tested on one computer, not yet on a real server |
-| Live link | Not deployed |
+| G2 Audit trail | Append-only log built and tested; records every processing step, officers' views and decisions with before and after, and what the core answered. Shown per claim, with a JSON download |
+| Docker Compose install (bonus) | One script sets up a server with HTTPS, backups and restart. Runs on a server in Mumbai and came back by itself after a reboot |
+| Live link | https://insurance-ocr-pushan.duckdns.org. Reads with OCR alone for now. No real claim has been sent to it yet |
 
 ## AI usage log
 
@@ -109,6 +109,7 @@ docker compose exec api python -m app.users officer1 "First Officer"
 | 24 Dec 2026 | An AI coding agent added a second LLM provider | Tests against a local stand-in server for errors, retries, redirects and key safety; no live call yet |
 | 25 Dec 2026 | An AI coding agent wrote the claim pipeline and test hook (T06) | All 60 pack claims through the real queue and database; 10 real claims on the running stack; core outage |
 | 25 Dec 2026 | An AI coding agent wrote the officer workbench (T11) | 25 API tests; all 412 source links on 16 claims clicked in a browser, with turned and tilted photos; this found a page image that stayed empty while a claim was processed, now fixed |
-| 25 Dec 2026 | An AI coding agent wrote the deployment files (T13) | Setup script in a clean Ubuntu container; the production stack run locally with HTTPS, a restart, and a restore after deleting data; no real server yet |
+| 25 Dec 2026 | An AI coding agent wrote the deployment files (T13) | Setup script in a clean Ubuntu container; the production stack run locally with HTTPS, a restart, and a restore after deleting data; later a real server, checked from outside and after a reboot |
+| 25 Dec 2026 | An AI coding agent wrote officer decisions, the audit view and metrics (T12) | 29 tests written first, with a fake core; the screens tried in a browser, which found a dialog where Enter cancelled instead of confirming, now fixed |
 
 Add a row whenever AI does a meaningful piece of work.

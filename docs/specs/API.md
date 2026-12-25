@@ -53,7 +53,7 @@ Use status 200: the brief names no code, and 200 suits the most clients. Downloa
 - Same `claim_id` with different files: start a new run, keep the first `received_at`, and make the new run current. A reviewer may reuse IDs.
 - One unreachable file out of several: retry, then continue with the rest and add a finding.
 - `network` is stored and shown. No clause in the three policies uses it. The change request might.
-- Eval claims appear in the workbench tagged `eval`. They are not sent to the core unless `EVAL_AUTO_SUBMIT_TO_CORE=true` (not built yet: the setting does nothing).
+- Eval claims appear in the workbench tagged `eval`. An officer can decide them, but that decision goes to the core only with `EVAL_AUTO_SUBMIT_TO_CORE=true`. Nothing is ever sent without an officer. The hook keeps showing the copilot's recommendation after a decision.
 
 Contract tests must check the exact key names and types.
 
@@ -70,16 +70,20 @@ Cookie login. JSON. Errors as `{"error": {"code", "message"}}`.
 | `GET /api/pages/{id}/image` | Page image |
 | `POST /api/claims/next` | Take the oldest unassigned claim that is ready. `id` is null if there is none |
 | `POST /api/claims/{id}/claim`, `DELETE /api/claims/{id}/claim` | Take a claim; put it back. Only its officer or an admin can put it back |
-| `POST /api/claims/{id}/decision` | `{version, action: "approve"\|"override", decision, payable_amount, reason, line_overrides}` |
+| `POST /api/claims/{id}/decision` | `{version, action: "approve"\|"override", decision, payable_amount, reason, line_overrides: [{line, payable}]}`. `line` counts the recommendation's lines from 0 |
+| `POST /api/claims/{id}/core/retry` | Send a decision that failed to the core again |
 | `POST /api/claims/{id}/reprocess` | Run again, with the stored files where we have them |
-| `GET /api/claims/{id}/audit` | Audit events |
+| `GET /api/claims/{id}/audit?download=` | Audit events, oldest first; `download=true` gives a file |
+| `GET /api/overrides` | The last 200 overrides, newest first |
 | `POST /api/claims/{id}/chat` | Question about this claim (bonus) |
-| `GET /api/metrics` | Turnaround and quality numbers |
+| `GET /api/metrics?include_eval=` | Turnaround and quality numbers |
 | `GET /healthz`, `GET /readyz` | Liveness; database, worker heartbeat and queue age |
 
-Not built yet: decision, audit, chat and metrics (T12, T15).
+Not built yet: chat (T15).
 
 - Amounts in the workbench API are text, such as `"68100.00"`.
 - `action: "approve"` accepts the copilot's recommendation, whatever it is.
-- `version` guards against two officers deciding at once: a stale version gets 409.
-- `override` without a reason of at least 10 characters gets 422.
+- `version` guards against two officers deciding at once, and against accepting a recommendation that changed unseen. Every decision, new run and new recommendation raises it; a stale version gets 409.
+- `override` without a reason of at least 10 characters gets 422. So does paying a claim that has a fraud flag.
+- `approve` takes no decision, amount or lines. `override` needs both a decision and an amount in whole rupees: 0 for `reject`, more than 0 for `approve` and `partial`, and never more than billed.
+- A decided claim can only be changed by an `override` from the officer who decided it or an admin; others get 403.

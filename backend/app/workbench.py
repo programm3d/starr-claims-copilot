@@ -20,12 +20,15 @@ from app.db.models import (
     FindingRow,
     OfficerDecision,
     Page,
+    Role,
     Run,
+    SubmissionState,
     User,
 )
 from app.domain.models import Decision, FraudFlag, TraceRow
 from app.rules.clauses import clause
 from app.rules.ruleset import current_ruleset
+from app.settings import Settings
 
 PAGE_SIZE = 50
 FRAUD_CLAUSES = ("7.4",)
@@ -66,6 +69,11 @@ def queue(
         .limit(1)
         .lateral(),
     )
+    final = _latest(
+        OfficerDecision,
+        OfficerDecision.claim_id == Claim.id,
+        newest=OfficerDecision.version.desc(),
+    )
     patient = (
         select(ExtractedField.value)
         .where(
@@ -77,11 +85,12 @@ def queue(
     )
     flags = made.trace["fraud_flags"]
     query = (
-        select(Claim, run, made, core, patient, User.display_name)
+        select(Claim, run, made, core, final, patient, User.display_name)
         .select_from(Claim)
         .join(run, true())
         .outerjoin(made, true())
         .outerjoin(core, true())
+        .outerjoin(final, true())
         .outerjoin(User, Claim.assigned_to == User.id)
     )
     if status:
@@ -118,8 +127,11 @@ def queue(
                 "step": run.step,
                 "recommendation": _totals(made) if made and _shows(run) else None,
                 "core": core.state.value if core else None,
+                "final": _final(decided)
+                if decided and claim.status is ClaimStatus.DECIDED
+                else None,
             }
-            for claim, run, made, core, name, holder in rows
+            for claim, run, made, core, decided, name, holder in rows
         ],
     }
 
@@ -154,27 +166,65 @@ def _totals(made: AdjudicationRow) -> dict[str, Any]:
     }
 
 
+def _final(made: OfficerDecision) -> dict[str, Any]:
+    return {
+        "action": made.action.value,
+        "decision": made.decision.value,
+        "payable": str(made.payable),
+    }
+
+
 # One claim
 
 
-def case(session: Session, claim: Claim, viewer: User) -> dict[str, Any]:
-    run = session.scalars(
+def latest_run(session: Session, claim: Claim) -> Run:
+    return session.scalars(
         select(Run).where(Run.claim_id == claim.id).order_by(Run.number.desc()).limit(1)
     ).one()
-    made = session.scalars(
+
+
+def latest_adjudication(session: Session, run: Run) -> AdjudicationRow | None:
+    return session.scalars(
         select(AdjudicationRow)
         .where(AdjudicationRow.run_id == run.id)
         .order_by(AdjudicationRow.id.desc())
         .limit(1)
     ).first()
-    holder = session.get(User, claim.assigned_to) if claim.assigned_to else None
-    core = session.scalars(
+
+
+def latest_decision(session: Session, claim: Claim) -> OfficerDecision | None:
+    return session.scalars(
+        select(OfficerDecision)
+        .where(OfficerDecision.claim_id == claim.id)
+        .order_by(OfficerDecision.version.desc())
+        .limit(1)
+    ).first()
+
+
+def latest_submission(session: Session, claim: Claim) -> CoreSubmission | None:
+    return session.scalars(
         select(CoreSubmission)
         .join(OfficerDecision, CoreSubmission.decision_id == OfficerDecision.id)
         .where(OfficerDecision.claim_id == claim.id)
         .order_by(OfficerDecision.version.desc())
         .limit(1)
     ).first()
+
+
+def goes_to_core(claim: Claim, settings: Settings) -> bool:
+    """Decisions on test claims stay here unless the setting says otherwise."""
+    return claim.source is not ClaimSource.EVAL or settings.eval_auto_submit_to_core
+
+
+def may_change(decision: OfficerDecision, officer: User) -> bool:
+    return decision.officer_id == officer.id or officer.role is Role.ADMIN
+
+
+def case(session: Session, claim: Claim, viewer: User) -> dict[str, Any]:
+    run = latest_run(session, claim)
+    made = latest_adjudication(session, run)
+    holder = session.get(User, claim.assigned_to) if claim.assigned_to else None
+    core, decision = latest_submission(session, claim), latest_decision(session, claim)
     return _summary(claim, holder.display_name if holder else None) | {
         "mine": claim.assigned_to == viewer.id,
         "version": claim.version,
@@ -190,7 +240,36 @@ def case(session: Session, claim: Claim, viewer: User) -> dict[str, Any]:
         "fields": _fields(session, run),
         "findings": _findings(session, run, made),
         "recommendation": _recommendation(session, run, made) if made else None,
-        "core": {"state": core.state.value, "error": core.last_error} if core else None,
+        "decision": _decision(session, claim, decision, viewer) if decision else None,
+        "core": {
+            "state": core.state.value,
+            "error": core.last_error,
+            "reference_number": core.reference_number,
+            "can_retry": core.state is SubmissionState.FAILED
+            and decision is not None
+            and core.decision_id == decision.id,
+        }
+        if core
+        else None,
+    }
+
+
+def _decision(
+    session: Session, claim: Claim, made: OfficerDecision, viewer: User
+) -> dict[str, Any]:
+    """The newest one. It may be older than the current run, if the claim was sent again."""
+    run = session.scalars(
+        select(Run)
+        .join(AdjudicationRow, AdjudicationRow.run_id == Run.id)
+        .where(AdjudicationRow.id == made.adjudication_id)
+    ).one()
+    return _final(made) | {
+        "reason": made.reason,
+        "line_changes": made.line_changes,
+        "officer": session.get_one(User, made.officer_id).display_name,
+        "at": made.created_at.isoformat(),
+        "run": run.number,
+        "can_change": claim.status is ClaimStatus.DECIDED and may_change(made, viewer),
     }
 
 

@@ -42,12 +42,14 @@ a {
 
 button,
 input,
-select {
+select,
+textarea {
   font: inherit;
   color: inherit;
 }
 button,
 select,
+textarea,
 input {
   border: 1px solid #aab4c2;
   border-radius: 5px;
@@ -98,7 +100,14 @@ kbd {
 .bar a {
   color: inherit;
   text-decoration: none;
-  margin-right: auto;
+}
+.bar nav {
+  display: flex;
+  gap: 1rem;
+  margin: 0 auto 0 1rem;
+}
+.bar nav a {
+  color: var(--accent);
 }
 .center {
   max-width: 24rem;
@@ -119,7 +128,9 @@ kbd {
 }
 .login input,
 .login select,
-.stack input {
+.stack input,
+.stack select,
+.stack textarea {
   color: var(--ink);
   width: 100%;
 }
@@ -133,6 +144,51 @@ dialog {
   border-radius: 8px;
   padding: 1.25rem;
   width: min(30rem, 92vw);
+}
+dialog.wide {
+  width: min(44rem, 94vw);
+}
+.pair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.9rem;
+}
+.stack td input {
+  width: 8rem;
+  text-align: right;
+}
+summary {
+  cursor: pointer;
+  color: var(--accent);
+}
+.actions {
+  position: sticky;
+  top: -0.75rem;
+  z-index: 1;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 0 0 0.75rem;
+  padding: 0.5rem 0;
+  background: var(--desk);
+}
+.decided {
+  margin: 0 0 0.75rem;
+  padding: 0.6rem 0.9rem;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-left: 4px solid var(--accent);
+  border-radius: 4px;
+}
+.decided ul {
+  margin: 0.4rem 0 0;
+  padding-left: 1.2rem;
+}
+.nowrap {
+  white-space: nowrap;
+}
+.toolbar .check {
+  color: var(--soft);
 }
 dialog::backdrop,
 .clause::backdrop {

@@ -51,7 +51,7 @@ Status: todo. Only the human can do these.
 - [ ] Paste the change request from the portal into `docs/CHANGE_REQUEST.md`.
 - [ ] Sarvam AI: training switched off, retention 0 days, key in `.env`, then run `python -m app.llm.check`.
 - [ ] AWS account with Bedrock access (blocked by AWS on 24 Dec; now only the alternative).
-- [ ] A VM in Mumbai and a domain name.
+- [x] A VM in Mumbai and a domain name.
 - [x] A new **public** GitHub repo.
 - [ ] Answer the open questions in `docs/DECISIONS.md` if the organisers reply.
 
@@ -87,7 +87,7 @@ Bedrock provider with the India check, a `none` provider, schema, prompts, recon
 **Done when** it meets the targets in EXTRACTION, a non-India model ID is refused, and claims still process with `LLM_PROVIDER=none`.
 
 ### T06 Pipeline and test hook
-Status: done. All 60 pack claims go through the real queue and database with gold 20/20 on every field and exactly the seven flags. On the Compose stack 10 real claims were each ready in 8 to 12 s, and with the core off a claim ended `query` after 81 s. Tested with OCR only and the fake core. Left: `EVAL_AUTO_SUBMIT_TO_CORE` does nothing yet (T12). Needs T03, T05, T07, T09. Owns: `jobs/steps`, `api/eval`. Start against stubs.
+Status: done. All 60 pack claims go through the real queue and database with gold 20/20 on every field and exactly the seven flags. On the Compose stack 10 real claims were each ready in 8 to 12 s, and with the core off a claim ended `query` after 81 s. Tested with OCR only and the fake core. Left: `EVAL_AUTO_SUBMIT_TO_CORE` came with T12. Needs T03, T05, T07, T09. Owns: `jobs/steps`, `api/eval`. Start against stubs.
 **Done when** contract tests pass, 10 claims sent one after another all reach `ready`, downloads to private addresses are blocked, and a core outage gives `query` rather than a hang.
 
 ### T07 Fraud
@@ -111,15 +111,14 @@ All suites, plus a small generator for new claims (new names, amounts, layouts, 
 
 ### T11 Workbench: queue and claim view
 Status: done. In a browser, on 15 pack claims and one upload with sideways and upside-down photos, all 412 values, lines and finding links opened their page and showed their highlight. Tests check over all 60 pack claims that every line and field has a place and that the steps add up from billed to payable. Also built: login, upload, take and put back, process again. Needs T02. Owns: `frontend/`, `api/claims`, `api/sessions`, `workbench.py`, `users.py`.
-For T12: `claims.version` and `assigned_to` are there; the claim view has no Accept, Override or Send back yet, nor their keys `A` and `O`. `workbench.case` shows the newest adjudication row, so an override must not hide the recommendation. The queue shows the core status once there is a submission; its Retry button is T12.
 **Done when** every field and line opens and highlights its source on scans and tilted photos.
 
 ### T12 Decisions, audit view, metrics
-Status: todo. Needs T09, T11.
+Status: done. 29 tests with the fake core, including upload, override, submit, confirm and audit in one go, and two officers deciding at the same moment. The dialogs, audit trail, metrics and the core Retry button were tried in a browser on a local stack. Not tried: a decision sent to the real core. The decision dialog does not fit a phone screen. Needs T09, T11. Owns: `api/decisions.py`, `reports.py`, `frontend/src/{Decide,AuditView,MetricsView}.tsx`.
 **Done when** the end-to-end test passes, an override without a reason is refused, and two officers cannot both decide.
 
 ### T13 Deployment
-Status: doing. The files are written and tested on one computer: `deploy/setup.sh`, `deploy/compose.prod.yaml`, HTTPS, daily dumps with a tested restore, and the pack's bills in the duplicate index (`app/seed.py`). Left: a server and a name from the human, then `scripts/check_site.py` against it with gold claims and after a reboot. Needs T06. Owns: `deploy/`. Ask the human before deploying.
+Status: doing. Runs on a server in Mumbai at https://insurance-ocr-pushan.duckdns.org; `scripts/check_site.py` passes, and passed after a reboot at its first address. Written: `deploy/setup.sh`, `deploy/compose.prod.yaml`, HTTPS, daily dumps with a tested restore, and the pack's bills in the duplicate index (`app/seed.py`). Left: gold claims against it, the LLM key, and running `setup.sh` again after each push. Needs T06. Owns: `deploy/`. Ask the human before deploying.
 Mumbai VM, TLS, backups, the pack's bills in the duplicate index when `SEED_PACK=true`, `EVAL_HOOK_ENABLED=true`, on-prem instructions.
 **Done when** the `hook` suite passes against the public URL and still passes after a reboot.
 

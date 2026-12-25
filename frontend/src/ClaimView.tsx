@@ -1,5 +1,15 @@
 import { type ReactNode, useEffect, useMemo, useState } from "react";
-import { api, type Case, type Field, type Finding, type Line, type Me, type Place } from "./api";
+import {
+  api,
+  type Case,
+  type Field,
+  type Finding,
+  type Line,
+  type Me,
+  type OfficerDecision,
+  type Place,
+} from "./api";
+import { Decide, type Mode } from "./Decide";
 import { age, date, fieldValue, money, pageType, time, words } from "./format";
 import { navigate, useAction, useKeys, useLoad } from "./hooks";
 import { PageViewer } from "./PageViewer";
@@ -90,6 +100,7 @@ export function ClaimView({ id, me }: { id: string; me: Me }) {
     found && (found.status === "queued" || found.status === "processing") ? 2 : 30,
   );
   const [shown, setShown] = useState<Place | null>(null);
+  const [deciding, setDeciding] = useState<Mode | null>(null);
   const action = useAction();
   const groups = useMemo(() => grouped(data?.fields ?? []), [data]);
   const made = data?.recommendation ?? null;
@@ -109,7 +120,16 @@ export function ClaimView({ id, me }: { id: string; me: Me }) {
     if (to) show(to);
   };
   const next = () => action.run(() => openNextClaim(action.setProblem));
-  useKeys({ j: () => move(1), k: () => move(-1), n: next });
+  const mayDecide =
+    data?.status === "ready" && made !== null && (data.mine || !data.assigned_to);
+  const mayChange = data?.status === "decided" && made !== null && data.decision?.can_change;
+  useKeys({
+    j: () => move(1),
+    k: () => move(-1),
+    n: next,
+    a: () => mayDecide && setDeciding("accept"),
+    o: () => (mayDecide || mayChange) && setDeciding("override"),
+  });
 
   useEffect(() => {
     document.title = data ? `Claim ${data.claim_id}` : "Claim";
@@ -150,7 +170,7 @@ export function ClaimView({ id, me }: { id: string; me: Me }) {
                 Take this claim
               </button>
             )}
-            {data.assigned_to && (data.mine || me.role === "admin") && (
+            {open && data.assigned_to && (data.mine || me.role === "admin") && (
               <button
                 type="button"
                 disabled={action.busy}
@@ -177,9 +197,11 @@ export function ClaimView({ id, me }: { id: string; me: Me }) {
             ago) · {data.source}
             {data.network !== null &&
               (data.network ? " · network hospital" : " · not a network hospital")}
+            {" · "}
+            <Link to={`/claims/${id}/audit`}>Audit trail</Link>
           </p>
           <Alert>{action.problem ?? error}</Alert>
-          {data.assigned_to && (
+          {open && data.assigned_to && (
             <p className={data.mine ? "note" : "notice"}>
               {data.mine
                 ? "You have this claim."
@@ -205,7 +227,7 @@ export function ClaimView({ id, me }: { id: string; me: Me }) {
                 </dd>
               </div>
               <div>
-                <dt>Payable</dt>
+                <dt>{data.decision ? "Recommended payable" : "Payable"}</dt>
                 <dd className="big">{money(made.payable)}</dd>
               </div>
               <div>
@@ -214,10 +236,55 @@ export function ClaimView({ id, me }: { id: string; me: Me }) {
               </div>
               <div>
                 <dt>Core</dt>
-                <dd>{data.core ? words(data.core.state) : "Not sent"}</dd>
+                <dd>
+                  {data.core ? words(data.core.state) : "Not sent"}
+                  {data.core?.reference_number && (
+                    <span className="note"> {data.core.reference_number}</span>
+                  )}
+                </dd>
               </div>
             </dl>
-            {data.core?.error && <Alert>The core system answered: {data.core.error}</Alert>}
+            {data.decision && <Decided made={data.decision} again={open} />}
+            {data.core?.error && <Alert>Core system: {data.core.error}</Alert>}
+            {(mayDecide || mayChange || data.core?.can_retry) && (
+              <div className="actions">
+                {mayDecide && (
+                  <button type="button" className="primary" onClick={() => setDeciding("accept")}>
+                    Accept <kbd>A</kbd>
+                  </button>
+                )}
+                {(mayDecide || mayChange) && (
+                  <button type="button" onClick={() => setDeciding("override")}>
+                    {mayChange ? "Change the decision" : "Override"} <kbd>O</kbd>
+                  </button>
+                )}
+                {mayDecide && made.decision !== "query" && (
+                  <button type="button" onClick={() => setDeciding("query")}>
+                    Send back
+                  </button>
+                )}
+                {data.core?.can_retry && (
+                  <button
+                    type="button"
+                    disabled={action.busy}
+                    onClick={() => change("POST", "core/retry")}
+                  >
+                    Send to core again
+                  </button>
+                )}
+              </div>
+            )}
+            {deciding && (
+              <Decide
+                claim={data}
+                mode={deciding}
+                onClose={() => {
+                  setDeciding(null);
+                  void reload(); // it may have been refused because the claim changed
+                }}
+                onDone={reload}
+              />
+            )}
             <Findings
               findings={data.findings}
               fields={data.fields}
@@ -251,6 +318,31 @@ export function ClaimView({ id, me }: { id: string; me: Me }) {
         )}
       </section>
     </main>
+  );
+}
+
+function Decided({ made, again }: { made: OfficerDecision; again: boolean }) {
+  return (
+    <div className="decided">
+      <strong>
+        {again ? "Earlier decision" : "Decided"} by {made.officer}:
+      </strong>{" "}
+      <DecisionTag decision={made.decision} /> <strong>{money(made.payable)}</strong>{" "}
+      <span className="note">
+        {made.action === "approve" ? "as recommended" : "changed by the officer"}, {time(made.at)}
+      </span>
+      {again && <p>The claim was sent again after that, so it needs a new decision.</p>}
+      {made.reason && <p>Reason: {made.reason}</p>}
+      {made.line_changes.length > 0 && (
+        <ul>
+          {made.line_changes.map((line) => (
+            <li key={line.line}>
+              {line.label}: {money(line.before)} to {money(line.after)}
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
   );
 }
 

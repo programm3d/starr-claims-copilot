@@ -36,8 +36,8 @@ def test_a_new_claim_with_a_pack_bill_is_flagged(stack: Stack) -> None:
     with Session(stack.engine) as session:
         seeded = session.scalar(select(Claim.id).where(Claim.external_id == "CLM010"))
     assert officer.get(f"/api/claims/{seeded}").status_code == 404
-    assert officer.post(f"/api/claims/{seeded}/claim").status_code == 409
-    assert officer.post(f"/api/claims/{seeded}/reprocess").status_code == 409
+    assert officer.post(f"/api/claims/{seeded}/claim").status_code == 404
+    assert officer.post(f"/api/claims/{seeded}/reprocess").status_code == 404
 
 
 @pytest.mark.parametrize("backwards", [False, True])

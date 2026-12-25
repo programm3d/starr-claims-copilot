@@ -119,6 +119,7 @@ def _new_run(
     session: Session, claim: Claim, latest: Run | None, *, request_hash: str, urls: Sequence[str]
 ) -> Run:
     claim.status, claim.ready_at = ClaimStatus.QUEUED, None
+    claim.version = Claim.version + 1  # what an officer has on screen is out of date
     run = Run(
         claim_id=claim.id,
         number=latest.number + 1 if latest else 1,

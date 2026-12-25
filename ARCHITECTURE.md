@@ -53,8 +53,9 @@ Status: this is the design. README says what is built.
 
 ```
 backend/app/
-  api/            routes: eval hook, sessions, claims; later decisions, metrics, chat
+  api/            routes: eval hook, sessions, claims, decisions (with audit and metrics); later chat
   workbench.py    what the officer's screens show
+  reports.py      audit trail, overrides, metrics
   users.py        accounts, passwords, session cookies
   domain/         pure models: Claim, Bill, LineItem, Finding, Adjudication
   extraction/     files, ocr, classify, labels (from OCR), vision (from the LLM), parse, reconcile, prompts/
@@ -90,14 +91,14 @@ Defined in `backend/app/db/models.py`. Everything read from documents belongs to
 | `policies` | policy_number, plan, member_name, age, date_of_birth, sum_insured, first_start_date, fetched_at |
 | `findings` | id, run_id, code, severity (`flag`, `info`), message, evidence (json) |
 | `adjudications` | id, run_id, ruleset_version, decision, billed, payable, clauses, trace (json: lines, adjustments, issues), created_at |
-| `decisions` | id, claim_id, version, adjudication_id, officer_id, action, decision, payable, reason, created_at |
+| `decisions` | id, claim_id, version, adjudication_id, officer_id, action, decision, payable, reason, line_changes (json), created_at |
 | `core_submissions` | id, decision_id, request_id (unique), state, attempts, reference_number, last_error |
 | `jobs` | id, claim_id, run_id, step, payload, dedupe_key, state, attempts, run_after, lease, locked_until, last_error, duration_ms, cost_inr |
 | `worker_heartbeats` | name, last_seen |
 | `audit_events` | id, at, actor, claim_id, action, before, after, ruleset_version, model_id, prompt_version |
 | `bill_index` | bill_no, claim_id, policy_number, admitted, discharged, line_total, received_at |
 
-`audit_events` is append-only: triggers block update, delete and truncate. The database owner could still remove the triggers, so in production the app should connect as a role that does not own the table. Overriding a line adds a new adjudication row; nothing is edited in place.
+`audit_events` is append-only: triggers block update, delete and truncate. The database owner could still remove the triggers, so in production the app should connect as a role that does not own the table. An override is kept with the officer's decision, changed lines included. The recommendation is never edited or replaced by it.
 
 ## Failure handling
 

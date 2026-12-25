@@ -13,7 +13,7 @@ from sqlalchemy.orm import Session
 from app import workbench
 from app.api.sessions import Config, Db, Officer
 from app.audit.log import record, user
-from app.db.models import AuditEvent, Claim, ClaimSource, ClaimStatus, Page, Role, Run, RunStatus
+from app.db.models import AuditEvent, Claim, ClaimSource, ClaimStatus, Page, Role, RunStatus
 from app.domain.models import Decision
 from app.extraction.files import MAX_FILE_BYTES, UnreadableFile, sniff
 from app.intake import StoredFile, process_again, receive_upload
@@ -120,7 +120,7 @@ def next_claim(session: Tx, officer: Officer) -> dict[str, str | None]:
 
 
 @router.get("/claims/{claim_id}")
-def case(claim_id: UUID, session: Tx, officer: Officer) -> dict[str, Any]:
+def case(claim_id: UUID, session: Tx, officer: Officer, settings: Config) -> dict[str, Any]:
     claim = session.get(Claim, claim_id)
     if claim is None or claim.source is ClaimSource.SEED:
         raise HTTPException(404, "There is no such claim.")
@@ -137,12 +137,14 @@ def case(claim_id: UUID, session: Tx, officer: Officer) -> dict[str, Any]:
     )
     if not seen:
         record(session, "claim.viewed", actor=me, claim_id=claim.id)
-    return workbench.case(session, claim, officer)
+    return workbench.case(session, claim, officer) | {
+        "sends_to_core": workbench.goes_to_core(claim, settings)
+    }
 
 
 @router.post("/claims/{claim_id}/claim", status_code=204)
 def take(claim_id: UUID, session: Tx, officer: Officer) -> None:
-    claim = _locked(session, claim_id)
+    claim = locked_claim(session, claim_id)
     if claim.assigned_to == officer.id:
         return
     if claim.assigned_to:
@@ -155,7 +157,7 @@ def take(claim_id: UUID, session: Tx, officer: Officer) -> None:
 @router.delete("/claims/{claim_id}/claim", status_code=204)
 def release(claim_id: UUID, session: Tx, officer: Officer) -> None:
     """Puts it back in the queue. An admin can do this for an officer who is away."""
-    claim = _locked(session, claim_id)
+    claim = locked_claim(session, claim_id)
     if claim.assigned_to is None:
         return
     if claim.assigned_to != officer.id and officer.role is not Role.ADMIN:
@@ -167,14 +169,12 @@ def release(claim_id: UUID, session: Tx, officer: Officer) -> None:
 
 @router.post("/claims/{claim_id}/reprocess", status_code=204)
 def reprocess(claim_id: UUID, session: Tx, officer: Officer) -> None:
-    claim = _locked(session, claim_id)
+    claim = locked_claim(session, claim_id)
     if claim.status is ClaimStatus.DECIDED:
         raise HTTPException(409, "This claim is already decided.")
     if claim.assigned_to not in (None, officer.id):
         raise HTTPException(409, "Another officer has this claim.")
-    latest = session.scalars(
-        select(Run).where(Run.claim_id == claim.id).order_by(Run.number.desc()).limit(1)
-    ).one()
+    latest = workbench.latest_run(session, claim)
     if latest.status not in (RunStatus.READY, RunStatus.FAILED):
         raise HTTPException(409, "This claim is being processed already.")
     process_again(session, claim, latest, actor=user(officer.id))
@@ -192,9 +192,9 @@ def page_image(page_id: UUID, session: Tx, _officer: Officer, files_store: Files
     )
 
 
-def _locked(session: Session, claim_id: UUID) -> Claim:
+def locked_claim(session: Session, claim_id: UUID) -> Claim:
     claim = session.get(Claim, claim_id, with_for_update=True)
-    if claim is None:
+    if claim is None or claim.source is ClaimSource.SEED:
         raise HTTPException(404, "There is no such claim.")
     return claim
 

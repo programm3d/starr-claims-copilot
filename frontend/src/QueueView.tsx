@@ -187,6 +187,11 @@ function Row({ claim }: { claim: QueueRow }) {
       <td>
         {made ? <DecisionTag decision={made.decision} /> : "–"}{" "}
         {made && <FlagTags flags={made.flags} />}
+        {claim.final?.action === "override" && (
+          <div className="note">
+            Officer: {DECISION[claim.final.decision]}, {money(claim.final.payable)}
+          </div>
+        )}
       </td>
       <td title={time(claim.received_at)}>{age(claim.received_at)}</td>
       <td>{progress(claim)}</td>

@@ -47,6 +47,10 @@
 | D41 | A scan is turned upright on screen by quarter turns only, together with its highlight (T11, 25 Dec) | The officer sees the real photo, and a box cannot drift from its words |
 | D42 | Pack claims are seeded as already seen, with a date before any claim we can be sent. Sent later under their own number they are judged as usual (T13, 25 Dec) | A new claim that reuses a pack bill is flagged, and all pack claims keep their answers in any order |
 | D43 | Caddy gets the certificate on the server itself; no tunnel or CDN in front (T13, 25 Dec) | Claim data would otherwise pass through servers outside India |
+| D44 | An override is stored with the officer's decision, not as a new adjudication row (T12, 25 Dec) | The test hook and the claim view read the newest adjudication, so the copilot's own result would be hidden |
+| D45 | An officer's decision on a test claim goes to the core only with `EVAL_AUTO_SUBMIT_TO_CORE=true`. No claim is ever sent without an officer (T12, 25 Dec) | The core has no undo, and an officer approves everything |
+| D46 | Only the officer who decided a claim, or an admin, can change the decision (T12, 25 Dec) | Two officers must not undo each other's work |
+| D47 | An override may not pay more than was billed, unless no bill could be read (T12, 25 Dec) | Stops typing mistakes. If the bill was misread, process it again or send it back |
 
 Add new rows here with the date and the task.
 

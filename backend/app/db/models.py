@@ -169,7 +169,7 @@ class Claim(Base):
     decided_at: Mapped[datetime | None]
     assigned_to: Mapped[UUID | None] = mapped_column(ForeignKey("users.id"))
     version: Mapped[int] = mapped_column(server_default="1")
-    """Raised by every decision; a stale version is refused."""
+    """Raised by every decision, new run and new recommendation; a stale version is refused."""
 
 
 class Run(Base):
@@ -291,7 +291,7 @@ class FindingRow(Base):
 
 
 class AdjudicationRow(Base):
-    """Never edited. An override adds a new row."""
+    """What the copilot recommends. Never edited; what officers change is in their decision."""
 
     __tablename__ = "adjudications"
 
@@ -319,6 +319,8 @@ class OfficerDecision(Base):
     decision: Mapped[Decision] = mapped_column(choice(Decision, "decision"))
     payable: Mapped[int] = mapped_column(BigInteger)
     reason: Mapped[str | None]
+    line_changes: Mapped[list[Any]] = mapped_column(server_default="[]")
+    """Bill lines the officer changed: line, label, billed, before and after."""
     created_at: Mapped[datetime] = created()
 
 

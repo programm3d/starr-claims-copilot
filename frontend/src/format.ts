@@ -25,6 +25,16 @@ export function age(iso: string): string {
   return `${Math.floor(minutes / (24 * 60))} days`;
 }
 
+/** 850 ms, 12 s, 4 min, 3.5 h or 2.1 days. */
+export function duration(ms: number): string {
+  if (ms < 1000) return `${Math.round(ms)} ms`;
+  const seconds = ms / 1000;
+  if (seconds < 120) return `${Math.round(seconds)} s`;
+  if (seconds < 2 * 3600) return `${Math.round(seconds / 60)} min`;
+  if (seconds < 48 * 3600) return `${(seconds / 3600).toFixed(1)} h`;
+  return `${(seconds / 86400).toFixed(1)} days`;
+}
+
 /** `total_mismatch` becomes "Total mismatch". */
 export const words = (code: string) =>
   code.charAt(0).toUpperCase() + code.slice(1).replaceAll("_", " ");

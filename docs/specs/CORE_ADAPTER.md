@@ -68,7 +68,7 @@ Read the fault from the body. `faultcode` says `Client` even for a busy server, 
 
 States: `pending → sending → submitted → confirmed`, or `failed` (after retries, with a Retry button) or `mismatch`.
 
-`PayableAmount` for `QUERY`: send the provisional amount and say "provisional" in `Remarks`. Remarks are short, with no medical detail.
+`PayableAmount` for `QUERY`: send the provisional amount and say "provisional" in `Remarks`. Remarks are short, with no medical detail. For an override they say that an officer changed the result, and cite no clauses, because those explain only what the rules worked out.
 
 ## Reconciling
 

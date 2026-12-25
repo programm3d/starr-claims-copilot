@@ -213,6 +213,7 @@ def _finish(session: Session, run: Run, claim: Claim, result: Adjudication) -> N
     run.ready_at = run.ready_at or func.now()
     if is_current(session, run) and claim.status is not ClaimStatus.DECIDED:
         claim.status, claim.ready_at = ClaimStatus.READY, claim.ready_at or func.now()
+        claim.version += 1  # so nobody accepts a recommendation they have not seen
     record(
         session,
         "claim.adjudicated",

@@ -16,6 +16,7 @@ from app.db.models import (
     AdjudicationRow,
     Claim,
     CoreSubmission,
+    OfficerAction,
     OfficerDecision,
     SubmissionState,
 )
@@ -103,10 +104,12 @@ def has_newer(session: Session, decision: OfficerDecision) -> bool:
     return session.scalar(newer) is not None
 
 
-def remarks(decision: Decision, clauses: list[str]) -> str:
-    """Short, and without anything medical."""
+def remarks(decision: Decision, clauses: list[str], *, changed: bool = False) -> str:
+    """Short, and without anything medical. The clauses explain only what the rules worked out."""
     parts = ["Provisional amount, query open."] if decision is Decision.QUERY else []
-    if clauses:
+    if changed:
+        parts.append("Amount or decision changed by an officer.")
+    elif clauses:
         parts.append(f"Policy clauses: {', '.join(clauses)}.")
     return " ".join(parts) or "Officer decision."
 
@@ -133,7 +136,9 @@ def submit_step(engine: Engine, client: CoreClient) -> Step:
                 claim_id=claim.external_id,
                 decision=decision.decision,
                 payable=decision.payable,
-                remarks=remarks(decision.decision, clauses),
+                remarks=remarks(
+                    decision.decision, clauses, changed=decision.action is OfficerAction.OVERRIDE
+                ),
                 request_id=submission.request_id,
             )
         except CoreRefused as exc:

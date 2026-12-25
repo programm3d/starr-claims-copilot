@@ -74,6 +74,11 @@ def case(client: TestClient, claim_id: str) -> JSON:
         ("POST", f"/api/claims/{'0' * 32}/claim"),
         ("DELETE", f"/api/claims/{'0' * 32}/claim"),
         ("POST", f"/api/claims/{'0' * 32}/reprocess"),
+        ("POST", f"/api/claims/{'0' * 32}/decision"),
+        ("POST", f"/api/claims/{'0' * 32}/core/retry"),
+        ("GET", f"/api/claims/{'0' * 32}/audit"),
+        ("GET", "/api/metrics"),
+        ("GET", "/api/overrides"),
         ("GET", f"/api/pages/{'0' * 32}/image"),
     ],
 )

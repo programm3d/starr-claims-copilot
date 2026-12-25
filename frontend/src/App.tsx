@@ -1,7 +1,9 @@
 import { type FormEvent, useEffect, useState } from "react";
 import { ApiError, api, type Me, whenSignedOut } from "./api";
+import { AuditView } from "./AuditView";
 import { ClaimView } from "./ClaimView";
 import { useAction, usePath } from "./hooks";
+import { MetricsView } from "./MetricsView";
 import { Alert, Link } from "./parts";
 import { QueueView } from "./QueueView";
 
@@ -28,13 +30,17 @@ export function App() {
   if (typeof session === "string") {
     return <Login ended={session === "ended"} onDone={setSession} />;
   }
-  const claim = /^\/claims\/([0-9a-f-]+)$/.exec(path)?.[1];
+  const [, claim, audit] = /^\/claims\/([0-9a-f-]+)(\/audit)?$/.exec(path) ?? [];
   return (
     <div className="app">
       <header className="bar">
         <Link to="/">
           <strong>Starr Health</strong> Claims Copilot
         </Link>
+        <nav>
+          <Link to="/">Queue</Link>
+          <Link to="/metrics">Metrics</Link>
+        </nav>
         <span>{session.display_name}</span>
         <button
           type="button"
@@ -50,7 +56,15 @@ export function App() {
         </button>
       </header>
       <Alert>{out.problem}</Alert>
-      {claim ? <ClaimView id={claim} me={session} key={claim} /> : <QueueView />}
+      {claim && audit ? (
+        <AuditView id={claim} key={claim} />
+      ) : claim ? (
+        <ClaimView id={claim} me={session} key={claim} />
+      ) : path === "/metrics" ? (
+        <MetricsView />
+      ) : (
+        <QueueView />
+      )}
     </div>
   );
 }
