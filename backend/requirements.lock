@@ -93,6 +93,8 @@ python-dotenv==1.2.4
     # via
     #   pydantic-settings
     #   uvicorn
+python-multipart==0.0.37
+    # via claims-copilot (pyproject.toml)
 pyyaml==6.0.5
     # via
     #   claims-copilot (pyproject.toml)

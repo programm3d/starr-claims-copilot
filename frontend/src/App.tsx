@@ -1,32 +1,85 @@
-import { useEffect, useState } from "react";
+import { type FormEvent, useEffect, useState } from "react";
+import { ApiError, api, type Me, whenSignedOut } from "./api";
+import { ClaimView } from "./ClaimView";
+import { useAction, usePath } from "./hooks";
+import { Alert, Link } from "./parts";
+import { QueueView } from "./QueueView";
 
-type Status = "checking" | "ready" | "unavailable";
-
-const LABEL: Record<Status, string> = {
-  checking: "Checking service…",
-  ready: "Service ready",
-  unavailable: "Service unavailable. Try again in a minute.",
-};
+type Session = "unknown" | "none" | "ended" | Me;
 
 export function App() {
-  const [status, setStatus] = useState<Status>("checking");
+  const [session, setSession] = useState<Session>("unknown");
+  const [problem, setProblem] = useState<string | null>(null);
+  const path = usePath();
+  const out = useAction();
 
   useEffect(() => {
-    const controller = new AbortController();
-    fetch("/readyz", { signal: controller.signal })
-      .then((response) => setStatus(response.ok ? "ready" : "unavailable"))
-      .catch(() => {
-        if (!controller.signal.aborted) setStatus("unavailable");
+    whenSignedOut(() => setSession((was) => (typeof was === "object" ? "ended" : "none")));
+    api<Me>("GET", "/me")
+      .then(setSession)
+      .catch((error: ApiError) => {
+        if (error.status !== 401) setProblem(error.message);
       });
-    return () => controller.abort();
   }, []);
 
+  if (session === "unknown") {
+    return <main className="center">{problem ? <Alert>{problem}</Alert> : <p>Loading…</p>}</main>;
+  }
+  if (typeof session === "string") {
+    return <Login ended={session === "ended"} onDone={setSession} />;
+  }
+  const claim = /^\/claims\/([0-9a-f-]+)$/.exec(path)?.[1];
   return (
-    <main>
-      <h1>Starr Health Claims Copilot</h1>
-      <p role="status" data-status={status}>
-        {LABEL[status]}
-      </p>
+    <div className="app">
+      <header className="bar">
+        <Link to="/">
+          <strong>Starr Health</strong> Claims Copilot
+        </Link>
+        <span>{session.display_name}</span>
+        <button
+          type="button"
+          disabled={out.busy}
+          onClick={() =>
+            out.run(async () => {
+              await api("POST", "/auth/logout");
+              setSession("none");
+            })
+          }
+        >
+          Sign out
+        </button>
+      </header>
+      <Alert>{out.problem}</Alert>
+      {claim ? <ClaimView id={claim} me={session} key={claim} /> : <QueueView />}
+    </div>
+  );
+}
+
+function Login({ ended, onDone }: { ended: boolean; onDone: (me: Me) => void }) {
+  const { busy, problem, run } = useAction();
+  const submit = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    const form = new FormData(event.currentTarget);
+    void run(async () => onDone(await api<Me>("POST", "/auth/login", Object.fromEntries(form))));
+  };
+  return (
+    <main className="center">
+      <form className="login" onSubmit={submit}>
+        <h1>Starr Health Claims Copilot</h1>
+        {ended && !problem && <p role="status">Your session has ended. Sign in to carry on.</p>}
+        <label>
+          User name
+          <input name="username" autoComplete="username" required autoFocus />
+        </label>
+        <label>
+          Password
+          <input name="password" type="password" autoComplete="current-password" required />
+        </label>
+        <Alert>{problem}</Alert>
+        <button type="submit" className="primary" disabled={busy}>
+          {busy ? "Signing in…" : "Sign in"}
+        </button>
+      </form>
     </main>
   );
 }

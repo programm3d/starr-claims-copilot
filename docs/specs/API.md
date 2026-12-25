@@ -64,18 +64,22 @@ Cookie login. JSON. Errors as `{"error": {"code", "message"}}`.
 | Method and path | Purpose |
 |---|---|
 | `POST /api/auth/login`, `POST /api/auth/logout`, `GET /api/me` | Session |
-| `POST /api/claims` | Multipart: policy number, claim type, files |
-| `GET /api/claims?status=&decision=&flag=&q=&sort=` | Queue, paged |
+| `POST /api/claims` | Multipart: `policy_number`, `files`, optional `network`. Returns the claim's `id` |
+| `GET /api/claims?status=&include_decided=&decision=&flagged=&source=&mine=&q=&page=` | Queue, 50 a page, oldest first. Without a status it leaves out decided claims |
 | `GET /api/claims/{id}` | Fields, lines, findings, adjudication, progress, core status |
 | `GET /api/pages/{id}/image` | Page image |
-| `POST /api/claims/{id}/claim` | Take a claim from the queue |
+| `POST /api/claims/next` | Take the oldest unassigned claim that is ready. `id` is null if there is none |
+| `POST /api/claims/{id}/claim`, `DELETE /api/claims/{id}/claim` | Take a claim; put it back. Only its officer or an admin can put it back |
 | `POST /api/claims/{id}/decision` | `{version, action: "approve"\|"override", decision, payable_amount, reason, line_overrides}` |
-| `POST /api/claims/{id}/reprocess` | Run again |
+| `POST /api/claims/{id}/reprocess` | Run again, with the stored files where we have them |
 | `GET /api/claims/{id}/audit` | Audit events |
 | `POST /api/claims/{id}/chat` | Question about this claim (bonus) |
 | `GET /api/metrics` | Turnaround and quality numbers |
 | `GET /healthz`, `GET /readyz` | Liveness; database, worker heartbeat and queue age |
 
+Not built yet: decision, audit, chat and metrics (T12, T15).
+
+- Amounts in the workbench API are text, such as `"68100.00"`.
 - `action: "approve"` accepts the copilot's recommendation, whatever it is.
 - `version` guards against two officers deciding at once: a stale version gets 409.
 - `override` without a reason of at least 10 characters gets 422.

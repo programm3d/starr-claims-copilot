@@ -1,0 +1,161 @@
+/** Everything the server sends. Amounts arrive as text and are only ever formatted here. */
+
+export type Decision = "approve" | "partial" | "reject" | "query";
+export type ClaimStatus = "queued" | "processing" | "ready" | "failed" | "decided";
+export type Confidence = "high" | "medium" | "low";
+export type Box = [left: number, top: number, right: number, bottom: number];
+
+export interface Me {
+  username: string;
+  display_name: string;
+  role: "officer" | "admin";
+}
+
+export interface Totals {
+  decision: Decision;
+  billed: string;
+  payable: string;
+  flags: string[];
+}
+
+export interface ClaimSummary {
+  id: string;
+  claim_id: string;
+  policy_number: string;
+  source: "upload" | "eval" | "seed";
+  status: ClaimStatus;
+  received_at: string;
+  assigned_to: string | null;
+}
+
+export interface QueueRow extends ClaimSummary {
+  patient: string | null;
+  plan: string | null;
+  step: string | null;
+  recommendation: Totals | null;
+  core: string | null;
+}
+
+export interface Queue {
+  total: number;
+  page: number;
+  page_size: number;
+  claims: QueueRow[];
+}
+
+/** Where on the scans something was read. */
+export interface Place {
+  page_id: string | null;
+  box: Box | null;
+}
+
+export interface Field extends Place {
+  name: string;
+  value: string | null;
+  text: string | null;
+  confidence: Confidence;
+  method: string;
+  chosen: boolean;
+}
+
+export interface Line extends Place {
+  label: string;
+  billed: string;
+  payable: string;
+  clauses: string[];
+  reason: string;
+  category: string | null;
+  confidence: Confidence | null;
+}
+
+export interface Step {
+  label: string;
+  change: string;
+  total: string;
+  clauses: string[];
+  reason: string;
+}
+
+export interface Finding {
+  code: string;
+  severity: "flag" | "issue" | "info";
+  message: string;
+  other_claim: { claim_id: string; id: string } | null;
+}
+
+export interface PageInfo {
+  id: string;
+  file: string;
+  page_no: number;
+  type: string | null;
+  width: number;
+  height: number;
+  /** Counter-clockwise quarter turns that make the page upright. */
+  quarter_turns: number;
+}
+
+export interface Policy {
+  source: "core" | "old_copy" | "id_card";
+  plan: string | null;
+  member_name: string | null;
+  age: number | null;
+  sum_insured: string | null;
+  first_start: string | null;
+}
+
+export interface Case extends ClaimSummary {
+  mine: boolean;
+  network: boolean | null;
+  run: { number: number; status: string; step: string | null; error: string | null };
+  policy: Policy | null;
+  pages: PageInfo[];
+  fields: Field[];
+  findings: Finding[];
+  recommendation:
+    | (Totals & {
+        ruleset_version: string;
+        clauses: Record<string, string>;
+        lines: Line[];
+        steps: Step[];
+      })
+    | null;
+  core: { state: string; error: string | null } | null;
+}
+
+export class ApiError extends Error {
+  constructor(
+    readonly status: number,
+    message: string,
+  ) {
+    super(message);
+  }
+}
+
+/** Told when the server no longer knows who we are. */
+let onSignedOut = () => {};
+export function whenSignedOut(callback: () => void) {
+  onSignedOut = callback;
+}
+
+export async function api<T>(method: string, path: string, body?: unknown): Promise<T> {
+  const init: RequestInit = { method };
+  if (body instanceof FormData) {
+    init.body = body;
+  } else if (body !== undefined) {
+    init.body = JSON.stringify(body);
+    init.headers = { "Content-Type": "application/json" };
+  }
+  let response: Response;
+  try {
+    response = await fetch(`/api${path}`, init);
+  } catch {
+    throw new ApiError(0, "The server cannot be reached. Check your connection.");
+  }
+  if (response.status === 401 && path !== "/auth/login") onSignedOut();
+  if (!response.ok) {
+    const answer = await response.json().catch(() => null);
+    const message = answer?.error?.message ?? "Something went wrong. Try again in a minute.";
+    throw new ApiError(response.status, message);
+  }
+  return response.status === 204 ? (undefined as T) : ((await response.json()) as T);
+}

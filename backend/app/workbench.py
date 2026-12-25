@@ -1,0 +1,360 @@
+"""What the officer's screens show, read from the database. Amounts go out as text, never float."""
+
+from collections.abc import Iterable
+from decimal import Decimal
+from typing import Any
+from uuid import UUID
+
+from sqlalchemy import ColumnElement, Select, func, select, true
+from sqlalchemy.orm import Session, aliased
+
+from app.db.models import (
+    AdjudicationRow,
+    BillLine,
+    Claim,
+    ClaimSource,
+    ClaimStatus,
+    CoreSubmission,
+    Document,
+    ExtractedField,
+    FindingRow,
+    OfficerDecision,
+    Page,
+    Run,
+    User,
+)
+from app.domain.models import Decision, FraudFlag, TraceRow
+from app.rules.clauses import clause
+from app.rules.ruleset import current_ruleset
+
+PAGE_SIZE = 50
+FRAUD_CLAUSES = ("7.4",)
+"""Cited by the text of every fraud finding."""
+
+
+# The queue
+
+
+def _latest[T](entity: type[T], *where: ColumnElement[bool], newest: ColumnElement[Any]) -> Any:
+    """The newest matching row of a claim or a run, to join with."""
+    return aliased(entity, select(entity).where(*where).order_by(newest).limit(1).lateral())
+
+
+def queue(
+    session: Session,
+    *,
+    status: ClaimStatus | None,
+    include_decided: bool,
+    decision: Decision | None,
+    flagged: bool | None,
+    source: ClaimSource | None,
+    assigned_to: UUID | None,
+    q: str,
+    page: int,
+) -> dict[str, Any]:
+    """Oldest first, because the oldest claim has waited longest."""
+    run = _latest(Run, Run.claim_id == Claim.id, newest=Run.number.desc())
+    made = _latest(
+        AdjudicationRow, AdjudicationRow.run_id == run.id, newest=AdjudicationRow.id.desc()
+    )
+    core = aliased(
+        CoreSubmission,
+        select(CoreSubmission)
+        .join(OfficerDecision, CoreSubmission.decision_id == OfficerDecision.id)
+        .where(OfficerDecision.claim_id == Claim.id)
+        .order_by(OfficerDecision.version.desc())
+        .limit(1)
+        .lateral(),
+    )
+    patient = (
+        select(ExtractedField.value)
+        .where(
+            ExtractedField.run_id == run.id,
+            ExtractedField.name == "patient_name",
+            ExtractedField.chosen,
+        )
+        .scalar_subquery()
+    )
+    flags = made.trace["fraud_flags"]
+    query = (
+        select(Claim, run, made, core, patient, User.display_name)
+        .select_from(Claim)
+        .join(run, true())
+        .outerjoin(made, true())
+        .outerjoin(core, true())
+        .outerjoin(User, Claim.assigned_to == User.id)
+    )
+    if status:
+        query = query.where(Claim.status == status)
+    elif not include_decided:
+        query = query.where(Claim.status != ClaimStatus.DECIDED)
+    if decision:
+        query = query.where(made.decision == decision)
+    if flagged is not None:
+        count = func.coalesce(func.jsonb_array_length(flags), 0)
+        query = query.where(count > 0 if flagged else count == 0)
+    if source:
+        query = query.where(Claim.source == source)
+    if assigned_to:
+        query = query.where(Claim.assigned_to == assigned_to)
+    if q:
+        query = query.where(
+            Claim.external_id.icontains(q, autoescape=True)
+            | Claim.policy_number.icontains(q, autoescape=True)
+            | patient.icontains(q, autoescape=True)
+        )
+    rows = session.execute(
+        query.order_by(Claim.received_at, Claim.id).limit(PAGE_SIZE).offset((page - 1) * PAGE_SIZE)
+    )
+    return {
+        "total": _count(session, query),
+        "page": page,
+        "page_size": PAGE_SIZE,
+        "claims": [
+            _summary(claim, holder)
+            | {
+                "patient": name,
+                "plan": (run.policy or {}).get("plan"),
+                "step": run.step,
+                "recommendation": _totals(made) if made and _shows(run) else None,
+                "core": core.state.value if core else None,
+            }
+            for claim, run, made, core, name, holder in rows
+        ],
+    }
+
+
+def _count(session: Session, query: Select[*tuple[Any, ...]]) -> int:
+    rows = query.with_only_columns(Claim.id).order_by(None).subquery()
+    return session.scalar(select(func.count()).select_from(rows)) or 0
+
+
+def _shows(run: Run) -> bool:
+    return run.ready_at is not None
+
+
+def _summary(claim: Claim, holder: str | None) -> dict[str, Any]:
+    return {
+        "id": str(claim.id),
+        "claim_id": claim.external_id,
+        "policy_number": claim.policy_number,
+        "source": claim.source.value,
+        "status": claim.status.value,
+        "received_at": claim.received_at.isoformat(),
+        "assigned_to": holder,
+    }
+
+
+def _totals(made: AdjudicationRow) -> dict[str, Any]:
+    return {
+        "decision": made.decision.value,
+        "billed": str(made.billed),
+        "payable": str(made.payable),
+        "flags": made.trace["fraud_flags"],
+    }
+
+
+# One claim
+
+
+def case(session: Session, claim: Claim, viewer: User) -> dict[str, Any]:
+    run = session.scalars(
+        select(Run).where(Run.claim_id == claim.id).order_by(Run.number.desc()).limit(1)
+    ).one()
+    made = session.scalars(
+        select(AdjudicationRow)
+        .where(AdjudicationRow.run_id == run.id)
+        .order_by(AdjudicationRow.id.desc())
+        .limit(1)
+    ).first()
+    holder = session.get(User, claim.assigned_to) if claim.assigned_to else None
+    core = session.scalars(
+        select(CoreSubmission)
+        .join(OfficerDecision, CoreSubmission.decision_id == OfficerDecision.id)
+        .where(OfficerDecision.claim_id == claim.id)
+        .order_by(OfficerDecision.version.desc())
+        .limit(1)
+    ).first()
+    return _summary(claim, holder.display_name if holder else None) | {
+        "mine": claim.assigned_to == viewer.id,
+        "version": claim.version,
+        "network": claim.network,
+        "run": {
+            "number": run.number,
+            "status": run.status.value,
+            "step": run.step,
+            "error": run.error,
+        },
+        "policy": run.policy,
+        "pages": _pages(session, run),
+        "fields": _fields(session, run),
+        "findings": _findings(session, run, made),
+        "recommendation": _recommendation(session, run, made) if made else None,
+        "core": {"state": core.state.value, "error": core.last_error} if core else None,
+    }
+
+
+def _pages(session: Session, run: Run) -> list[dict[str, Any]]:
+    rows = session.execute(
+        select(Page, Document)
+        .join(Document, Page.document_id == Document.id)
+        .where(Document.run_id == run.id)
+        .order_by(Document.position, Page.page_no)
+    )
+    return [
+        {
+            "id": str(page.id),
+            "file": document.original_name,
+            "page_no": page.page_no,
+            "type": page.doc_type.value if page.doc_type else None,
+            "width": page.width,
+            "height": page.height,
+            "quarter_turns": page.quarter_turns,
+        }
+        for page, document in rows
+    ]
+
+
+def _place(page_id: UUID | None, box: list[Any] | None) -> dict[str, Any]:
+    return {"page_id": str(page_id) if page_id else None, "box": box}
+
+
+def _fields(session: Session, run: Run) -> list[dict[str, Any]]:
+    """Every reading of every field, the chosen one first."""
+    rows = session.scalars(
+        select(ExtractedField)
+        .outerjoin(Page, ExtractedField.page_id == Page.id)
+        .outerjoin(Document, Page.document_id == Document.id)
+        .where(ExtractedField.run_id == run.id)
+        .order_by(
+            ExtractedField.name, ExtractedField.chosen.desc(), Document.position, Page.page_no
+        )
+    )
+    return [
+        {
+            "name": row.name,
+            "value": row.value,
+            "text": row.raw_text,
+            "confidence": row.confidence.value,
+            "method": row.method,
+            "chosen": row.chosen,
+            **_place(row.page_id, row.bbox),
+        }
+        for row in rows
+    ]
+
+
+def _findings(session: Session, run: Run, made: AdjudicationRow | None) -> list[dict[str, Any]]:
+    """Flags first, then what an officer must settle, then what is only good to know."""
+    rows = session.scalars(
+        select(FindingRow).where(FindingRow.run_id == run.id).order_by(FindingRow.id)
+    ).all()
+    named = {str(row.evidence["claim_id"]) for row in rows if "claim_id" in row.evidence}
+    others = {
+        name: str(claim_id)
+        for name, claim_id in session.execute(
+            select(Claim.external_id, Claim.id).where(Claim.external_id.in_(named))
+        )
+    }
+    issues = made.trace["issues"] if made else []
+    # A problem with a file is kept as a finding and as an issue. Once is enough.
+    repeated = {(issue["code"], issue["message"]) for issue in issues}
+    found = [
+        {
+            "code": row.code,
+            "severity": row.severity.value,
+            "message": row.message,
+            "other_claim": {"claim_id": name, "id": others[name]}
+            if (name := str(row.evidence.get("claim_id"))) in others
+            else None,
+        }
+        for row in rows
+        if (row.code, row.message) not in repeated
+    ]
+    found += [
+        {
+            "code": issue["code"],
+            "severity": "issue",
+            "message": issue["message"],
+            "other_claim": None,
+        }
+        for issue in issues
+    ]
+    return sorted(found, key=lambda f: ("flag", "issue", "info").index(str(f["severity"])))
+
+
+def _recommendation(session: Session, run: Run, made: AdjudicationRow) -> dict[str, Any]:
+    lines = [TraceRow.model_validate(row) for row in made.trace["lines"]]
+    adjustments = [TraceRow.model_validate(row) for row in made.trace["adjustments"]]
+    on_bill = session.scalars(
+        select(BillLine).where(BillLine.run_id == run.id).order_by(BillLine.position)
+    ).all()
+    same = [(row.description, row.amount) for row in on_bill] == [
+        (row.label, row.billed) for row in lines
+    ]
+    shown = []
+    for index, row in enumerate(lines):
+        source = on_bill[index] if same else None
+        shown.append(
+            {
+                "label": row.label,
+                "billed": str(row.billed),
+                "payable": str(row.payable),
+                "clauses": row.clauses,
+                "reason": row.reason,
+                "category": source.category.value if source else None,
+                "confidence": source.confidence.value if source else None,
+                **_place(source.page_id if source else None, source.bbox if source else None),
+            }
+        )
+    plan = (run.policy or {}).get("plan")
+    cited = {number for row in [*lines, *adjustments] for number in row.clauses}
+    cited |= set(made.clauses)
+    if any(flag in made.trace["fraud_flags"] for flag in FraudFlag):
+        cited |= set(FRAUD_CLAUSES)
+    return _totals(made) | {
+        "ruleset_version": made.ruleset_version,
+        "clauses": _clause_texts(plan, cited),
+        "lines": shown,
+        "steps": running_total(made.billed, made.payable, lines, adjustments),
+    }
+
+
+def _clause_texts(plan: str | None, numbers: Iterable[str]) -> dict[str, str]:
+    """As worded in this member's own policy."""
+    if plan not in current_ruleset().plans:
+        return {}
+    return {number: clause(plan, number).text for number in sorted(numbers)}
+
+
+def running_total(
+    billed: Decimal, payable: int, lines: Iterable[TraceRow], adjustments: Iterable[TraceRow]
+) -> list[dict[str, Any]]:
+    """From billed to payable. Lines that lose money for the same reason make one step."""
+    lost: dict[tuple[str, tuple[str, ...]], tuple[Decimal, int]] = {}
+    for row in lines:
+        if row.payable != row.billed:
+            key = (row.reason, row.clauses)
+            amount, count = lost.get(key, (Decimal(0), 0))
+            lost[key] = amount + row.payable - row.billed, count + 1
+    changes = [
+        (f"{count} bill line{'s' if count > 1 else ''}", amount, clauses, reason)
+        for (reason, clauses), (amount, count) in lost.items()
+    ]
+    changes += [(row.label, row.payable, row.clauses, row.reason) for row in adjustments]
+    left = payable - billed - sum((change for _, change, _, _ in changes), Decimal(0))
+    if left:
+        changes.append(("Not worked out", left, (), "The bill lines are not known yet."))
+    steps, total = [], billed
+    for label, change, clauses, reason in changes:
+        total += change
+        steps.append(
+            {
+                "label": label,
+                "change": str(change),
+                "total": str(total),
+                "clauses": clauses,
+                "reason": reason,
+            }
+        )
+    return steps

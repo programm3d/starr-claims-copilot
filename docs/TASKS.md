@@ -110,7 +110,8 @@ All suites, plus a small generator for new claims (new names, amounts, layouts, 
 **Done when** `make eval` writes a report from a clean checkout, and gates fail the build when broken.
 
 ### T11 Workbench: queue and claim view
-Status: todo. Needs T02. Owns: `frontend/`. Start with seeded data.
+Status: done. In a browser, on 15 pack claims and one upload with sideways and upside-down photos, all 412 values, lines and finding links opened their page and showed their highlight. Tests check over all 60 pack claims that every line and field has a place and that the steps add up from billed to payable. Also built: login, upload, take and put back, process again. Needs T02. Owns: `frontend/`, `api/claims`, `api/sessions`, `workbench.py`, `users.py`.
+For T12: `claims.version` and `assigned_to` are there; the claim view has no Accept, Override or Send back yet, nor their keys `A` and `O`. `workbench.case` shows the newest adjudication row, so an override must not hide the recommendation. The queue shows the core status once there is a submission; its Retry button is T12.
 **Done when** every field and line opens and highlights its source on scans and tilted photos.
 
 ### T12 Decisions, audit view, metrics

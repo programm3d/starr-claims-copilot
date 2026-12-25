@@ -19,7 +19,9 @@ Two panes. Left: the page image, with thumbnails labelled by type. Right: the ca
 
 Override: choose a decision, edit line amounts or the total, and give a reason. The form shows the difference from the recommendation. A flagged claim needs a reason even to accept a payment.
 
-Keyboard: `J`/`K` next and previous field, `A` accept, `O` override, `N` next claim. Status is never shown by colour alone.
+Order on the right: findings, the five main fields, lines, how we got here, policy, other details.
+
+Keyboard: `J`/`K` next and previous field or line, `A` accept, `O` override, `N` next claim. Status is never shown by colour alone.
 
 States to build: empty queue, processing, failed step with retry, core failed, someone else has this claim, session ended.
 

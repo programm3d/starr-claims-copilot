@@ -14,6 +14,7 @@ dependencies = [
   "pydantic>=2.9",
   "pydantic-settings>=2.6",
   "pypdfium2>=4.30",
+  "python-multipart>=0.0.20",
   "pyyaml>=6.0",
   "rapidocr>=3.10",
   "sqlalchemy>=2.0",

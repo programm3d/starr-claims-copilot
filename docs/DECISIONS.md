@@ -41,6 +41,10 @@
 | D35 | Pages are straightened before the LLM sees them, and it gets 40 s to answer (T05, 25 Dec) | At a tilt of about one degree it copied amounts one row off. Replies took from 3 to 56 s, and a claim should be ready within 60 |
 | D36 | A claim waits at most 90 s for the core, whatever its source. Replaces the 30 minutes for uploads (T06, 25 Dec) | An officer gets the claim as `query` and can process it again. One rule is simpler than two |
 | D37 | A bad file does not stop a claim, but its result becomes `query` (T06, 25 Dec) | The missing page might be the one that matters |
+| D38 | Sessions are a signed cookie for 12 hours, with no session table. The signature covers the password hash (T11, 25 Dec) | Nothing to store or clean up, and a new password ends old sessions. Signing out only removes the cookie from that browser |
+| D39 | Officers are created with `python -m app.users`, which prints a random password once (T11, 25 Dec) | No password is ever in git or in the settings |
+| D40 | "Process again" uses the stored files if all were fetched, and downloads otherwise (T11, 25 Dec) | Links to claim files may expire |
+| D41 | A scan is turned upright on screen by quarter turns only, together with its highlight (T11, 25 Dec) | The officer sees the real photo, and a box cannot drift from its words |
 
 Add new rows here with the date and the task.
 

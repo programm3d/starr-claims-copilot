@@ -1,0 +1,66 @@
+import type { MouseEvent, ReactNode } from "react";
+import type { Decision, QueueRow } from "./api";
+import { words } from "./format";
+import { navigate } from "./hooks";
+
+export const DECISION: Record<Decision, string> = {
+  approve: "Approve",
+  partial: "Pay in part",
+  reject: "Reject",
+  query: "Query",
+};
+
+export function DecisionTag({ decision }: { decision: Decision }) {
+  return (
+    <span className="tag" data-kind={decision}>
+      {DECISION[decision]}
+    </span>
+  );
+}
+
+export function FlagTags({ flags }: { flags: string[] }) {
+  return flags.map((flag) => (
+    <span className="tag" data-kind="flag" key={flag}>
+      ⚑ {words(flag)}
+    </span>
+  ));
+}
+
+export const STEPS: [name: string, label: string][] = [
+  ["download", "Fetch files"],
+  ["classify", "Sort pages"],
+  ["extract", "Read values"],
+  ["policy_lookup", "Look up policy"],
+  ["decide", "Work out amount"],
+];
+
+export function progress(row: Pick<QueueRow, "status" | "step">): string {
+  if (row.status === "processing") {
+    const at = STEPS.findIndex(([name]) => name === row.step);
+    return at < 0 ? "Processing" : `${STEPS[at]?.[1]} (${at + 1}/${STEPS.length})`;
+  }
+  return { queued: "Waiting to start", ready: "Ready", failed: "Failed", decided: "Decided" }[
+    row.status
+  ];
+}
+
+export function Link({ to, children }: { to: string; children: ReactNode }) {
+  const go = (event: MouseEvent) => {
+    if (event.ctrlKey || event.metaKey || event.shiftKey || event.button) return;
+    event.preventDefault();
+    navigate(to);
+  };
+  return (
+    <a href={to} onClick={go}>
+      {children}
+    </a>
+  );
+}
+
+export function Alert({ children }: { children: ReactNode }) {
+  return children ? (
+    <p className="alert" role="alert">
+      {children}
+    </p>
+  ) : null;
+}

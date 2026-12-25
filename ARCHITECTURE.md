@@ -47,13 +47,15 @@ Not used, on purpose: Kubernetes, Kafka, Redis, a vector database, an agent fram
 | Postgres as the queue | A message broker | Would need revisiting well above 40,000 claims a month |
 | One VM | A cluster | No automatic failover; recovery is a restore from backup |
 
-Status: this is the design. Only the skeleton is built; README has the feature status.
+Status: this is the design. README says what is built.
 
 ## Repo layout
 
 ```
 backend/app/
-  api/            routes: eval hook, claims, decisions, metrics, chat
+  api/            routes: eval hook, sessions, claims; later decisions, metrics, chat
+  workbench.py    what the officer's screens show
+  users.py        accounts, passwords, session cookies
   domain/         pure models: Claim, Bill, LineItem, Finding, Adjudication
   extraction/     files, ocr, classify, labels (from OCR), vision (from the LLM), parse, reconcile, prompts/
   rules/          engine.py, plans.yaml, clauses.yaml     (no I/O)
@@ -141,6 +143,6 @@ If neither provider works: `LLM_PROVIDER=none` (OCR only). Google lists Gemini F
 ## Security
 
 - The test hook must be open, so guard its downloads: `http`/`https` only, resolve the host and block private, loopback, link-local and metadata addresses (re-check on redirect), 25 MB per file, 40 files, 100 pages per claim, PDF/JPEG/PNG by content, 30 s timeout. The connection goes to the address that was checked, so a second DNS answer cannot lead elsewhere. Allow localhost only when `APP_ENV=test`.
-- The workbench needs a login: seeded officer accounts, `httpOnly` cookie, passwords printed once by the seed command. Roles: officer, admin.
+- The workbench needs a login: accounts made with `python -m app.users`, which prints the password once; a signed `httpOnly`, `SameSite=Strict` cookie, `Secure` when the site is on HTTPS. Roles: officer, admin.
 - Uploaded files are served only to signed-in users, with `nosniff`. Render page images, never the raw PDF.
 - XML: escape every value going out; parse with `defusedxml`.
