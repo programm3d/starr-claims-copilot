@@ -244,7 +244,11 @@ def test_threads_share_one_login(core: FakeCore, client: CoreClient) -> None:
     assert core.calls == {"Login": 1, "GetPolicy": 16}
 
 
-def test_many_threads_with_a_busy_core_that_drops_sessions(core: FakeCore, clock: Time) -> None:
+def test_many_threads_with_a_busy_core_that_drops_sessions(
+    core: FakeCore, clock: Time, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    # About 4 in 10 calls fail here, so with 8 tries one in 20 runs would fail by chance.
+    monkeypatch.setattr("app.core_adapter.client.TRIES", 30)
     core.busy_rate, core.session_calls = 0.25, 9
     client = make(core, clock)
     in_parallel(8, lambda: [client.get_policy(NUMBER) for _ in range(10)])
