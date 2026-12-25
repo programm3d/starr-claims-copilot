@@ -4,7 +4,7 @@ Newest first. For rule changes give the ruleset version, effective date, who ask
 
 ## Rules 2027.1, change request from Starr Health
 
-Built 25 Dec 2026. Applies to admissions from **1 Jan 2027**; earlier admissions keep rules 2026.1.
+Shipped to the live site on **25 Dec 2026**. Applies to admissions from **1 Jan 2027**; earlier admissions keep rules 2026.1.
 
 - **Day-care claims.** Room limits and the proportionate deduction no longer apply when the discharge summary says day care, or admission and discharge are on the same date. Why: there is no room stay, and the policy pays these without 24 hours in hospital.
 - **15% co-pay outside the network**, added to the age co-pay, at most 30% together. Why: Starr Health's rule for its new policy year.

@@ -74,4 +74,4 @@ Tests for this: `backend/tests/integration/test_change_request.py`.
 | Opened in the portal | 23 Dec 2026, 10:00 |
 | Read by us | 25 Dec 2026, evening |
 | Built and tested | 25 Dec 2026 |
-| Live | Not yet |
+| Live | 25 Dec 2026, 23:01 IST |

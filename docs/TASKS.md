@@ -123,7 +123,7 @@ Mumbai VM, TLS, backups, the pack's bills in the duplicate index when `SEED_PACK
 **Done when** the `hook` suite passes against the public URL and still passes after a reboot.
 
 ### T14 Change request
-Status: done, not live yet. 15 of 15 cases, gold 20/20, and the 60 pack claims moved to 2027 equal the reference. Tried in a browser on a local stack with a fake core. Needs T03. Owns: `rules/data/rules-2027.1.yaml`, `evals/change_request.json`, `tools/evals.py`.
+Status: done, live since 25 Dec. 15 of 15 cases, gold 20/20, and the 60 pack claims moved to 2027 equal the reference. Tried in a browser on a local stack with a fake core. Needs T03. Owns: `rules/data/rules-2027.1.yaml`, `evals/change_request.json`, `tools/evals.py`.
 See CHANGE_REQUEST. **Done when** its cases pass, old gold is still 20/20, and the changelog and evals are updated.
 
 ### T15 Bonus

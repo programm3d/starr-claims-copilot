@@ -87,7 +87,7 @@ docker compose exec api python -m app.users officer1 "First Officer"
 | M4 Fraud signals | Checks built and run in the claim pipeline. All 7 suspicious pack claims flagged, no false alarms on the other 53; gold confirms 2 of the 7 |
 | M5 Officer workbench | Login, queue, claim view with source highlights, clause texts, upload and processing again built and checked in a browser. Accept, override with a reason, send back, audit trail and metrics built and tested with a fake core |
 | M6 SOAP core adapter | Shared session, retries, submitting once and in order, and reconciling are built and tested against a fake core. Only login and policy lookup have been seen working on the real core; the reply formats for submitting and status are assumed from its published contract. Officers' decisions are sent from the workbench |
-| M7 Change request | Built and tested: day-care claims, the co-pay outside the network, and rules by admission date. See [below](#change-request-before-and-after) |
+| M7 Change request | Live since 25 Dec 2026: day-care claims, the co-pay outside the network, and rules by admission date. See [below](#change-request-before-and-after) |
 | G1 Evals | `make eval` measures the rules on gold and on the change request cases, and writes a report to [evals/reports](evals/reports). The other suites are not built |
 | G2 Audit trail | Append-only log built and tested; records every processing step, officers' views and decisions with before and after, and what the core answered. Shown per claim, with a JSON download |
 | Docker Compose install (bonus) | One script sets up a server with HTTPS, backups and restart. Runs on a server in Mumbai and came back by itself after a reboot |
