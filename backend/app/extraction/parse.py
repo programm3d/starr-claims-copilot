@@ -129,9 +129,14 @@ def rooms(text: str) -> tuple[Room, ...] | None:
         rf"([a-z][a-z \-]*?)\s*@\s*(?:rs\.?|₹|inr)?\s*({AMOUNT})\s*/?\s*(?:per\s*)?day"
         r"\s*[x*\N{MULTIPLICATION SIGN}]\s*(\d+)"
     )
-    for kind, rate, days in re.findall(pattern, text.lower()):
+    for kind, rate, days in re.findall(pattern, _zeros(text.lower())):
         found.append(Room(room_type=room_type(kind), rate=amount(rate), days=int(days)))
     return tuple(found) or None
+
+
+def _zeros(text: str) -> str:
+    """`5,0oo` is 5,000."""
+    return re.sub(r"(?<=[\d,])o+(?=[,./ ]|$)", lambda m: "0" * len(m[0]), text)
 
 
 def room_type(text: str) -> RoomType | None:

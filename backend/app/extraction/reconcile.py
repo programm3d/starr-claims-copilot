@@ -205,6 +205,11 @@ def reconcile(
         if best is None or best.confidence is Confidence.LOW:
             message = f"The {what} was not found or could not be read with confidence."
             issues.append(Issue(code=f"{OUTPUT_NAMES[name]}_unclear", message=message))
+        elif name == "name":
+            for kind, group in (("bill", bill_pages), ("discharge summary", summary)):
+                if group and not any("name" in p.values for p in group):
+                    message = f"The {kind} does not show whose it is, or it could not be read."
+                    issues.append(Issue(code="patient_name_unclear", message=message))
 
     treatment = " ".join(
         p.values[n].text for p in summary for n in ("diagnosis", "procedure") if n in p.values

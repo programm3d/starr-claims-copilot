@@ -8,7 +8,7 @@
 |---|---|---|---|
 | Rules alone | Checked transcriptions, and `evals/change_request.json` worked out by hand | Nothing | Rules are right. `--only 2026.1` gives the numbers before the change request |
 | Pack | Saved OCR words of all 60 claims | Nothing | Reading, fraud checks and rules together |
-| Made-up claims, sets A to E | Saved OCR words of 192 claims in 25 layouts | Nothing | How layouts outside the pack are read |
+| Made-up claims, sets A to G | Saved OCR words of 288 claims in 37 layouts | Nothing | How layouts outside the pack are read |
 | Scans, `--scans 20` | The scans of the gold claims | The claims pack | The same from the images, with time per step |
 | Scans with the LLM, `--scans 20 --llm` | As above | An LLM in the settings. Costs money | Adds the cost per claim. Not run yet |
 | Live site, `scripts/check_site.py --files` | Gold claims through the test hook | A deployment | What the graders will see |
@@ -26,7 +26,7 @@ Code: `tools/metrics.py` counts, `tools/suites.py` runs the claims, `tools/evals
 - **Wrong without an officer**: claims decided by themselves with a wrong decision, amount or field. The number that matters most.
 - **Cost** per claim in rupees, and **latency** per step (median, 90th percentile).
 
-Keep results on the 20 gold claims apart from results on our own labels. The 20 gold claims were used to work out the rules, so say so in the README: the score on them is not evidence for unseen claims. Set E is the honest test of reading: 48 claims in 6 new layouts, drawn after the reader was finished and scored before any change to it. Once the reader is changed because of set E, say so and draw a new set.
+Keep results on the 20 gold claims apart from results on our own labels. The 20 gold claims were used to work out the rules, so say so in the README: the score on them is not evidence for unseen claims. The honest test of reading is the first score of a set: drawn after the reader was finished, scored before any change to it. Sets E, F and G each have one, kept in `evals/reports/2026-12-26-first-score-*.md`. All three have since been used to improve the reader, so their scores in newer reports only guard against getting worse. For new evidence draw a new set.
 
 ## Gates before each deploy
 

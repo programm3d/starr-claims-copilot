@@ -1,7 +1,7 @@
 # Names as printed on bills and discharge summaries. Matching ignores case and punctuation.
-# A name that is not here is `unknown` and goes to an officer, unless T08 maps it first.
+# A name that is not here, nor made of the words below, is `unknown` and goes to an officer.
 items:
-  room_rent: [Room rent, Room charges, Bed charges, ICU charges, Day care charges, Day care bed charges]
+  room_rent: [Room rent, Room charges, Bed charges, Ward charges, ICU charges, Day care charges, Day care bed charges]
   nursing: [Nursing charges, Nursing]
   doctor_visit: [Doctor visit charges, Doctor visits, Consultant visit charges]
   surgeon: [Surgeon fees, Surgeon fee, Surgeon charges]
@@ -9,7 +9,7 @@ items:
   ot: [OT charges, Operation theatre charges]
   pharmacy: [Pharmacy, Medicines]
   implants: [Implants, Implant]
-  consumables: [Consumables]
+  consumables: [Consumables, OT consumables, Ward consumables, Ward supplies]
   diagnostics: [Diagnostics, Investigations, Lab charges]
   non_payable:
     - Admission kit
@@ -20,6 +20,27 @@ items:
     - Diet charges for attendant
     - Telephone charges
     - Cosmetic charges
+
+# For other names, such as "Nursing and RMO charges": every word must be here, and all groups named
+# must be paid the same way. The group is then the first one named.
+words:
+  ignored: [care, charge, charges, fee, fees, rent, cost, costs, bill, services, service, and, of, the, for, professional,
+    medical, surgical, issued, used, total, per, day, days, item, items, ip, inpatient]
+  room_rent: [room, bed, accommodation, boarding, icu]
+  nursing: [nursing, nurse, nurses]
+  doctor_visit: [doctor, doctors, dr, consultant, consultants, consultation, consultations, physician, visit, visits,
+    visiting, rmo]
+  surgeon: [surgeon, surgeons]
+  anaesthetist: [anaesthetist, anesthetist, anaesthetists, anaesthesia, anesthesia, anaesthesiologist,
+    anesthesiologist]
+  ot: [ot, operation, operating, theatre, theater]
+  pharmacy: [pharmacy, medicine, medicines, medication, medications, drug, drugs]
+  implants: [implant, implants]
+  consumables: [consumable, consumables, disposable, disposables, supplies]
+  diagnostics: [diagnostic, diagnostics, investigation, investigations, lab, laboratory, pathology, radiology, imaging,
+    test, tests, xray, xrays]
+  non_payable: [glove, gloves, toiletry, toiletries, attendant, attendants, telephone, phone, cosmetic, cosmetics,
+    documentation, meals, food, diet]
 
 conditions:
   cataract: [Cataract, Cataract surgery, Senile cataract]

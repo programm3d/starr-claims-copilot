@@ -99,15 +99,15 @@
   "cpus": 2,
   "seconds": {
    "open files": {
-    "median": 0.18,
-    "p90": 0.21
+    "median": 0.13,
+    "p90": 0.16
    },
    "read pages": {
-    "median": 3.04,
-    "p90": 3.33
+    "median": 3.18,
+    "p90": 3.38
    },
    "find values": {
-    "median": 0.0,
+    "median": 0.01,
     "p90": 0.01
    },
    "check and decide": {
@@ -115,8 +115,8 @@
     "p90": 0.0
    },
    "whole claim": {
-    "median": 3.33,
-    "p90": 3.67
+    "median": 3.35,
+    "p90": 3.66
    }
   },
   "inr_per_claim": 0.0

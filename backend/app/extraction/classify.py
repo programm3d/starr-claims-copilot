@@ -8,6 +8,7 @@ from app.db.models import DocType
 RULES: dict[DocType, tuple[tuple[str, int], ...]] = {
     DocType.BILL: (
         (r"final ?bill|bill of supply|tax invoice|hospital bill|in-?patient bill", 3),
+        (r"statement of account|account statement", 3),
         (r"\binvoice\b", 2),
         (r"\bbill (no|number|date)\b", 2),
         (r"\bparticulars\b", 1),
@@ -16,7 +17,12 @@ RULES: dict[DocType, tuple[tuple[str, int], ...]] = {
         (r"\b(grand )?total\b", 1),
     ),
     DocType.DISCHARGE: (
-        (r"(discharge|day ?-?care) ?(summary|card|report)", 4),
+        (
+            r"(discharge|day ?-?care) ?(summary|card|report|note|certificate)"
+            r"|summary (of|at|on) discharge",
+            4,
+        ),
+        (r"\bwas admitted\b.*\bdischarged\b", 3),
         (r"\bdate of (admission|discharge)\b", 1),
         (r"\bdiagnosis\b", 1),
         (r"course in (the )?hospital", 2),

@@ -139,6 +139,13 @@ def test_missing_everywhere(name: str, code: str) -> None:
     assert code in codes(extracted(CLAIM, pages))
 
 
+@pytest.mark.parametrize("page_id", [BILL, SUMMARY])
+def test_a_page_that_does_not_show_whose_it_is(page_id: str) -> None:
+    """Its name could be someone else's, so the names were not compared."""
+    ocr = ocr_with(page_id, lambda p: edit(p, name=None))
+    assert "patient_name_unclear" in codes(extracted(CLAIM, ocr, {}))
+
+
 def test_wrong_policy_number_on_the_documents() -> None:
     pages = tuple(
         edit(p, policy_number="STH2400999") if "policy_number" in p.fields else p

@@ -105,7 +105,7 @@ For T06: `get_client()`, `get_policy(number, within=90)`, `policies.cached` and 
 **Done when** every test in CORE_ADAPTER passes. No test touches the real core.
 
 ### T10 Evals
-Status: done. `make eval` runs every suite that needs no scans, fails on 17 gates and runs in CI; 8 deliberate breakages all failed it. On 48 claims in layouts new to the reader: five-field F1 92.6%, nothing wrong without an officer, no false fraud flag, but 16 of 24 clean claims go to an officer. Made-up claims have no waiting-period rejects; those are covered by nine pack claims and the rules tests. Left: the LLM on the scans (`--scans 20 --llm`, costs money), and quotes with T08. Needs T06. Owns: `evals/`.
+Status: done. `make eval` runs every suite that needs no scans, fails on 21 gates and runs in CI. On three sets of 48 claims in layouts new to the reader (E, F, G): nothing wrong without an officer, but 16 to 20 of 24 clean claims go to an officer, and set F raised 8 false fraud alarms, since fixed. Made-up claims have no waiting-period rejects; those are covered by nine pack claims and the rules tests. Left: the LLM on the scans (`--scans 20 --llm`, costs money), and quotes with T08. Needs T06. Owns: `evals/`.
 All suites, plus a small generator for new claims (new names, amounts, layouts, date formats, planted fraud, waiting-period rejects).
 **Done when** `make eval` writes a report from a clean checkout, and gates fail the build when broken.
 

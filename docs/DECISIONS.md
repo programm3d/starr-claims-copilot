@@ -59,6 +59,9 @@
 | D53 | An unknown network sends a 2027 claim to an officer (T14, 25 Dec) | 15% must not be guessed |
 | D54 | The queue takes jobs of the claim that came first (T13, 25 Dec) | With 20 claims sent at once, even the first was ready only after 165 s |
 | D55 | Set E of made-up claims was scored before any change to the reader, and the result is published as it is (T10, 26 Dec) | Every other set was used to improve the reader. A failing layout is a finding, not a reason to redraw it |
+| D56 | Items are matched by known words when the name is not listed, only if every word is known and all groups named are paid the same way (26 Dec) | Lists of full names never end. A mixed name such as `Pharmacy and gloves` still goes to an officer |
+| D57 | A bill or summary without a readable patient name goes to an officer, even if another page shows the name (26 Dec) | Otherwise a summary of someone else passes when its name is not read |
+| D58 | A room rate printed nowhere is not worked out from rent and dates by the reader (26 Dec) | Hospitals count days differently, and a wrong rate changes the payment. |
 
 Add new rows here with the date and the task.
 

@@ -82,7 +82,7 @@ docker compose exec api python -m app.users officer1 "First Officer"
 | Requirement | Status |
 |---|---|
 | M1 Discovery, architecture, rollout | Draft |
-| M2 Ingestion and extraction | Job queue with retries and crash recovery built and tested. Pages are read and sorted locally (286 of 286 correct); fields and bill lines are picked out by OCR with their position, and compared with an LLM reading when one is available. OCR alone gives the expected result on all 60 pack claims, which were also used to build it. On made-up layouts it had not seen, it read 24 of 36 claims fully and sent the other 12 to an officer, none wrong. The LLM reading works with two providers; one has been tried live on 50 made-up or synthetic claims. Runs as part of the claim pipeline |
+| M2 Ingestion and extraction | Job queue with retries and crash recovery built and tested. Pages are read and sorted locally (286 of 286 correct); fields and bill lines are picked out by OCR with their position, and compared with an LLM reading when one is available. OCR alone gives the expected result on all 60 pack claims, which were also used to build it. On made-up layouts with unfamiliar wording, most claims go to an officer and none passes wrongly without one (see Evals). The LLM reading works with two providers; one has been tried live on 50 made-up or synthetic claims. Runs as part of the claim pipeline |
 | M3 Adjudication | Rules engine built and runs in the claim pipeline. 20/20 on gold, which is also the set the rules were derived from. LLM clause explanations not started |
 | M4 Fraud signals | Checks built and run in the claim pipeline. All 7 suspicious pack claims flagged, no false alarms on the other 53; gold confirms 2 of the 7 |
 | M5 Officer workbench | Login, queue, claim view with source highlights, clause texts, upload and processing again built and checked in a browser. Accept, override with a reason, send back, audit trail and metrics built and tested with a fake core |
@@ -112,19 +112,22 @@ The report with `--only 2026.1` shows 4 instead of 3, because it uses the old ru
 
 Run `make eval`, or the line for it in [docs/specs/EVALS.md](docs/specs/EVALS.md). Full reports: [evals/reports](evals/reports). OCR alone, no LLM:
 
-| 26 Dec 2026 | 20 gold claims | 48 made-up claims in new layouts |
-|---|---|---|
-| F1 of the five fields | 100% | 92.6% |
-| F1 of bill lines (category and amount) | 100% | 91.3% |
-| Exact payable amount | 20/20 | 40/48 |
-| Right decision | 20/20 | 32/48 |
-| Wrong without an officer seeing it | 0 | 0 |
-| Clean claims sent to an officer | 0 | 16 of 24 |
-| Fraud caught, false alarms | 2 of 2, 0 | 21 of 24, 0 |
+| 26 Dec 2026 | 20 gold claims | Set E, first score | Set F, first score | Set G, first score |
+|---|---|---|---|---|
+| F1 of the five fields | 100% | 92.6% | 85.2% | 92.0% |
+| F1 of bill lines (category and amount) | 100% | 91.3% | 87.2% | 92.4% |
+| Exact payable amount | 20/20 | 40/48 | 24/48 | 30/48 |
+| Right decision | 20/20 | 32/48 | 28/48 | 31/48 |
+| Wrong without an officer seeing it | 0 | 0 | 0 | 0 |
+| Clean claims sent to an officer | 0 | 16 of 24 | 20 of 24 | 17 of 24 |
+| Fraud caught | 2 of 2 | 21 of 24 | 16 of 24 | 20 of 24 |
+| False fraud alarms | 0 | 0 | 8 | 0 |
 
-The gold score is not evidence for unseen claims: the rules and the reader were built with those claims. The second column is the honest test. Its layouts were drawn after the reader was finished, and scored before any change to it. All 16 wrong decisions there were to ask an officer, and the 3 frauds not flagged also went to one.
+The gold score is not evidence for unseen claims: the rules and the reader were built with those claims. Sets E, F and G are the honest test: 48 made-up claims each, in 6 layouts with their own wording, drawn after the reader was finished and scored before any change to it. After each score the reader was improved with that set, then the next one was drawn.
 
-From the scans, one gold claim takes 3.3 s (9 of 10 within 3.7 s) on 2 CPUs of a laptop, nearly all of it OCR. Downloads and the insurer's core come on top.
+What this shows: with OCR alone, about two of three clean claims in a layout with unfamiliar wording go to an officer. That share did not fall from E to G. What did change is safety: set F raised 8 false fraud alarms, set G none. Every fraud that was not flagged also went to an officer. On the sets as they are read now, 0, 4 and 8 of the 24 clean claims go to an officer, but those layouts are no longer new.
+
+From the scans, one gold claim takes 3.4 s (9 of 10 within 3.7 s) on 2 CPUs of a laptop, nearly all of it OCR. Downloads and the insurer's core come on top.
 
 ## AI usage log
 
@@ -146,5 +149,6 @@ From the scans, one gold claim takes 3.3 s (9 of 10 within 3.7 s) on 2 CPUs of a
 | 25 Dec 2026 | An AI coding agent wrote officer decisions, the audit view and metrics (T12) | 29 tests written first, with a fake core; the screens tried in a browser, which found a dialog where Enter cancelled instead of confirming, now fixed |
 | 25 Dec 2026 | An AI coding agent built the change request (T14) | Expected amounts worked out by hand first, and an independent reference written; all 60 pack claims moved to 2027; 30 drawn and scanned day-care claims; the upgrade tried on a database with old claims; 13 deliberate breakages, 11 caught at first and tests added for the other two |
 | 26 Dec 2026 | An AI coding agent built the evals (T10) | Metric tests worked out by hand; expected amounts from the independent reference; 48 new claims drawn, looked at and scored once; 8 deliberate breakages, all caught by the gates |
+| 26 Dec 2026 | An AI coding agent widened the OCR reader with sets E, F and G | F and G each scored once before the reader changed for them; 5,760 random missed words, false fraud flags down from 86 to 4; 17 deliberate breakages, 16 caught at first and one test corrected |
 
 Add a row whenever AI does a meaningful piece of work.

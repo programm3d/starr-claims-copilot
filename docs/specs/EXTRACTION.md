@@ -53,7 +53,7 @@ Read by OCR only. The hospital is the name in the first rows of a bill plus the 
 
 ## Layouts
 
-OCR rules handle values beside or below their label, summaries written in sentences, tables with extra columns (date, code, quantity, rate), room type, rate and days printed apart, and discounts, taxes and advances around the total. `python -m tests.layouts A` (to `D`; D has day-care claims of 2027) in the tools container prints the score for made-up layouts. New layouts go into a new set, scored once before changing the reader.
+OCR rules handle values beside or below their label, summaries written in sentences, tables with extra columns (date, code, quantity, rate), room type, rate and days printed apart, and discounts, taxes and advances around the total. `python -m tests.layouts A` (to `D`; D has day-care claims of 2027; E to G are scored by `make eval`) in the tools container prints the score for made-up layouts. New layouts go into a new set, scored once before changing the reader.
 
 Not handled by OCR alone, so an officer decides: item names not in the catalogue, labels with unknown wording, bills over several pages.
 
@@ -71,7 +71,18 @@ Not handled by OCR alone, so an officer decides: item names not in the catalogue
 
 Set C has now been used to write rules, so it no longer shows how unseen layouts are read.
 
-**Set E, 48 claims in 6 new layouts, OCR alone, 26 Dec:** two layouts need no officer except for planted fraud. The other four always go to one: a label the reader does not know (`Diagnosis (Final)`, `Statement No`), a total it does not know (`Total Invoice Value`), which it then adds to the lines, a diagnosis that is not found in a story, or item names outside the catalogue. Nothing wrong passed without an officer. The reader has not been changed for set E.
+**Sets E, F and G, OCR alone, 26 Dec.** 48 claims in 6 new layouts each, scored once before the reader was changed for them. First scores are in the README. What they showed and what was done:
+
+- Unknown wording of labels, totals and items sent most claims to an officer. More wordings are known now. Dates are also found by part of their label (`In Date`), a room by its form (`ICU @ Rs 14,000/day x 4`), and an item by its words (see below).
+- **A discharge summary of someone else passed unseen** when its name could not be read (found while fixing set F). A bill or summary without a readable name now goes to an officer.
+- **False fraud alarms** when a total in unknown wording was taken for a charge, or a name and its amount were printed at slightly different heights. A figure that equals the sum of the lines above it ends the table, and such halves are joined.
+- A charge that lost its name or its amount in the scan is kept as an incomplete line. Dropped, it made an honest bill look altered.
+
+An item is first looked up in the list of names in `catalog.yaml`. If it is not there, every word must be in the list of words, and all groups named must be paid the same way: `Nursing and RMO charges` is known, `Pharmacy and gloves` is not and goes to an officer.
+
+Left to an officer on purpose: `Account No` or `Sr. No` as a bill number, because they often mean something else, and a room rate that is printed nowhere, because hospitals count days differently and a wrong rate changes the payment.
+
+5,760 random missed words on sets A to E: 4 false fraud flags (86 before), and 4 day-care claims worked out as normal stays because the only word that said so was missing (the same 4 kinds before).
 
 6,000 random single misreadings on set C with saved LLM replies: one wrong bill passed silently, where the LLM had misread an amount and OCR then swapped that amount with its neighbour. None raised a false fraud flag. Before 25 Dec about 5% did, because a name, date or age that only the LLM had read counted as certain. Now it does only if a second page shows it too.
 

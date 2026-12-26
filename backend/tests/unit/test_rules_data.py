@@ -56,6 +56,51 @@ def test_names_ignore_case_and_punctuation() -> None:
     assert condition("KIDNEY  STONES.") is Condition.KIDNEY_STONES
 
 
+@pytest.mark.parametrize(
+    ("name", "category"),
+    [
+        ("Nursing care", Category.NURSING),
+        ("Drugs and medicines", Category.PHARMACY),
+        ("Drugs & Medicines", Category.PHARMACY),
+        ("Lab and imaging", Category.DIAGNOSTICS),
+        ("Theatre charges", Category.OT),
+        ("Surgeon's fee", Category.SURGEON),
+        ("ICU charges", Category.ROOM_RENT),
+        ("Surgical gloves", Category.NON_PAYABLE),
+        ("Attendant's meals", Category.NON_PAYABLE),
+        ("Surgeon professional charges", Category.SURGEON),
+        ("Operation theatre rent", Category.OT),
+        ("Rent", Category.UNKNOWN),
+        ("Equipment rent", Category.UNKNOWN),
+        ("Laboratoryinvestigations", Category.DIAGNOSTICS),
+        ("Room rent and boarding", Category.ROOM_RENT),
+        ("Nursing and RMO charges", Category.NURSING),
+        ("Pathology and radiology", Category.DIAGNOSTICS),
+        ("Pharmacy and consumables issued", Category.PHARMACY),
+        ("Surgical disposables", Category.CONSUMABLES),
+        ("Anaesthesia professional fee", Category.ANAESTHETIST),
+        # Two groups that are paid differently, or a word that is not known.
+        ("Pharmacy and gloves", Category.UNKNOWN),
+        ("OT medicines", Category.UNKNOWN),
+        ("Room rent and nursing", Category.UNKNOWN),
+        ("Non medical consumables", Category.UNKNOWN),
+        ("Nursing home registration", Category.UNKNOWN),
+        ("Pharmacy return", Category.UNKNOWN),
+        ("Surgical charges", Category.UNKNOWN),
+        ("Attendant nursing", Category.UNKNOWN),
+        ("Surgery package", Category.UNKNOWN),
+        ("Cot charges", Category.UNKNOWN),
+        # Not in the policy's list and not clearly one of its groups: for an officer.
+        ("Registration charges", Category.UNKNOWN),
+        ("Miscellaneous charges", Category.UNKNOWN),
+        ("Package charges", Category.UNKNOWN),
+        ("Hospital charges", Category.UNKNOWN),
+    ],
+)
+def test_other_names_of_items(name: str, category: Category) -> None:
+    assert item_category(name) is category
+
+
 def test_unlisted_names_are_unknown() -> None:
     assert item_category("Robotic assistance") is Category.UNKNOWN
     assert condition("ACL repair") is Condition.UNKNOWN

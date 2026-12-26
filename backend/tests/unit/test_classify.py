@@ -14,6 +14,11 @@ from app.extraction.classify import classify
         ("Dr. P. Sinha MBBS, MS Clinic Rx Tab Ibuprofen 400", DocType.PRESCRIPTION),
         ("Precision Diagnostics Lab Collected Haemoglobin 14.0 g/dL", DocType.LAB),
         ("LABORATORY REPORT Hemoglobin", DocType.LAB),
+        ("Trust Hospital SUMMARY OF DISCHARGE Name of Patient", DocType.DISCHARGE),
+        ("Discharge Certificate Name Age", DocType.DISCHARGE),
+        ("Asha Rao was admitted on 1 May with fever and discharged on 3 May", DocType.DISCHARGE),
+        ("STATEMENT OF ACCOUNT Room rent 5,000 Total 9,000", DocType.BILL),
+        ("PATIENT ACCOUNT STATEMENT Room rent 5,000 Total 9,000", DocType.BILL),
     ],
 )
 def test_known_pages(text: str, expected: DocType) -> None:
@@ -21,7 +26,7 @@ def test_known_pages(text: str, expected: DocType) -> None:
 
 
 @pytest.mark.parametrize(
-    "text", ["", "Consent form for surgery", "Total", "Invoice", "Diagnosis: fever"]
+    "text", ["", "Summary", "Consent form for surgery", "Total", "Invoice", "Diagnosis: fever"]
 )
 def test_unclear_pages_are_left_open(text: str) -> None:
     assert classify(text) is None

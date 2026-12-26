@@ -98,6 +98,9 @@ def test_rooms() -> None:
     (odd,) = parse.rooms("Recliner @ Rs 100/day x 1") or ()
     assert odd.room_type is None
     assert parse.rooms("Single room") is None
+    for misread in ("Single room @ Rs 5,0oo/day x 4", "Single room @ Rs 5,OOO/day x 4"):
+        (room,) = parse.rooms(misread) or ()
+        assert room.rate == 5000
 
 
 def test_small_ones() -> None:
@@ -120,5 +123,8 @@ def test_other_print_styles() -> None:
     assert parse.person("Mrs. Esha Rao") == "Esha Rao"
     assert parse.person("Drishti Rao") == "Drishti Rao"
     assert parse.diagnosis("CATARACT") == "Cataract"
+    assert parse.diagnosis("cATARaCT") == "Cataract"
+    assert parse.diagnosis("Upper Gl endoscopy") == "Upper GI endoscopy"
+    assert parse.diagnosis("Kidney Stones") == "Kidney Stones", "a normal way to print it"
     for sign in ("₹ 2 , 7 7 0", "\N{CJK UNIFIED IDEOGRAPH-5929} 2 , 7 7 0"):
         assert parse.amount(sign) == 2770

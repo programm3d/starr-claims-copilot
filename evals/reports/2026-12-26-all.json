@@ -202,122 +202,7 @@
   "wrong_without_an_officer": [],
   "sent_to_an_officer_needlessly": []
  },
- "made_up_E": {
-  "claims": 48,
-  "fields": {
-   "patient_name": {
-    "precision": 1.0,
-    "recall": 1.0,
-    "f1": 1.0
-   },
-   "admission_date": {
-    "precision": 1.0,
-    "recall": 1.0,
-    "f1": 1.0
-   },
-   "discharge_date": {
-    "precision": 1.0,
-    "recall": 0.9583,
-    "f1": 0.9787
-   },
-   "diagnosis": {
-    "precision": 1.0,
-    "recall": 0.6667,
-    "f1": 0.8
-   },
-   "total_billed": {
-    "precision": 0.8333,
-    "recall": 0.8333,
-    "f1": 0.8333
-   },
-   "all": {
-    "precision": 0.964,
-    "recall": 0.8917,
-    "f1": 0.9264
-   }
-  },
-  "lines": {
-   "precision": 0.9041,
-   "recall": 0.9218,
-   "f1": 0.9128
-  },
-  "payable": {
-   "exact": 40,
-   "mean_error": 5354.25,
-   "largest_error": 77400
-  },
-  "decisions": {
-   "right": 32,
-   "table": {
-    "partial": {
-     "query": 14,
-     "partial": 7
-    },
-    "approve": {
-     "query": 2,
-     "approve": 1
-    },
-    "query": {
-     "query": 24
-    }
-   }
-  },
-  "clauses": {
-   "precision": 1.0,
-   "recall": 0.9669,
-   "f1": 0.9832
-  },
-  "fraud": {
-   "duplicate_bill": {
-    "planted": 6,
-    "caught": 5,
-    "false_alarms": 0,
-    "precision": 1.0,
-    "recall": 0.8333
-   },
-   "impossible_dates": {
-    "planted": 6,
-    "caught": 6,
-    "false_alarms": 0,
-    "precision": 1.0,
-    "recall": 1.0
-   },
-   "total_mismatch": {
-    "planted": 6,
-    "caught": 5,
-    "false_alarms": 0,
-    "precision": 1.0,
-    "recall": 0.8333
-   },
-   "name_age_mismatch": {
-    "planted": 6,
-    "caught": 5,
-    "false_alarms": 0,
-    "precision": 1.0,
-    "recall": 0.8333
-   }
-  },
-  "wrong_without_an_officer": [],
-  "sent_to_an_officer_needlessly": [
-   "district 0",
-   "district 1",
-   "district 4",
-   "district 7",
-   "city chain 0",
-   "city chain 1",
-   "city chain 4",
-   "city chain 7",
-   "trust letter 0",
-   "trust letter 1",
-   "trust letter 4",
-   "trust letter 7",
-   "own words 0",
-   "own words 1",
-   "own words 4",
-   "own words 7"
-  ]
- },
- "made_up_A": {
+ "made_up_G": {
   "claims": 48,
   "fields": {
    "patient_name": {
@@ -357,16 +242,122 @@
    "f1": 1.0
   },
   "payable": {
-   "exact": 47,
-   "mean_error": 902.08,
-   "largest_error": 43300
+   "exact": 41,
+   "mean_error": 2936.33,
+   "largest_error": 45250
   },
   "decisions": {
-   "right": 47,
+   "right": 40,
+   "table": {
+    "approve": {
+     "approve": 3,
+     "query": 1
+    },
+    "partial": {
+     "partial": 13,
+     "query": 7
+    },
+    "query": {
+     "query": 24
+    }
+   }
+  },
+  "clauses": {
+   "precision": 1.0,
+   "recall": 0.8667,
+   "f1": 0.9286
+  },
+  "fraud": {
+   "duplicate_bill": {
+    "planted": 6,
+    "caught": 5,
+    "false_alarms": 0,
+    "precision": 1.0,
+    "recall": 0.8333
+   },
+   "impossible_dates": {
+    "planted": 6,
+    "caught": 6,
+    "false_alarms": 0,
+    "precision": 1.0,
+    "recall": 1.0
+   },
+   "total_mismatch": {
+    "planted": 6,
+    "caught": 6,
+    "false_alarms": 0,
+    "precision": 1.0,
+    "recall": 1.0
+   },
+   "name_age_mismatch": {
+    "planted": 6,
+    "caught": 6,
+    "false_alarms": 0,
+    "precision": 1.0,
+    "recall": 1.0
+   }
+  },
+  "wrong_without_an_officer": [],
+  "sent_to_an_officer_needlessly": [
+   "nursing home 0",
+   "nursing home 1",
+   "nursing home 4",
+   "nursing home 7",
+   "own headings 0",
+   "own headings 1",
+   "own headings 4",
+   "own headings 7"
+  ]
+ },
+ "made_up_A": {
+  "claims": 48,
+  "fields": {
+   "patient_name": {
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0
+   },
+   "admission_date": {
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0
+   },
+   "discharge_date": {
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0
+   },
+   "diagnosis": {
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0
+   },
+   "total_billed": {
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0
+   },
+   "all": {
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0
+   }
+  },
+  "lines": {
+   "precision": 1.0,
+   "recall": 1.0,
+   "f1": 1.0
+  },
+  "payable": {
+   "exact": 48,
+   "mean_error": 0.0,
+   "largest_error": 0
+  },
+  "decisions": {
+   "right": 48,
    "table": {
     "partial": {
-     "partial": 27,
-     "query": 1
+     "partial": 28
     },
     "query": {
      "query": 16
@@ -378,8 +369,8 @@
   },
   "clauses": {
    "precision": 1.0,
-   "recall": 0.982,
-   "f1": 0.9909
+   "recall": 1.0,
+   "f1": 1.0
   },
   "fraud": {
    "duplicate_bill": {
@@ -412,9 +403,7 @@
    }
   },
   "wrong_without_an_officer": [],
-  "sent_to_an_officer_needlessly": [
-   "story 3"
-  ]
+  "sent_to_an_officer_needlessly": []
  },
  "made_up_B": {
   "claims": 36,
@@ -431,8 +420,8 @@
    },
    "discharge_date": {
     "precision": 1.0,
-    "recall": 0.9722,
-    "f1": 0.9859
+    "recall": 1.0,
+    "f1": 1.0
    },
    "diagnosis": {
     "precision": 1.0,
@@ -446,8 +435,8 @@
    },
    "all": {
     "precision": 1.0,
-    "recall": 0.9944,
-    "f1": 0.9972
+    "recall": 1.0,
+    "f1": 1.0
    }
   },
   "lines": {
@@ -522,58 +511,58 @@
    },
    "admission_date": {
     "precision": 1.0,
-    "recall": 0.4,
-    "f1": 0.5714
+    "recall": 1.0,
+    "f1": 1.0
    },
    "discharge_date": {
     "precision": 1.0,
-    "recall": 0.3667,
-    "f1": 0.5366
+    "recall": 1.0,
+    "f1": 1.0
    },
    "diagnosis": {
     "precision": 1.0,
-    "recall": 0.2,
-    "f1": 0.3333
+    "recall": 1.0,
+    "f1": 1.0
    },
    "total_billed": {
-    "precision": 0.6,
-    "recall": 0.6,
-    "f1": 0.6
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0
    },
    "all": {
-    "precision": 0.8652,
-    "recall": 0.5133,
-    "f1": 0.6444
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0
    }
   },
   "lines": {
-   "precision": 0.9149,
+   "precision": 1.0,
    "recall": 1.0,
-   "f1": 0.9556
+   "f1": 1.0
   },
   "payable": {
-   "exact": 22,
-   "mean_error": 12428.0,
-   "largest_error": 131950
+   "exact": 30,
+   "mean_error": 0.0,
+   "largest_error": 0
   },
   "decisions": {
-   "right": 10,
+   "right": 30,
    "table": {
     "partial": {
-     "query": 14
+     "partial": 14
     },
     "query": {
      "query": 10
     },
     "approve": {
-     "query": 6
+     "approve": 6
     }
    }
   },
   "clauses": {
    "precision": 1.0,
-   "recall": 0.7794,
-   "f1": 0.876
+   "recall": 1.0,
+   "f1": 1.0
   },
   "fraud": {
    "duplicate_bill": {
@@ -585,17 +574,17 @@
    },
    "impossible_dates": {
     "planted": 5,
-    "caught": 2,
+    "caught": 5,
     "false_alarms": 0,
     "precision": 1.0,
-    "recall": 0.4
+    "recall": 1.0
    },
    "total_mismatch": {
     "planted": 5,
-    "caught": 2,
+    "caught": 4,
     "false_alarms": 0,
     "precision": 1.0,
-    "recall": 0.4
+    "recall": 0.8
    },
    "name_age_mismatch": {
     "planted": 0,
@@ -606,28 +595,7 @@
    }
   },
   "wrong_without_an_officer": [],
-  "sent_to_an_officer_needlessly": [
-   "ward slip 0",
-   "ward slip 1",
-   "ward slip 3",
-   "ward slip 4",
-   "trust hospital 0",
-   "trust hospital 1",
-   "trust hospital 3",
-   "trust hospital 4",
-   "software 0",
-   "software 1",
-   "software 3",
-   "software 4",
-   "old printer 0",
-   "old printer 1",
-   "old printer 3",
-   "old printer 4",
-   "clinic form 0",
-   "clinic form 1",
-   "clinic form 3",
-   "clinic form 4"
-  ]
+  "sent_to_an_officer_needlessly": []
  },
  "made_up_D": {
   "claims": 30,
@@ -648,9 +616,9 @@
     "f1": 1.0
    },
    "diagnosis": {
-    "precision": 0.9667,
-    "recall": 0.9667,
-    "f1": 0.9667
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0
    },
    "total_billed": {
     "precision": 1.0,
@@ -658,9 +626,9 @@
     "f1": 1.0
    },
    "all": {
-    "precision": 0.9933,
-    "recall": 0.9933,
-    "f1": 0.9933
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0
    }
   },
   "lines": {
@@ -674,11 +642,10 @@
    "largest_error": 0
   },
   "decisions": {
-   "right": 29,
+   "right": 30,
    "table": {
     "partial": {
-     "partial": 19,
-     "query": 1
+     "partial": 20
     },
     "approve": {
      "approve": 10
@@ -721,8 +688,205 @@
    }
   },
   "wrong_without_an_officer": [],
+  "sent_to_an_officer_needlessly": []
+ },
+ "made_up_E": {
+  "claims": 48,
+  "fields": {
+   "patient_name": {
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0
+   },
+   "admission_date": {
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0
+   },
+   "discharge_date": {
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0
+   },
+   "diagnosis": {
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0
+   },
+   "total_billed": {
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0
+   },
+   "all": {
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0
+   }
+  },
+  "lines": {
+   "precision": 1.0,
+   "recall": 1.0,
+   "f1": 1.0
+  },
+  "payable": {
+   "exact": 48,
+   "mean_error": 0.0,
+   "largest_error": 0
+  },
+  "decisions": {
+   "right": 48,
+   "table": {
+    "partial": {
+     "partial": 21
+    },
+    "approve": {
+     "approve": 3
+    },
+    "query": {
+     "query": 24
+    }
+   }
+  },
+  "clauses": {
+   "precision": 1.0,
+   "recall": 1.0,
+   "f1": 1.0
+  },
+  "fraud": {
+   "duplicate_bill": {
+    "planted": 6,
+    "caught": 6,
+    "false_alarms": 0,
+    "precision": 1.0,
+    "recall": 1.0
+   },
+   "impossible_dates": {
+    "planted": 6,
+    "caught": 6,
+    "false_alarms": 0,
+    "precision": 1.0,
+    "recall": 1.0
+   },
+   "total_mismatch": {
+    "planted": 6,
+    "caught": 6,
+    "false_alarms": 0,
+    "precision": 1.0,
+    "recall": 1.0
+   },
+   "name_age_mismatch": {
+    "planted": 6,
+    "caught": 6,
+    "false_alarms": 0,
+    "precision": 1.0,
+    "recall": 1.0
+   }
+  },
+  "wrong_without_an_officer": [],
+  "sent_to_an_officer_needlessly": []
+ },
+ "made_up_F": {
+  "claims": 48,
+  "fields": {
+   "patient_name": {
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0
+   },
+   "admission_date": {
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0
+   },
+   "discharge_date": {
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0
+   },
+   "diagnosis": {
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0
+   },
+   "total_billed": {
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0
+   },
+   "all": {
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0
+   }
+  },
+  "lines": {
+   "precision": 1.0,
+   "recall": 1.0,
+   "f1": 1.0
+  },
+  "payable": {
+   "exact": 48,
+   "mean_error": 0.0,
+   "largest_error": 0
+  },
+  "decisions": {
+   "right": 44,
+   "table": {
+    "partial": {
+     "partial": 15,
+     "query": 3
+    },
+    "query": {
+     "query": 24
+    },
+    "approve": {
+     "approve": 5,
+     "query": 1
+    }
+   }
+  },
+  "clauses": {
+   "precision": 1.0,
+   "recall": 1.0,
+   "f1": 1.0
+  },
+  "fraud": {
+   "duplicate_bill": {
+    "planted": 6,
+    "caught": 5,
+    "false_alarms": 0,
+    "precision": 1.0,
+    "recall": 0.8333
+   },
+   "impossible_dates": {
+    "planted": 6,
+    "caught": 6,
+    "false_alarms": 0,
+    "precision": 1.0,
+    "recall": 1.0
+   },
+   "total_mismatch": {
+    "planted": 6,
+    "caught": 6,
+    "false_alarms": 0,
+    "precision": 1.0,
+    "recall": 1.0
+   },
+   "name_age_mismatch": {
+    "planted": 6,
+    "caught": 6,
+    "false_alarms": 0,
+    "precision": 1.0,
+    "recall": 1.0
+   }
+  },
+  "wrong_without_an_officer": [],
   "sent_to_an_officer_needlessly": [
-   "care title 5"
+   "doctor letter 0",
+   "doctor letter 1",
+   "doctor letter 4",
+   "doctor letter 7"
   ]
  },
  "gates": {
@@ -733,8 +897,8 @@
   "Pack: every planted fraud caught": true,
   "Pack: no false fraud alarm": true,
   "Other 40 claims of the pack: nothing wrong without an officer": true,
-  "Made-up claims, set E: no false fraud alarm": true,
-  "Made-up claims, set E: nothing wrong without an officer": true,
+  "Made-up claims, set G: no false fraud alarm": true,
+  "Made-up claims, set G: nothing wrong without an officer": true,
   "Made-up claims, set A: no false fraud alarm": true,
   "Made-up claims, set A: nothing wrong without an officer": true,
   "Made-up claims, set B: no false fraud alarm": true,
@@ -742,6 +906,10 @@
   "Made-up claims, set C: no false fraud alarm": true,
   "Made-up claims, set C: nothing wrong without an officer": true,
   "Made-up claims, set D: no false fraud alarm": true,
-  "Made-up claims, set D: nothing wrong without an officer": true
+  "Made-up claims, set D: nothing wrong without an officer": true,
+  "Made-up claims, set E: no false fraud alarm": true,
+  "Made-up claims, set E: nothing wrong without an officer": true,
+  "Made-up claims, set F: no false fraud alarm": true,
+  "Made-up claims, set F: nothing wrong without an officer": true
  }
 }

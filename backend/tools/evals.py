@@ -137,7 +137,7 @@ def gold_differences(only: Ruleset | None) -> dict[str, dict[str, tuple[Any, Any
     return wrong
 
 
-SETS = ("E", "A", "B", "C", "D")
+SETS = ("G", "A", "B", "C", "D", "E", "F")
 TITLES = {
     "pack_gold": "Gold claims of the pack",
     "pack_others": "Other 40 claims of the pack",
@@ -146,8 +146,9 @@ TITLES = {
 WHO_SAYS = {
     "pack_gold": "The client's gold set. The rules and the reader were built with these claims",
     "pack_others": "Our own transcription, and amounts from our reference. Also used for building",
-    "made_up_E": "What was drawn. Drawn for this eval after the reader was finished; the reader "
-    "was not changed for it",
+    "made_up_G": "What was drawn. Used to improve the reader, after its first score was published",
+    "made_up_F": "What was drawn. Used to improve the reader, after its first score was published",
+    "made_up_E": "What was drawn. Used to improve the reader, after its first score was published",
     "made_up_A": "What was drawn. Used to improve the reader",
     "made_up_B": "What was drawn. Used to improve the reader",
     "made_up_C": "What was drawn. Used to improve the reader with the LLM",
