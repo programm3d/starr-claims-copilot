@@ -63,6 +63,7 @@ Not handled by OCR alone, so an officer decides: item names not in the catalogue
 |---|---|
 | 20 gold claims, pages not yet straightened | 700 of 722 values copied correctly. All 22 mistakes were bill amounts one row off, on three pages tilted by 1 to 1.5 degrees |
 | Same claims, settled with OCR | Payable 20/20, decision 19/20. OCR alone gets 20/20, but was written with these claims |
+| 26 Dec, 20 gold claims from the scans, settled with OCR, pages straightened | 20/20 on decision, amount, clauses and every field. 8.3 s and ₹0.14 a claim |
 | 12 tilted made-up bills, all lines right | 6 as scanned, 11 straightened |
 | Set C, 30 claims in layouts new to the reader | OCR alone reads 0 completely, with the LLM 6. The rest go to an officer, none is wrong. After the two rules below were added, using these claims: 25, and the other 5 are altered claims |
 | Set C, bill lines copied by the LLM alone | 29 of 30 bills |

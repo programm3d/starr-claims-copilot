@@ -127,7 +127,7 @@ The gold score is not evidence for unseen claims: the rules and the reader were 
 
 What this shows: with OCR alone, about two of three clean claims in a layout with unfamiliar wording go to an officer. That share did not fall from E to G. What did change is safety: set F raised 8 false fraud alarms, set G none. Every fraud that was not flagged also went to an officer. On the sets as they are read now, 0, 4 and 8 of the 24 clean claims go to an officer, but those layouts are no longer new.
 
-From the scans, one gold claim takes 3.4 s (9 of 10 within 3.7 s) on 2 CPUs of a laptop, nearly all of it OCR. Downloads and the insurer's core come on top.
+From the scans, one gold claim takes 3.4 s (9 of 10 within 3.7 s) on 2 CPUs of a laptop, nearly all of it OCR. Downloads and the insurer's core come on top. With the LLM as second reader, as on the live site, the gold claims are also 20/20 on decision, amount, fields and clauses, at 8.3 s (9 of 10 within 9.5 s) and ₹0.14 a claim.
 
 ## AI usage log
 

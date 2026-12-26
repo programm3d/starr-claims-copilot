@@ -1,0 +1,125 @@
+{
+ "scans": {
+  "claims": 20,
+  "fields": {
+   "patient_name": {
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0
+   },
+   "admission_date": {
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0
+   },
+   "discharge_date": {
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0
+   },
+   "diagnosis": {
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0
+   },
+   "total_billed": {
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0
+   },
+   "all": {
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0
+   }
+  },
+  "lines": {
+   "precision": 1.0,
+   "recall": 1.0,
+   "f1": 1.0
+  },
+  "payable": {
+   "exact": 20,
+   "mean_error": 0.0,
+   "largest_error": 0
+  },
+  "decisions": {
+   "right": 20,
+   "table": {
+    "approve": {
+     "approve": 6
+    },
+    "partial": {
+     "partial": 12
+    },
+    "query": {
+     "query": 2
+    }
+   }
+  },
+  "clauses": {
+   "precision": 1.0,
+   "recall": 1.0,
+   "f1": 1.0
+  },
+  "fraud": {
+   "duplicate_bill": {
+    "planted": 0,
+    "caught": 0,
+    "false_alarms": 0,
+    "precision": null,
+    "recall": null
+   },
+   "impossible_dates": {
+    "planted": 1,
+    "caught": 1,
+    "false_alarms": 0,
+    "precision": 1.0,
+    "recall": 1.0
+   },
+   "total_mismatch": {
+    "planted": 1,
+    "caught": 1,
+    "false_alarms": 0,
+    "precision": 1.0,
+    "recall": 1.0
+   },
+   "name_age_mismatch": {
+    "planted": 0,
+    "caught": 0,
+    "false_alarms": 0,
+    "precision": null,
+    "recall": null
+   }
+  },
+  "wrong_without_an_officer": [],
+  "sent_to_an_officer_needlessly": []
+ },
+ "times": {
+  "cpus": 2,
+  "seconds": {
+   "open files": {
+    "median": 0.16,
+    "p90": 0.27
+   },
+   "read pages": {
+    "median": 3.3,
+    "p90": 3.75
+   },
+   "find values": {
+    "median": 4.9,
+    "p90": 5.85
+   },
+   "check and decide": {
+    "median": 0.0,
+    "p90": 0.0
+   },
+   "whole claim": {
+    "median": 8.3,
+    "p90": 9.52
+   }
+  },
+  "inr_per_claim": 0.1437
+ },
+ "gates": {}
+}
