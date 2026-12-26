@@ -85,12 +85,10 @@ Ask the organisers if there is a channel. Until then use the default.
 - SOAP responses for `SubmitClaimDecision` and `GetClaimStatus`. `Login` and `GetPolicy` worked on 23 Dec; samples are in `fixtures/core_samples/`.
 - Any `reject` against an official answer: gold has none. With real start dates nine pack claims are rejected under 3.2, and none of the gold claims is.
 - Five of the seven fraud labels. Gold confirms only CLM008 and CLM016.
-- LLM accuracy, cost and latency. Nothing has been measured.
-- Sarvam: no call has been made yet. Not documented: where a single request runs, image limits, and whether each model follows a strict schema.
+- The LLM with many claims arriving at once.
+- Sarvam: where a single request runs is not documented. India-only processing and retention are asked for in writing, with no answer yet.
 - Bedrock: our account is blocked for all models.
 
 ## Walkthrough notes
 
-- **Kept out of the LLM**: amounts, limits, waiting periods, fraud flags, decisions. See D1.
-- **Trusting a number**: click any value to see it on the page; every line has a clause; the trace adds up on screen; two readings must agree; unsure means `query`; quotes are checked against the policy text.
-- **Change request**: see "How it was rolled out" in CHANGE_REQUEST.
+See [DEMO.md](DEMO.md).

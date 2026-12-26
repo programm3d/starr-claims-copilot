@@ -22,6 +22,7 @@ We are building a claims copilot for a health insurer: documents in, a payable a
 | `docs/CHANGE_REQUEST.md` | M7, the mid-week scope change |
 | `docs/DECISIONS.md` | Decisions made, open questions, assumptions |
 | `docs/DISCOVERY_AND_ROLLOUT.md` | M1 deliverable (client-facing) |
+| `docs/DEMO.md` | Demo script, walkthrough answers, text for the submission |
 | `reference/rules_reference.py` | Executable rules oracle |
 | `fixtures/transcribed_claims.json` | Checked transcription of all 60 claims |
 | `scripts/fetch_policies.py` | Caches member records from the core |

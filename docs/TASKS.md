@@ -131,8 +131,8 @@ Status: todo. Needs T12. Must work on the live site.
 In order: officer chat; on-prem Compose (mostly T13); Hindi handwriting, if time allows.
 
 ### T16 Discovery and rollout
-Status: draft in `docs/DISCOVERY_AND_ROLLOUT.md`. Finish with real eval numbers.
+Status: done, in `docs/DISCOVERY_AND_ROLLOUT.md`, with measured numbers.
 
 ### T17 Docs, demo, submission
-Status: todo. Needs T13.
+Status: doing. README, ARCHITECTURE and `docs/DEMO.md` (demo script, answers, text for the form) are written. Left: test login, trying the demo on the live site, removing the working docs, submitting. Needs T13.
 README with setup, results, known limits and residency; demo script; answers to the three walkthrough questions. The human submits.

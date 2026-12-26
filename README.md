@@ -1,31 +1,35 @@
 # Starr Health Claims Copilot
 
-Reads scanned hospital claims, works out the payable amount with a policy clause on every line, flags fraud, and lets an officer approve before the decision goes to the insurer's SOAP core.
+Reads scanned hospital claims, works out the payable amount with a reason on every line and a policy clause for every deduction, flags fraud, and lets an officer approve before the decision goes to the insurer's SOAP core.
 
-**Status: early build.** The specs, rules reference and test fixtures exist. The API, worker, database and web shell run locally, and claims sent to the test hook are processed to a recommendation. Officers can sign in, work through the queue, check every value against the scan, and accept, override or send back each claim. It runs on one server in Mumbai: https://insurance-ocr-pushan.duckdns.org
+**Live: https://insurance-ocr-pushan.duckdns.org**, on one server in Mumbai. All claims are synthetic.
 
-- Design: [ARCHITECTURE.md](ARCHITECTURE.md)
-- Discovery and rollout plan: [docs/DISCOVERY_AND_ROLLOUT.md](docs/DISCOVERY_AND_ROLLOUT.md)
-- Work plan: [docs/TASKS.md](docs/TASKS.md). Coding agents start at [AGENTS.md](AGENTS.md)
-- Decisions and open questions: [docs/DECISIONS.md](docs/DECISIONS.md)
+How a claim moves: files arrive by upload or the test hook, OCR and an LLM each read the pages, and the two readings are compared. Plain code then checks for fraud and works out the amount. An officer accepts, changes or sends back the result, and the decision goes to the core once.
+
+- **The LLM never decides money.** It only copies what is printed. Amounts, dates, fraud flags and decisions come from code.
+- **Unsure means an officer looks.** Missing or conflicting evidence makes the claim a `query` with a reason, never a guess.
+- **Every number can be checked.** Click a value to see where it stands on the scan, and a clause to read the policy text.
+
+| | |
+|---|---|
+| Design, data model, trade-offs | [ARCHITECTURE.md](ARCHITECTURE.md) |
+| Discovery and rollout plan | [docs/DISCOVERY_AND_ROLLOUT.md](docs/DISCOVERY_AND_ROLLOUT.md) |
+| Demo and answers to common questions | [docs/DEMO.md](docs/DEMO.md) |
+| Decisions and open questions | [docs/DECISIONS.md](docs/DECISIONS.md) |
+| Changes | [CHANGELOG.md](CHANGELOG.md) |
 
 ## Setup
 
-Needs Python 3.12. The scans (55 MB) are not in git; the download link is in [docs/PROBLEM_STATEMENT.md](docs/PROBLEM_STATEMENT.md).
-
-```
-cp .env.example .env                  # then fill in the LLM settings
-python reference/rules_reference.py   # rules check against the 20 gold claims
-python scripts/fetch_policies.py      # caches member records from the sandbox core
-```
-
-Run the app (needs Docker; `.env` is optional):
+Needs Docker only.
 
 ```
 docker compose up --build --wait      # then open http://localhost:8080
+docker compose exec api python -m app.users officer1 "First Officer"   # prints a password once
 docker compose run --rm --build tools pytest
 docker compose down
 ```
+
+It runs without any settings, reading with OCR alone. For the core and an LLM, copy `.env.example` to `.env` and fill it in. The example holds the published sandbox login and no secrets.
 
 To read pages with an LLM as well, set one of these in `.env`:
 
@@ -37,6 +41,8 @@ Then check the connection. It sends one made-up page:
 ```
 docker compose run --rm --build --no-deps worker python -m app.llm.check
 ```
+
+The 60 scanned claims (55 MB) are not in git. The tests use saved OCR words instead, so they run without them. To check the rules against the 20 gold claims with Python 3.12 alone: `python reference/rules_reference.py`.
 
 With `make`, use `make up`, `make test`, `make lint` and `make eval`.
 
@@ -81,17 +87,26 @@ docker compose exec api python -m app.users officer1 "First Officer"
 
 | Requirement | Status |
 |---|---|
-| M1 Discovery, architecture, rollout | Draft |
-| M2 Ingestion and extraction | Job queue with retries and crash recovery built and tested. Pages are read and sorted locally (286 of 286 correct); fields and bill lines are picked out by OCR with their position, and compared with an LLM reading when one is available. OCR alone gives the expected result on all 60 pack claims, which were also used to build it. On made-up layouts with unfamiliar wording, most claims go to an officer and none passes wrongly without one (see Evals). The LLM reading works with two providers; one has been tried live on 50 made-up or synthetic claims. Runs as part of the claim pipeline |
-| M3 Adjudication | Rules engine built and runs in the claim pipeline. 20/20 on gold, which is also the set the rules were derived from. LLM clause explanations not started |
-| M4 Fraud signals | Checks built and run in the claim pipeline. All 7 suspicious pack claims flagged, no false alarms on the other 53; gold confirms 2 of the 7 |
-| M5 Officer workbench | Login, queue, claim view with source highlights, clause texts, upload and processing again built and checked in a browser. Accept, override with a reason, send back, audit trail and metrics built and tested with a fake core |
-| M6 SOAP core adapter | Shared session, retries, submitting once and in order, and reconciling are built and tested against a fake core. Only login and policy lookup have been seen working on the real core; the reply formats for submitting and status are assumed from its published contract. Officers' decisions are sent from the workbench |
-| M7 Change request | Live since 25 Dec 2026: day-care claims, the co-pay outside the network, and rules by admission date. See [below](#change-request-before-and-after) |
-| G1 Evals | `make eval` measures reading, amounts, decisions, clauses and fraud, and fails if a gate breaks; it runs in CI. See [below](#evals). Cost with the LLM on is not in the report yet |
-| G2 Audit trail | Append-only log built and tested; records every processing step, officers' views and decisions with before and after, and what the core answered. Shown per claim, with a JSON download |
-| Docker Compose install (bonus) | One script sets up a server with HTTPS, backups and restart. Runs on a server in Mumbai and came back by itself after a reboot |
-| Live link | https://insurance-ocr-pushan.duckdns.org. Reads with OCR alone for now. All 20 gold claims sent to its test hook on 25 Dec matched gold in every field, amount, decision and clause. Sent all at once, they were ready after 165 to 185 seconds |
+| M1 Discovery, architecture, rollout | Done: [plan](docs/DISCOVERY_AND_ROLLOUT.md) and [ARCHITECTURE.md](ARCHITECTURE.md) |
+| M2 Ingestion and extraction | Done. Several files per claim, a queue with retries, crash recovery and progress. Pages are sorted into types (286 of 286 right in the pack). OCR and an LLM read each page and are compared |
+| M3 Adjudication | Rules done, with a clause for every deduction and the policy text one click away. **Not done:** the LLM explaining clauses in plain language |
+| M4 Fraud signals | Done: duplicate bills, impossible dates, totals that do not add up, name or age mismatch. 7 suspicious pack claims flagged, none of the other 53. Gold confirms 2 of the 7 |
+| M5 Officer workbench | Done: login, queue, claim view with source highlights, accept, override with a reason, send back, upload, metrics |
+| M6 SOAP core adapter | Done: sessions, retries, one submission per decision, reconciling. Tested against a fake core. On the real sandbox only login and member lookup have been tried, because a decision there cannot be undone |
+| M7 Change request | Done, live since 25 Dec 2026. See [below](#change-request-before-and-after) |
+| G1 Evals | Done: `make eval`, also in CI. See [below](#evals) |
+| G2 Audit trail | Done: append-only, for every step, view and decision, with a JSON download |
+| Bonus: Docker Compose install | Done: one script for a server with HTTPS, backups and restart |
+| Bonus: officer chat, handwritten Hindi | Not done |
+
+## Known limits
+
+- **Unfamiliar bill layouts often go to an officer.** With OCR alone, 17 of 24 clean claims did in the last new set. None passed wrongly without one.
+- **The formats for sending a decision and asking its status** are taken from the core's published contract, not seen on the real core.
+- **India-only processing by the LLM provider is not confirmed in writing**, so only synthetic claims may go there. See [ARCHITECTURE.md](ARCHITECTURE.md#data-residency).
+- **When a small deduction still counts as `approve`** is not in the policies. We use 95% of the bill, which fits the gold claims.
+- **One server.** No automatic failover. Not tested with more than 20 claims at once, nor with many at once and the LLM on.
+- The decision dialog is cut off on phone screens.
 
 ## Change request, before and after
 
@@ -110,7 +125,7 @@ The report with `--only 2026.1` shows 4 instead of 3, because it uses the old ru
 
 ## Evals
 
-Run `make eval`, or the line for it in [docs/specs/EVALS.md](docs/specs/EVALS.md). Full reports: [evals/reports](evals/reports). OCR alone, no LLM:
+Run `make eval`, or the line for it in [docs/specs/EVALS.md](docs/specs/EVALS.md). Full reports: [evals/reports](evals/reports). It runs without an LLM, so it is free and repeatable:
 
 | 26 Dec 2026 | 20 gold claims | Set E, first score | Set F, first score | Set G, first score |
 |---|---|---|---|---|
@@ -127,7 +142,20 @@ The gold score is not evidence for unseen claims: the rules and the reader were 
 
 What this shows: with OCR alone, about two of three clean claims in a layout with unfamiliar wording go to an officer. That share did not fall from E to G. What did change is safety: set F raised 8 false fraud alarms, set G none. Every fraud that was not flagged also went to an officer. On the sets as they are read now, 0, 4 and 8 of the 24 clean claims go to an officer, but those layouts are no longer new.
 
-From the scans, one gold claim takes 3.4 s (9 of 10 within 3.7 s) on 2 CPUs of a laptop, nearly all of it OCR. Downloads and the insurer's core come on top. With the LLM as second reader, as on the live site, the gold claims are also 20/20 on decision, amount, fields and clauses, at 8.3 s (9 of 10 within 9.5 s) and ₹0.14 a claim.
+**With the LLM** (`gemma4`, 26 Dec 2026):
+
+| | OCR alone | OCR and LLM |
+|---|---|---|
+| 20 gold claims: decision, amount, fields and clauses right | 20/20 | 20/20 |
+| Time for one gold claim, median | 3.4 s | 8.3 s |
+| LLM cost for one gold claim | ₹0 | ₹0.14 |
+| Set G, right decision, reader from before sets E, F and G | 24/48 | 31/48 |
+| Set G, right decision, today's reader | 40/48 | 43/48 |
+| Set G, wrong without an officer, either reader | 0 | 0 |
+
+The LLM helps most in layouts the OCR rules do not know.
+
+Times are from the scans on 2 CPUs of a laptop. Downloads and the insurer's core come on top. On the live server, reading with OCR alone, all 20 gold claims sent at once on 25 Dec 2026 matched gold and were ready after 165 to 185 s. Since then the first claims are finished first.
 
 ## AI usage log
 
@@ -142,7 +170,7 @@ From the scans, one gold claim takes 3.4 s (9 of 10 within 3.7 s) on 2 CPUs of a
 | 23 Dec 2026 | An AI coding agent wrote field extraction, the LLM client with its India check, and the comparison of the two readings (T05) | All 60 claims from saved OCR words to decision; 8 claims from the images; 4,800 random misreadings, which exposed a false fraud flag, now fixed; 20 deliberate breakages, all caught after tests were added for those first missed |
 | 23 Dec 2026 | An AI coding agent tested the OCR reader on made-up claims in 14 new layouts and generalised it | One set used for fixing, one kept unseen until the fixes were done; false fraud flags found and fixed; 11 deliberate breakages, 9 caught at first, then one test and one simplification added |
 | 24 Dec 2026 | An AI coding agent wrote the core adapter and a fake core (T09) | Tests against a fake core, including a worker killed while sending; 26 deliberate breakages, 23 caught at first, then two tests and one simplification added |
-| 24 Dec 2026 | An AI coding agent added a second LLM provider | Tests against a local stand-in server for errors, retries, redirects and key safety; no live call yet |
+| 24 Dec 2026 | An AI coding agent added a second LLM provider | Tests against a local stand-in server for errors, retries, redirects and key safety |
 | 25 Dec 2026 | An AI coding agent wrote the claim pipeline and test hook (T06) | All 60 pack claims through the real queue and database; 10 real claims on the running stack; core outage |
 | 25 Dec 2026 | An AI coding agent wrote the officer workbench (T11) | 25 API tests; all 412 source links on 16 claims clicked in a browser, with turned and tilted photos; this found a page image that stayed empty while a claim was processed, now fixed |
 | 25 Dec 2026 | An AI coding agent wrote the deployment files (T13) | Setup script in a clean Ubuntu container; the production stack run locally with HTTPS, a restart, and a restore after deleting data; later a real server, checked from outside and after a reboot |
@@ -150,5 +178,7 @@ From the scans, one gold claim takes 3.4 s (9 of 10 within 3.7 s) on 2 CPUs of a
 | 25 Dec 2026 | An AI coding agent built the change request (T14) | Expected amounts worked out by hand first, and an independent reference written; all 60 pack claims moved to 2027; 30 drawn and scanned day-care claims; the upgrade tried on a database with old claims; 13 deliberate breakages, 11 caught at first and tests added for the other two |
 | 26 Dec 2026 | An AI coding agent built the evals (T10) | Metric tests worked out by hand; expected amounts from the independent reference; 48 new claims drawn, looked at and scored once; 8 deliberate breakages, all caught by the gates |
 | 26 Dec 2026 | An AI coding agent widened the OCR reader with sets E, F and G | F and G each scored once before the reader changed for them; 5,760 random missed words, false fraud flags down from 86 to 4; 17 deliberate breakages, 16 caught at first and one test corrected |
+| 26 Dec 2026 | An AI coding agent tested the LLM on set G and the gold claims, and switched it on for the live site | 48 and 20 claims compared with the known answers; one made-up claim through the live site |
+| 26 Dec 2026 | An AI coding agent wrote the rollout plan, the demo notes and this README | Figures compared with the eval reports; commands run |
 
-Add a row whenever AI does a meaningful piece of work.
+The product itself uses an LLM only to read pages.

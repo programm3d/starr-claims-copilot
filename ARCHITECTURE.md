@@ -12,9 +12,8 @@ flowchart LR
   W --> X[Extract: OCR + LLM]
   X --> F[Fraud signals]
   F --> R[Rules engine]
-  R --> E[Clause explanations]
-  E --> DB
-  X -.-> B[Bedrock, India profile]
+  R --> DB
+  X -.-> B[LLM processed in India]
   W --> C[Core adapter]
   C <--> S[SOAP core]
   DB --> UI[Officer workbench]
@@ -35,25 +34,25 @@ One claim moves through named steps: `download → classify → extract → poli
 | UI | React, Vite, TypeScript | Static build |
 | Deploy | Docker Compose with Caddy for TLS, one VM in Mumbai | The same Compose file is the on-prem bonus |
 
-Not used, on purpose: Kubernetes, Kafka, Redis, a vector database, an agent framework. Three short policies fit in one prompt.
+Not used, on purpose: Kubernetes, Kafka, Redis, a vector database, an agent framework. The three policies are short, so their clauses are a file in the code.
 
 ## Trade-offs
 
 | We chose | Instead of | What it costs us |
 |---|---|---|
-| Rules in code, LLM only reads and explains | Letting the LLM adjudicate | Every new rule needs a code or config change and a test |
+| Rules in code, LLM only reads | Letting the LLM adjudicate | Every new rule needs a code or config change and a test |
 | Two readings of each page, OCR and LLM | One reading | More compute and time per claim |
 | Uncertain claims go to an officer | A best guess | Fewer claims are decided automatically |
 | Postgres as the queue | A message broker | Would need revisiting well above 40,000 claims a month |
 | One VM | A cluster | No automatic failover; recovery is a restore from backup |
 
-Status: this is the design. README says what is built.
+Everything above is built and runs on the live site.
 
 ## Repo layout
 
 ```
 backend/app/
-  api/            routes: eval hook, sessions, claims, decisions (with audit and metrics); later chat
+  api/            routes: eval hook, sessions, claims, decisions (with audit and metrics)
   workbench.py    what the officer's screens show
   reports.py      audit trail, overrides, metrics
   users.py        accounts, passwords, session cookies
@@ -66,14 +65,15 @@ backend/app/
   jobs/           queue, worker, steps
   audit/
   db/             models, migrations
-backend/tests/    unit, contract, e2e, fake_core/
+backend/tests/    unit, contract, integration, pack, fake_core/
 frontend/
-evals/            run.py, reports/
+backend/tools/    evals, made-up claims, drawing test pages
+evals/            hand-worked cases, reports/
 compose.yaml      local stack
 deploy/           Caddyfile, compose.prod.yaml, setup.sh, backup.sh
 ```
 
-`rules/` and `fraud/` import only `domain/`. Enforce this with an import test.
+`rules/` and `fraud/` import only `domain/`. A test enforces this.
 
 ## Data model
 
@@ -122,6 +122,7 @@ Bedrock was checked on 23 Dec 2026 against the AWS model card, Sarvam on 24 Dec 
 
 - **Sarvam's word is all we have.** Its API has no way to ask where a request runs, and its privacy policy allows some transfers abroad for its own accounts. Only synthetic claims may go there until Sarvam confirms India-only processing in writing. A real rollout needs that contract, or Bedrock.
 - Sarvam trains on inputs unless the account owner switches it off, and keeps them for 30 days unless retention is set to 0 days. Do both before the first claim.
+- The live site uses Sarvam since 26 Dec 2026, for synthetic claims only.
 - The code sends only to Sarvam's own address, only for models on a checked list, and does not follow redirects.
 
 - For Bedrock, AWS says not to trust the ID prefix alone. At startup call `GetInferenceProfile` and refuse to start the LLM provider if any destination is outside `ap-south-1` and `ap-south-2`. Reject model IDs that do not start with `in.`.
@@ -140,7 +141,6 @@ If neither provider works: `LLM_PROVIDER=none` (OCR only). Google lists Gemini F
 - Check `stopReason` before reading content. Validate with Pydantic anyway.
 - `LLM_EFFORT` sets how much a Bedrock model thinks. Sarvam models get the least thinking each allows. Compare settings and models in the evals.
 - Record model ID, prompt version, tokens, latency and rupee cost on every call. Take prices from the provider's pricing page into config; do not hardcode from memory.
-- Start with one model everywhere. Try a smaller model on extraction only once evals exist to show it holds up.
 
 ## Security
 

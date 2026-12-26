@@ -15,8 +15,9 @@ Shipped to the live site on **25 Dec 2026**. Applies to admissions from **1 Jan 
 
 Evals, before and after: change request cases 3/15 and 15/15; gold 20/20 and 20/20.
 
-## Unreleased
+## Before and after the change request, live by 26 Dec 2026
 
+- The live site reads with an LLM as well as OCR.
 - The OCR reader knows more wordings of labels, totals and items. Fewer false fraud alarms, and a bill or summary without a readable name goes to an officer.
 - `make eval` measures the whole product and fails when it gets worse.
 - When many claims arrive at once, the first ones are finished first instead of all at the end.
