@@ -3,23 +3,25 @@
 import gzip
 import json
 from collections import Counter
+from collections.abc import Sequence
 from datetime import UTC, date, datetime
 from decimal import Decimal
 from typing import Any
 
-from app.domain.models import ClaimFacts, ClaimType, Decision, FraudFlag, Policy
+from app.domain.models import Adjudication, ClaimFacts, ClaimType, Decision, FraudFlag, Policy
 from app.extraction import labels
 from app.extraction.classify import classify
 from app.extraction.ocr import Box, PageText, Word
 from app.extraction.parse import squash
 from app.extraction.readings import PageReading
 from app.extraction.reconcile import Extraction, reconcile
-from app.fraud.models import ClaimEvidence, Reading, Source
+from app.fraud.models import ClaimEvidence, FraudResult, IndexedBill, Reading, Source
 from app.fraud.signals import check
 from app.rules.engine import adjudicate
 from app.rules.ruleset import ruleset_for
 from tests.claims import FIXTURES
 
+START = datetime(2026, 12, 1, tzinfo=UTC)
 ALTERED = {
     "": (),
     "total": (FraudFlag.TOTAL_MISMATCH,),
@@ -47,23 +49,25 @@ def read(claim: dict[str, Any], llm: dict[str, PageReading]) -> Extraction:
     return reconcile(claim["truth"]["policy_number"], pages, llm, again.__getitem__)
 
 
-def score(
-    claim: dict[str, Any], llm: dict[str, PageReading] | None = None
-) -> tuple[str, list[str]]:
-    """`right`, `officer` (sent to a person) or `WRONG`, and what was not read correctly.
-
-    OCR only, unless the LLM's readings are given.
-    """
+def decide(
+    claim: dict[str, Any],
+    llm: dict[str, PageReading] | None = None,
+    name: str = "X",
+    earlier: Sequence[IndexedBill] = (),
+    received_at: datetime = START,
+) -> tuple[Extraction, FraudResult, Adjudication]:
+    """OCR only, unless the LLM's readings are given."""
     truth, found = claim["truth"], read(claim, llm or {})
     born = date.fromisoformat(truth["dob"])
     core = Reading(source=Source.CORE, name=truth["name"], age=truth["age"], birth_year=born.year)
     fraud = check(
         ClaimEvidence(
-            claim_id="X",
+            claim_id=name,
             policy_number=truth["policy_number"],
-            received_at=datetime(2026, 12, 1, tzinfo=UTC),
+            received_at=received_at,
             readings=(*found.readings, core),
             bills=found.bill_readings,
+            index=tuple(earlier),
             lab_dates=found.lab_dates,
         )
     )
@@ -90,6 +94,15 @@ def score(
         fraud_flags=fraud.flags,
         issues=(*fraud.issues, *found.issues),
     )
+    return found, fraud, result
+
+
+def score(
+    claim: dict[str, Any], llm: dict[str, PageReading] | None = None
+) -> tuple[str, list[str]]:
+    """`right`, `officer` (sent to a person) or `WRONG`, and what was not read correctly."""
+    truth = claim["truth"]
+    found, fraud, result = decide(claim, llm)
 
     billed = sum(amount for _, amount in truth["lines"])
     missed = []

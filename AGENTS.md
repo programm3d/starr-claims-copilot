@@ -70,7 +70,7 @@ Needs Docker only. No `make` (Windows)? Run the line on the right.
 | `make test` | `docker compose run --rm --build tools pytest` |
 | (no short form) | `docker compose run --rm --no-deps tools pytest -m pack` reads the whole claims pack, about 3 minutes. Run it after changing `extraction/` |
 | `make lint` | `docker compose run --rm --build --no-deps tools sh -c "ruff check . && ruff format --check . && mypy ."` and `docker compose build web` |
-| `make eval` | `docker compose run --rm --build --no-deps tools sh -c "python ../reference/rules_reference.py && python -m tools.evals"` (T10 adds the other suites) |
+| `make eval` | `docker compose run --rm --build --no-deps tools sh -c "python ../reference/rules_reference.py && python -m tools.evals"`. Fails if a gate breaks |
 
 After changing dependencies in `backend/pyproject.toml`, regenerate both lock files in a Python 3.12 Linux container with the `uv pip compile` commands in their headers.
 

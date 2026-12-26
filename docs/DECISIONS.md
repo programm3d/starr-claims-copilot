@@ -58,6 +58,7 @@
 | D52 | "Take it from the hospital" means what an officer last said about the hospital named on the bill (T14, 25 Dec) | We were given no list of network hospitals |
 | D53 | An unknown network sends a 2027 claim to an officer (T14, 25 Dec) | 15% must not be guessed |
 | D54 | The queue takes jobs of the claim that came first (T13, 25 Dec) | With 20 claims sent at once, even the first was ready only after 165 s |
+| D55 | Set E of made-up claims was scored before any change to the reader, and the result is published as it is (T10, 26 Dec) | Every other set was used to improve the reader. A failing layout is a finding, not a reason to redraw it |
 
 Add new rows here with the date and the task.
 

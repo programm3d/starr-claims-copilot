@@ -88,7 +88,7 @@ docker compose exec api python -m app.users officer1 "First Officer"
 | M5 Officer workbench | Login, queue, claim view with source highlights, clause texts, upload and processing again built and checked in a browser. Accept, override with a reason, send back, audit trail and metrics built and tested with a fake core |
 | M6 SOAP core adapter | Shared session, retries, submitting once and in order, and reconciling are built and tested against a fake core. Only login and policy lookup have been seen working on the real core; the reply formats for submitting and status are assumed from its published contract. Officers' decisions are sent from the workbench |
 | M7 Change request | Live since 25 Dec 2026: day-care claims, the co-pay outside the network, and rules by admission date. See [below](#change-request-before-and-after) |
-| G1 Evals | `make eval` measures the rules on gold and on the change request cases, and writes a report to [evals/reports](evals/reports). The other suites are not built |
+| G1 Evals | `make eval` measures reading, amounts, decisions, clauses and fraud, and fails if a gate breaks; it runs in CI. See [below](#evals). Cost with the LLM on is not in the report yet |
 | G2 Audit trail | Append-only log built and tested; records every processing step, officers' views and decisions with before and after, and what the core answered. Shown per claim, with a JSON download |
 | Docker Compose install (bonus) | One script sets up a server with HTTPS, backups and restart. Runs on a server in Mumbai and came back by itself after a reboot |
 | Live link | https://insurance-ocr-pushan.duckdns.org. Reads with OCR alone for now. All 20 gold claims sent to its test hook on 25 Dec matched gold in every field, amount, decision and clause. Sent all at once, they were ready after 165 to 185 seconds |
@@ -107,6 +107,24 @@ For admissions from 1 Jan 2027, day-care claims have no room limit, and hospital
 "Before" is the code as it was before the change, run on the same cases. The [15 cases](evals/change_request.json) were worked out by hand from the client's text: 5 on the hospital network alone, 4 on day care, 2 on both together, and 4 on 2026 admissions that keep the old rules.
 
 The report with `--only 2026.1` shows 4 instead of 3, because it uses the old rules with today's list of treatments.
+
+## Evals
+
+Run `make eval`, or the line for it in [docs/specs/EVALS.md](docs/specs/EVALS.md). Full reports: [evals/reports](evals/reports). OCR alone, no LLM:
+
+| 26 Dec 2026 | 20 gold claims | 48 made-up claims in new layouts |
+|---|---|---|
+| F1 of the five fields | 100% | 92.6% |
+| F1 of bill lines (category and amount) | 100% | 91.3% |
+| Exact payable amount | 20/20 | 40/48 |
+| Right decision | 20/20 | 32/48 |
+| Wrong without an officer seeing it | 0 | 0 |
+| Clean claims sent to an officer | 0 | 16 of 24 |
+| Fraud caught, false alarms | 2 of 2, 0 | 21 of 24, 0 |
+
+The gold score is not evidence for unseen claims: the rules and the reader were built with those claims. The second column is the honest test. Its layouts were drawn after the reader was finished, and scored before any change to it. All 16 wrong decisions there were to ask an officer, and the 3 frauds not flagged also went to one.
+
+From the scans, one gold claim takes 3.3 s (9 of 10 within 3.7 s) on 2 CPUs of a laptop, nearly all of it OCR. Downloads and the insurer's core come on top.
 
 ## AI usage log
 
@@ -127,5 +145,6 @@ The report with `--only 2026.1` shows 4 instead of 3, because it uses the old ru
 | 25 Dec 2026 | An AI coding agent wrote the deployment files (T13) | Setup script in a clean Ubuntu container; the production stack run locally with HTTPS, a restart, and a restore after deleting data; later a real server, checked from outside and after a reboot |
 | 25 Dec 2026 | An AI coding agent wrote officer decisions, the audit view and metrics (T12) | 29 tests written first, with a fake core; the screens tried in a browser, which found a dialog where Enter cancelled instead of confirming, now fixed |
 | 25 Dec 2026 | An AI coding agent built the change request (T14) | Expected amounts worked out by hand first, and an independent reference written; all 60 pack claims moved to 2027; 30 drawn and scanned day-care claims; the upgrade tried on a database with old claims; 13 deliberate breakages, 11 caught at first and tests added for the other two |
+| 26 Dec 2026 | An AI coding agent built the evals (T10) | Metric tests worked out by hand; expected amounts from the independent reference; 48 new claims drawn, looked at and scored once; 8 deliberate breakages, all caught by the gates |
 
 Add a row whenever AI does a meaningful piece of work.

@@ -69,7 +69,9 @@ Not handled by OCR alone, so an officer decides: item names not in the catalogue
 | Cost | About ₹0.15 a claim with five pages |
 | Time | 7 to 56 s a claim in one run, 3 to 5 s in another with three pages a claim. The cause of the slow replies is not known |
 
-Set C has now been used to write rules, so it no longer shows how unseen layouts are read. The next measurement needs a new set.
+Set C has now been used to write rules, so it no longer shows how unseen layouts are read.
+
+**Set E, 48 claims in 6 new layouts, OCR alone, 26 Dec:** two layouts need no officer except for planted fraud. The other four always go to one: a label the reader does not know (`Diagnosis (Final)`, `Statement No`), a total it does not know (`Total Invoice Value`), which it then adds to the lines, a diagnosis that is not found in a story, or item names outside the catalogue. Nothing wrong passed without an officer. The reader has not been changed for set E.
 
 6,000 random single misreadings on set C with saved LLM replies: one wrong bill passed silently, where the LLM had misread an amount and OCR then swapped that amount with its neighbour. None raised a false fraud flag. Before 25 Dec about 5% did, because a name, date or age that only the LLM had read counted as certain. Now it does only if a second page shows it too.
 

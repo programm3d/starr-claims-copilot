@@ -7,6 +7,8 @@ Set A was used to improve the reader. Set B was written at the same time, before
 improvement, and kept aside to check that the improvements hold for other layouts too.
 Set C came later, to compare OCR alone with OCR and the LLM. The reader was not changed for it.
 Set D has day-care claims of 2027 for the change request, in layouts of the other sets.
+Set E came last, for the evals: new layouts, other item names, and every kind of fraud. It was
+scored once and the reader was not changed for it.
 Saves the OCR words and the true values to fixtures/new_layouts_<set>.json.gz.
 """
 
@@ -60,6 +62,12 @@ class Layout:
     title_name: str = ""
     care: str | None = None
     """Not None: day-care claims. How the summary says so; empty if only the dates show it."""
+    every_fraud: bool = False
+    """Also a summary of someone else, and a bill that was sent before."""
+    items: dict[str, str] = field(default_factory=dict)
+    """What this hospital calls an item."""
+    hospital: str = "Sahyadri Arogya Hospital"
+    address: str = "14 Lake Road, Nashik 422001   Ph 0253 555 0142"
 
 
 LABELS = {
@@ -406,6 +414,156 @@ SETS["D"] = (
     replace(_KNOWN["typed"], name="care capitals", care="Admitted to the day care unit."),
     replace(_KNOWN["dash"], name="care dates", care=""),
 )
+SETS["E"] = (
+    Layout(
+        "district",
+        font="times",
+        size=27,
+        pairs="column",
+        date="%d/%m/%Y",
+        hospital="Kaveri District Hospital",
+        address="Station Road, Erode 638001   Tel 0424 555 0188",
+        bill_title="INPATIENT BILL",
+        summary_title="DISCHARGE SUMMARY SHEET",
+        labels={
+            "name": "Patient's Full Name",
+            "admitted": "Admitted on",
+            "discharged": "Discharged on",
+            "diagnosis": "Diagnosis (Final)",
+            "room": "Ward Type",
+            "room_rate": "Ward Charge per Day",
+            "room_days": "Days in Ward",
+        },
+        room="fields",
+        columns=("no", "item", "qty", "rate", "amount"),
+        heads={"no": "Sl", "item": "Service", "amount": "Amount"},
+        total="Total Amount Payable",
+        before_total=("Sub-total|{}",),
+    ),
+    Layout(
+        "city chain",
+        font="segoeui",
+        size=23,
+        pairs="above",
+        across=3,
+        grid=True,
+        date="%d %b %Y",
+        hospital="Meridian Hospitals Pvt Ltd",
+        address="Plot 7, Ring Road, Surat 395002   www.meridian.example",
+        bill_title="FINAL TAX INVOICE",
+        summary_title="DISCHARGE SUMMARY",
+        labels={
+            "name": "Patient",
+            "bill_no": "Invoice Number",
+            "bill_date": "Invoice Date",
+            "policy": "Policy Number",
+            "admitted": "Admission",
+            "discharged": "Discharge",
+        },
+        columns=("code", "item", "qty", "rate", "amount"),
+        heads={"code": "SAC", "item": "Description", "rate": "Unit Rate", "amount": "Amount (₹)"},
+        room="table",
+        money="₹ {}.00",
+        total="Total Invoice Value",
+        after_total=("Amount in words: as above|",),
+        items={
+            "Room rent": "Room charges",
+            "Pharmacy": "Medicines",
+            "Diagnostics": "Investigations",
+            "OT charges": "Operation theatre charges",
+        },
+    ),
+    Layout(
+        "nursing home",
+        font="trebuc",
+        size=25,
+        pairs="inline",
+        across=1,
+        date="%d-%m-%y",
+        hospital="Dr. Pawar Nursing Home",
+        address="Near Bus Stand, Satara 415001",
+        bill_title="BILL",
+        summary_title="DISCHARGE CARD",
+        labels={
+            "name": "Pt Name",
+            "admitted": "D.O.A.",
+            "discharged": "D.O.D.",
+            "diagnosis": "Provisional / Final Diagnosis",
+        },
+        columns=("item", "amount"),
+        heads={"item": "Particulars", "amount": "Rs."},
+        total="Total Rs.",
+        money="{}/-",
+        title_name="Mr. ",
+        items={"Room rent": "Bed charges", "Doctor visit charges": "Consultant visit charges"},
+    ),
+    Layout(
+        "trust letter",
+        font="georgia",
+        size=26,
+        story=True,
+        pairs="bare",
+        date="%d %B, %Y",
+        hospital="Shanti Seva Charitable Trust Hospital",
+        address="Civil Lines, Ajmer 305001   Phone 0145 555 0119",
+        bill_title="PATIENT ACCOUNT STATEMENT",
+        summary_title="SUMMARY OF DISCHARGE",
+        labels={"name": "Name of Patient", "bill_no": "Statement No"},
+        columns=("no", "item", "amount"),
+        heads={"item": "Charges", "amount": "Amount in Rs"},
+        total="Net Amount Payable",
+        before_total=("Total Charges|{}", "Trust Concession|0.00"),
+        title_name="Smt ",
+        room="at",
+    ),
+    Layout(
+        "own words",
+        font="calibri",
+        size=28,
+        pairs="dash",
+        date="%d/%b/%Y",
+        hospital="Lakeview Multicare",
+        address="MG Road, Kochi 682016",
+        bill_title="CONSOLIDATED FINAL BILL",
+        summary_title="DISCHARGE SUMMARY",
+        labels={"admitted": "Date Admitted", "discharged": "Date Discharged"},
+        columns=("no", "date", "item", "amount"),
+        heads={"item": "Item", "amount": "Charge"},
+        total="Final Bill Amount",
+        room="fields",
+        items={
+            "Nursing charges": "Nursing care",
+            "Pharmacy": "Drugs and medicines",
+            "Diagnostics": "Lab and imaging",
+            "Consumables": "Ward supplies",
+        },
+    ),
+    Layout(
+        "dot matrix",
+        font="cour",
+        size=21,
+        caps=True,
+        pairs="column",
+        across=2,
+        date="%d-%m-%Y %H:%M",
+        hospital="Govind Memorial Hospital",
+        address="Mall Road, Kanpur 208001",
+        bill_title="IPD BILL CUM RECEIPT",
+        summary_title="DISCHARGE SUMMARY",
+        labels={
+            "name": "Patient Name",
+            "admitted": "DOA",
+            "discharged": "DOD",
+            "bill_no": "Receipt No",
+        },
+        columns=("no", "item", "qty", "rate", "amount"),
+        heads={"no": "NO", "item": "PARTICULARS", "amount": "TOTAL"},
+        room="table",
+        total="NET TOTAL",
+        after_total=("PAID|0.00", "DUE|{}"),
+    ),
+)
+SETS["E"] = tuple(replace(layout, every_fraud=True) for layout in SETS["E"])
 
 FIRST = "Aarti Bhavesh Chitra Dinesh Esha Farhan Gauri Harish Indira Jatin Kiran Lakshmi".split()
 LAST = (
@@ -459,6 +617,8 @@ def make_claim(number: int, layout: Layout) -> dict[str, Any]:
     """Every third claim is altered: the total, then the discharge date."""
     if layout.care is not None:
         return make_day_care(number, layout)
+    if layout.every_fraud and number == 6:
+        return make_claim(0, layout) | {"altered": "duplicate"}
     rng = random.Random(f"{layout.name} {number}")  # noqa: S311
     diagnosis = rng.choice(sorted(SURGICAL | MEDICAL))
     days = rng.randint(1, 8)
@@ -480,7 +640,7 @@ def make_claim(number: int, layout: Layout) -> dict[str, Any]:
     kind = {2: "total", 5: "dates"}.get(number, "")
     billed = sum(amount for _, amount in rows)
     age = rng.randint(24, 78)
-    return {
+    claim = {
         "layout": layout.name,
         "altered": kind,
         "name": f"{rng.choice(FIRST)} {rng.choice(LAST)}",
@@ -499,6 +659,15 @@ def make_claim(number: int, layout: Layout) -> dict[str, Any]:
         "lines": rows,
         "printed_total": billed + (rng.choice([10000, 20000]) if kind == "total" else 0),
     }
+    if layout.every_fraud:
+        claim["usual_names"] = [item for item, _ in rows]
+        claim["lines"] = [(layout.items.get(item, item), amount) for item, amount in rows]
+        if number == 3:
+            first, last = str(claim["name"]).split()
+            other = rng.choice([name for name in LAST if name != last])
+            someone = {"summary_name": f"{first} {other}", "summary_age": age - 14}
+            claim |= {"altered": "name"} | someone
+    return claim
 
 
 class Canvas:
@@ -528,9 +697,9 @@ class Canvas:
         self.y += round(self.layout.size * 1.75 * lines)
 
     def heading(self, title: str) -> None:
-        self.text(110, "Sahyadri Arogya Hospital", 1.5, bold=True)
+        self.text(110, self.layout.hospital, 1.5, bold=True)
         self.down(1.4)
-        self.text(110, "14 Lake Road, Nashik 422001   Ph 0253 555 0142", 0.8)
+        self.text(110, self.layout.address, 0.8)
         self.down(1.2)
         self.text(560, title, 1.25, bold=True)
         self.down(1.8)
@@ -586,7 +755,7 @@ class Canvas:
 
         row(heads, bold=True)
         for number, (item, amount) in enumerate(claim["lines"], 1):
-            qty = claim["days"] if item == "Room rent" else 1
+            qty = claim["days"] if number == 1 else 1
             row(
                 {
                     "no": str(number),
@@ -667,13 +836,16 @@ def draw(claim: dict[str, Any], layout: Layout, fonts: Path) -> dict[str, Image.
     )
     bill.table(claim)
 
+    years = claim.get("summary_age", claim["age"])
+    name = layout.title_name + claim.get("summary_name", claim["name"])
+    age = f"{years} Y / F"
     summary = Canvas(layout, fonts)
     summary.heading(layout.summary_title)
     coded = f"{claim['diagnosis']} (K35.8)"
     if layout.story:
         summary.pairs([(names["name"], name), (names["age"], age)])
         summary.paragraph(
-            f"{name}, {claim['age']} years, was admitted on {admitted} with a history of pain and "
+            f"{name}, {years} years, was admitted on {admitted} with a history of pain and "
             f"fever for three days. The final diagnosis was {coded}. The patient was treated, "
             f"recovered well and was discharged on {discharged} in stable condition."
         )
@@ -752,7 +924,7 @@ def main(arguments: Sequence[str] | None = None) -> None:
     jobs = [
         (layout, n, given.fonts, given.images)
         for layout in SETS[given.set]
-        for n in range(CLAIMS_PER_LAYOUT)
+        for n in range(CLAIMS_PER_LAYOUT + 2 * layout.every_fraud)
     ]
     with ProcessPoolExecutor(5) as pool:
         saved = dict(pool.map(make, jobs))
