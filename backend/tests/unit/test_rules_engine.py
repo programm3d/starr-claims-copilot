@@ -1,4 +1,4 @@
-"""Edge cases from docs/specs/ADJUDICATION.md."""
+"""Edge cases of the payable amount rules."""
 
 import random
 from datetime import date

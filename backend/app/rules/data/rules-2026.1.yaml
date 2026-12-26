@@ -3,7 +3,7 @@
 # version and date, listed in ruleset.py, a CHANGELOG entry and an eval run.
 ruleset_version: "2026.1"
 effective_from: null # for every admission before the next version
-approve_ratio: "0.95" # inferred from gold, see docs/DECISIONS.md Q2
+approve_ratio: "0.95" # inferred from gold, see ARCHITECTURE.md
 claim_types: [inpatient]
 
 # Checked in order; the first match rejects the claim.

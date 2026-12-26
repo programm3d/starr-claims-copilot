@@ -1,6 +1,6 @@
 """Reference adjudication logic, checked against gold_set_20.json.
 
-This is the executable form of docs/specs/ADJUDICATION.md. The production rules
+This is the executable form of the rules in ARCHITECTURE.md. The production rules
 engine must give the same numbers. Standard library only.
 
     python reference/rules_reference.py            # gold check, exit 1 on any miss

@@ -1,4 +1,4 @@
-"""Payable amount, decision and a reason for every line. See docs/specs/ADJUDICATION.md.
+"""Payable amount, decision and a reason for every line. See ARCHITECTURE.md.
 
 Pure and deterministic. All limits and conditions come from the rules file. Anything uncertain
 adds an Issue, which makes the decision `query`; an amount is still worked out.

@@ -1,4 +1,4 @@
-"""Rules and false-alarm traps from docs/specs/FRAUD.md."""
+"""Rules and false-alarm traps of the fraud checks."""
 
 from datetime import UTC, date, datetime, timedelta
 from decimal import Decimal

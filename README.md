@@ -13,9 +13,8 @@ How a claim moves: files arrive by upload or the test hook, OCR and an LLM each 
 | | |
 |---|---|
 | Design, data model, trade-offs | [ARCHITECTURE.md](ARCHITECTURE.md) |
-| Discovery and rollout plan | [docs/DISCOVERY_AND_ROLLOUT.md](docs/DISCOVERY_AND_ROLLOUT.md) |
-| Demo and answers to common questions | [docs/DEMO.md](docs/DEMO.md) |
-| Decisions and open questions | [docs/DECISIONS.md](docs/DECISIONS.md) |
+| Discovery and rollout plan | [ARCHITECTURE.md](ARCHITECTURE.md#discovery-and-rollout-plan) |
+| Evals and reports | [below](#evals), [evals/reports](evals/reports) |
 | Changes | [CHANGELOG.md](CHANGELOG.md) |
 
 ## Setup
@@ -33,7 +32,7 @@ It runs without any settings, reading with OCR alone. For the core and an LLM, c
 
 To read pages with an LLM as well, set one of these in `.env`:
 
-- **Sarvam AI**: in its settings switch off model training and set data retention to 0 days. Then set `LLM_PROVIDER=sarvam`, `LLM_MODEL=gemma4` and `SARVAM_API_KEY`.
+- **Sarvam AI**: in its settings switch off model training and choose the shortest data retention. Then set `LLM_PROVIDER=sarvam`, `LLM_MODEL=gemma4` and `SARVAM_API_KEY`.
 - **Amazon Bedrock**: create an IAM user with [deploy/bedrock-policy.json](deploy/bedrock-policy.json). Then set `LLM_PROVIDER=bedrock`, `LLM_MODEL` and its keys.
 
 Then check the connection. It sends one made-up page:
@@ -42,9 +41,14 @@ Then check the connection. It sends one made-up page:
 docker compose run --rm --build --no-deps worker python -m app.llm.check
 ```
 
-The 60 scanned claims (55 MB) are not in git. The tests use saved OCR words instead, so they run without them. To check the rules against the 20 gold claims with Python 3.12 alone: `python reference/rules_reference.py`.
+The 60 scanned claims (55 MB) are not in git; they are in the [claims pack](https://d2ufls9ug2ki79.cloudfront.net/uploaded/1797832538736-starr_claims_v1.zip). The tests use saved OCR words instead, so they run without them. To check the rules against the 20 gold claims with Python 3.12 alone: `python reference/rules_reference.py`.
 
-With `make`, use `make up`, `make test`, `make lint` and `make eval`.
+| With `make` | Without |
+|---|---|
+| `make up` | `docker compose up --build --wait` |
+| `make test` | `docker compose run --rm --build tools pytest` |
+| `make lint` | `docker compose run --rm --build --no-deps tools sh -c "ruff check . && ruff format --check . && mypy ."` and `docker compose build web` |
+| `make eval` | `docker compose run --rm --build --no-deps tools sh -c "python ../reference/rules_reference.py && python -m tools.evals"` |
 
 ## Deploy on one server
 
@@ -89,7 +93,7 @@ On the live site, decisions are **not** sent to the core (`CORE_SUBMIT_ENABLED=f
 
 | Requirement | Status |
 |---|---|
-| M1 Discovery, architecture, rollout | Done: [plan](docs/DISCOVERY_AND_ROLLOUT.md) and [ARCHITECTURE.md](ARCHITECTURE.md) |
+| M1 Discovery, architecture, rollout | Done: [plan](ARCHITECTURE.md#discovery-and-rollout-plan) and [ARCHITECTURE.md](ARCHITECTURE.md) |
 | M2 Ingestion and extraction | Done. Several files per claim, a queue with retries, crash recovery and progress. Pages are sorted into types (286 of 286 right in the pack). OCR and an LLM read each page and are compared |
 | M3 Adjudication | Done: rules in code, a clause for every deduction, the policy text one click away. With an LLM set, it explains each cited clause in plain words. A quote that is not word for word in the policy, or a figure that is not in the result, is dropped. [Tried with the real LLM](evals/reports/2026-12-26-explanations.md) on the gold claims |
 | M4 Fraud signals | Done: duplicate bills, impossible dates, totals that do not add up, name or age mismatch. 7 suspicious pack claims flagged, none of the other 53. Gold confirms 2 of the 7 |
@@ -112,7 +116,9 @@ On the live site, decisions are **not** sent to the core (`CORE_SUBMIT_ENABLED=f
 
 ## Change request, before and after
 
-For admissions from 1 Jan 2027, day-care claims have no room limit, and hospitals outside the network carry a 15% co-pay, at most 30% together with the age co-pay. Earlier admissions keep the old rules. How it works and how it was rolled out: [docs/CHANGE_REQUEST.md](docs/CHANGE_REQUEST.md).
+For admissions from 1 Jan 2027, day-care claims have no room limit, and hospitals outside the network carry a 15% co-pay, at most 30% together with the age co-pay. Earlier admissions keep the old rules.
+
+A claim is day care when the discharge summary says so, or when both dates are the same. The network comes with the claim, or from what an officer last said about the hospital. If it is not known, the claim goes to an officer.
 
 | Eval | Before | After |
 |---|---|---|
@@ -125,9 +131,18 @@ For admissions from 1 Jan 2027, day-care claims have no room limit, and hospital
 
 The report with `--only 2026.1` shows 4 instead of 3, because it uses the old rules with today's list of treatments.
 
+How it was rolled out without breaking claims in the queue:
+
+- Each version of the rules is a whole file, chosen by admission date, and 2026.1 was not touched. A 2026 claim gives the same result before and after.
+- A 2027 claim worked out with the old rules cannot be decided until it is processed again.
+- The database only gained one table and one column. The upgrade was tried on a database with old claims, forward and back.
+- The test hook gained one key, `claim_type`. A test checks that nothing else changed.
+
+It was opened on 23 Dec 2026, read by us on 25 Dec in the evening, and live the same day at 23:01 IST. See the [CHANGELOG](CHANGELOG.md).
+
 ## Evals
 
-Run `make eval`, or the line for it in [docs/specs/EVALS.md](docs/specs/EVALS.md). Full reports: [evals/reports](evals/reports). It runs without an LLM, so it is free and repeatable:
+Run `make eval`. It also runs in CI and fails if a gold claim, a change request case or a fraud check gets worse. Full reports: [evals/reports](evals/reports). It needs no LLM, so it is free and repeatable:
 
 | 26 Dec 2026 | 20 gold claims | Set E, first score | Set F, first score | Set G, first score |
 |---|---|---|---|---|
@@ -166,24 +181,24 @@ Times are from the scans on 2 CPUs of a laptop. Downloads and the insurer's core
 | Date | What AI did | How it was checked |
 |---|---|---|
 | 23 Dec 2026 | An AI coding agent read the claims pack, transcribed the 60 claims, and drafted the specs, rules reference, fixtures and policy fetch script | Rules run against the 20 gold claims; unclear bills re-read from the images; fetch script run against a fake core |
-| 23 Dec 2026 | An AI coding agent wrote the project skeleton (T01): API, worker, web shell, Compose, CI | Lint, types and 21 tests; clean-checkout start; database outage test |
-| 23 Dec 2026 | An AI coding agent wrote the rules engine (T03) and its tests | 994 tests; equal to the reference on all 60 claims; 8 deliberate breakages all caught by the tests |
-| 23 Dec 2026 | An AI coding agent wrote the fraud checks (T07) and their tests | All 60 pack claims in both arrival orders; 13 deliberate breakages, 12 caught at first and a test added for the other |
-| 23 Dec 2026 | An AI coding agent wrote the database schema, job queue and audit log (T02) and their tests | Tests on real Postgres including a killed worker process; 11 deliberate breakages all caught; outage tests on the full stack |
-| 23 Dec 2026 | An AI coding agent compared two OCR engines and wrote page reading and sorting (T04) | Every page of the pack against the checked transcription; boxes viewed on the originals; 17 deliberate breakages all caught; network traffic checked |
-| 23 Dec 2026 | An AI coding agent wrote field extraction, the LLM client with its India check, and the comparison of the two readings (T05) | All 60 claims from saved OCR words to decision; 8 claims from the images; 4,800 random misreadings, which exposed a false fraud flag, now fixed; 20 deliberate breakages, all caught after tests were added for those first missed |
+| 23 Dec 2026 | An AI coding agent wrote the project skeleton: API, worker, web shell, Compose, CI | Lint, types and 21 tests; clean-checkout start; database outage test |
+| 23 Dec 2026 | An AI coding agent wrote the rules engine and its tests | 994 tests; equal to the reference on all 60 claims; 8 deliberate breakages all caught by the tests |
+| 23 Dec 2026 | An AI coding agent wrote the fraud checks and their tests | All 60 pack claims in both arrival orders; 13 deliberate breakages, 12 caught at first and a test added for the other |
+| 23 Dec 2026 | An AI coding agent wrote the database schema, job queue and audit log and their tests | Tests on real Postgres including a killed worker process; 11 deliberate breakages all caught; outage tests on the full stack |
+| 23 Dec 2026 | An AI coding agent compared two OCR engines and wrote page reading and sorting | Every page of the pack against the checked transcription; boxes viewed on the originals; 17 deliberate breakages all caught; network traffic checked |
+| 23 Dec 2026 | An AI coding agent wrote field extraction, the LLM client with its India check, and the comparison of the two readings | All 60 claims from saved OCR words to decision; 8 claims from the images; 4,800 random misreadings, which exposed a false fraud flag, now fixed; 20 deliberate breakages, all caught after tests were added for those first missed |
 | 23 Dec 2026 | An AI coding agent tested the OCR reader on made-up claims in 14 new layouts and generalised it | One set used for fixing, one kept unseen until the fixes were done; false fraud flags found and fixed; 11 deliberate breakages, 9 caught at first, then one test and one simplification added |
-| 24 Dec 2026 | An AI coding agent wrote the core adapter and a fake core (T09) | Tests against a fake core, including a worker killed while sending; 26 deliberate breakages, 23 caught at first, then two tests and one simplification added |
+| 24 Dec 2026 | An AI coding agent wrote the core adapter and a fake core | Tests against a fake core, including a worker killed while sending; 26 deliberate breakages, 23 caught at first, then two tests and one simplification added |
 | 24 Dec 2026 | An AI coding agent added a second LLM provider | Tests against a local stand-in server for errors, retries, redirects and key safety |
-| 25 Dec 2026 | An AI coding agent wrote the claim pipeline and test hook (T06) | All 60 pack claims through the real queue and database; 10 real claims on the running stack; core outage |
-| 25 Dec 2026 | An AI coding agent wrote the officer workbench (T11) | 25 API tests; all 412 source links on 16 claims clicked in a browser, with turned and tilted photos; this found a page image that stayed empty while a claim was processed, now fixed |
-| 25 Dec 2026 | An AI coding agent wrote the deployment files (T13) | Setup script in a clean Ubuntu container; the production stack run locally with HTTPS, a restart, and a restore after deleting data; later a real server, checked from outside and after a reboot |
-| 25 Dec 2026 | An AI coding agent wrote officer decisions, the audit view and metrics (T12) | 29 tests written first, with a fake core; the screens tried in a browser, which found a dialog where Enter cancelled instead of confirming, now fixed |
-| 25 Dec 2026 | An AI coding agent built the change request (T14) | Expected amounts worked out by hand first, and an independent reference written; all 60 pack claims moved to 2027; 30 drawn and scanned day-care claims; the upgrade tried on a database with old claims; 13 deliberate breakages, 11 caught at first and tests added for the other two |
-| 26 Dec 2026 | An AI coding agent built the evals (T10) | Metric tests worked out by hand; expected amounts from the independent reference; 48 new claims drawn, looked at and scored once; 8 deliberate breakages, all caught by the gates |
+| 25 Dec 2026 | An AI coding agent wrote the claim pipeline and test hook | All 60 pack claims through the real queue and database; 10 real claims on the running stack; core outage |
+| 25 Dec 2026 | An AI coding agent wrote the officer workbench | 25 API tests; all 412 source links on 16 claims clicked in a browser, with turned and tilted photos; this found a page image that stayed empty while a claim was processed, now fixed |
+| 25 Dec 2026 | An AI coding agent wrote the deployment files | Setup script in a clean Ubuntu container; the production stack run locally with HTTPS, a restart, and a restore after deleting data; later a real server, checked from outside and after a reboot |
+| 25 Dec 2026 | An AI coding agent wrote officer decisions, the audit view and metrics | 29 tests written first, with a fake core; the screens tried in a browser, which found a dialog where Enter cancelled instead of confirming, now fixed |
+| 25 Dec 2026 | An AI coding agent built the change request | Expected amounts worked out by hand first, and an independent reference written; all 60 pack claims moved to 2027; 30 drawn and scanned day-care claims; the upgrade tried on a database with old claims; 13 deliberate breakages, 11 caught at first and tests added for the other two |
+| 26 Dec 2026 | An AI coding agent built the evals | Metric tests worked out by hand; expected amounts from the independent reference; 48 new claims drawn, looked at and scored once; 8 deliberate breakages, all caught by the gates |
 | 26 Dec 2026 | An AI coding agent widened the OCR reader with sets E, F and G | F and G each scored once before the reader changed for them; 5,760 random missed words, false fraud flags down from 86 to 4; 17 deliberate breakages, 16 caught at first and one test corrected |
 | 26 Dec 2026 | An AI coding agent tested the LLM on set G and the gold claims, and switched it on for the live site | 48 and 20 claims compared with the known answers; one made-up claim through the live site |
 | 26 Dec 2026 | An AI coding agent wrote the rollout plan, the demo notes and this README | Figures compared with the eval reports; commands run |
-| 26 Dec 2026 | An AI coding agent wrote the clause explanations and the suggested types for unfamiliar bill items (T08) | Tests written first, with made-up LLM answers; 11 deliberate breakages, all caught; the screen tried in a browser with an invented quote, which was dropped; then the gold claims with the real LLM, every text read, which showed a skipped fraud clause and led to a better prompt |
+| 26 Dec 2026 | An AI coding agent wrote the clause explanations and the suggested types for unfamiliar bill items | Tests written first, with made-up LLM answers; 11 deliberate breakages, all caught; the screen tried in a browser with an invented quote, which was dropped; then the gold claims with the real LLM, every text read, which showed a skipped fraud clause and led to a better prompt |
 
 The product itself uses an LLM to read pages, to explain a finished result, and to suggest what an unfamiliar bill item is.

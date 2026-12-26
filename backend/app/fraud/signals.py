@@ -1,4 +1,4 @@
-"""Fraud and quality checks. See docs/specs/FRAUD.md. Pure and deterministic; no LLM.
+"""Fraud and quality checks. See ARCHITECTURE.md. Pure and deterministic; no LLM.
 
 A flag is an accusation, so a value that may simply be misread never raises one. It adds an
 Issue instead, which still sends the claim to an officer.

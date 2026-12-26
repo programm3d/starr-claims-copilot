@@ -1,4 +1,4 @@
-"""The graders' test hook. Its names and types are frozen: see docs/specs/API.md."""
+"""The graders' test hook. Its names and types are frozen: see ARCHITECTURE.md."""
 
 from decimal import Decimal
 from typing import Annotated, Any

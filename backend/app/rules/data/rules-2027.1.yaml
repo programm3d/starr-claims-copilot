@@ -4,7 +4,7 @@
 ruleset_version: "2027.1"
 # Starr Health's change request of December 2026: day care, and a co-pay outside the network.
 effective_from: 2027-01-01 # by admission date
-approve_ratio: "0.95" # inferred from gold, see docs/DECISIONS.md Q2
+approve_ratio: "0.95" # inferred from gold, see ARCHITECTURE.md
 claim_types: [inpatient, daycare]
 
 # Checked in order; the first match rejects the claim.

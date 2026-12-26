@@ -6,5 +6,5 @@ __pycache__/
 *.pyc
 .pytest_cache/
 /data/
-# 55 MB of scans; fetched with the link in docs/PROBLEM_STATEMENT.md
+# 55 MB of scans; the link is in README.md
 1797832538736-starr_claims_v1/claims/
