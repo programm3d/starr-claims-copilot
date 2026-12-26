@@ -62,6 +62,7 @@
 | D56 | Items are matched by known words when the name is not listed, only if every word is known and all groups named are paid the same way (26 Dec) | Lists of full names never end. A mixed name such as `Pharmacy and gloves` still goes to an officer |
 | D57 | A bill or summary without a readable patient name goes to an officer, even if another page shows the name (26 Dec) | Otherwise a summary of someone else passes when its name is not read |
 | D58 | A room rate printed nowhere is not worked out from rent and dates by the reader (26 Dec) | Hospitals count days differently, and a wrong rate changes the payment. |
+| D59 | `CORE_SUBMIT_ENABLED=false` keeps all decisions on our side, uploads included. The live site uses it (T13, 26 Dec) | The README gives a public login, and the core has no undo. Decisions already queued when it is switched off are still sent |
 
 Add new rows here with the date and the task.
 

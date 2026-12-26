@@ -55,7 +55,7 @@ function details({ action, before, after }: AuditEvent): string[] {
         result(after),
         ...lines.map((x) => `${x.label}: ${money(x.before)} to ${money(x.after)}`),
         data.reason ? `Reason: ${data.reason}` : "",
-        data.sent_to_core ? "" : "test claim, not sent to the core",
+        data.sent_to_core ? "" : "not sent to the core",
       ];
     }
     case "claim.adjudicated":

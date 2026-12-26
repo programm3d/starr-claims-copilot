@@ -192,7 +192,9 @@ def _check_reason(
 
 
 @router.post("/claims/{claim_id}/core/retry", status_code=204)
-def retry_core(claim_id: UUID, session: Tx, officer: Officer) -> None:
+def retry_core(claim_id: UUID, session: Tx, officer: Officer, cfg: Config) -> None:
+    if not cfg.core_submit_enabled:
+        raise HTTPException(409, "Sending to the core is switched off.")
     claim = locked_claim(session, claim_id)
     submission = workbench.latest_submission(session, claim)
     if submission is None:

@@ -55,7 +55,7 @@ Use status 200: the brief names no code, and 200 suits the most clients. Downloa
 - Same `claim_id` with different files: start a new run, keep the first `received_at`, and make the new run current. A reviewer may reuse IDs.
 - One unreachable file out of several: retry, then continue with the rest and add a finding.
 - `network` decides the 15% co-pay for admissions from 1 Jan 2027. An officer cannot change what was sent here.
-- Eval claims appear in the workbench tagged `eval`. An officer can decide them, but that decision goes to the core only with `EVAL_AUTO_SUBMIT_TO_CORE=true`. Nothing is ever sent without an officer. The hook keeps showing the copilot's recommendation after a decision.
+- Eval claims appear in the workbench tagged `eval`. An officer can decide them, but that decision goes to the core only with `EVAL_AUTO_SUBMIT_TO_CORE=true`, and never with `CORE_SUBMIT_ENABLED=false`. Nothing is ever sent without an officer. The hook keeps showing the copilot's recommendation after a decision.
 
 Contract tests must check the exact key names and types.
 

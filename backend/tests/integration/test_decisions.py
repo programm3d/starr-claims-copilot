@@ -64,6 +64,13 @@ def override(client: TestClient, found: JSON, **changes: Any) -> Any:
     return send(client, found, **body | changes)
 
 
+def sending_off(stack: Stack) -> None:
+    app: Any = stack.http.app
+    now = app.dependency_overrides[get_settings]()
+    off = now.model_copy(update={"core_submit_enabled": False, "eval_auto_submit_to_core": True})
+    app.dependency_overrides[get_settings] = lambda: off
+
+
 def message(answer: Any) -> str:
     return str(answer.json()["error"]["message"])
 
@@ -277,6 +284,42 @@ def test_eval_claims_can_be_sent_on_request(stack: Stack, officer: TestClient) -
     assert send(officer, found, action="approve").status_code == 204
     work(stack)
     assert [s.claim_id for s in stack.core.submissions] == ["CLM010"]
+
+
+@pytest.mark.parametrize("source", ["upload", "eval"])
+def test_nothing_is_sent_when_sending_is_off(
+    stack: Stack, officer: TestClient, source: str
+) -> None:
+    if source == "eval":
+        stack.result("CLM010")
+    found = upload(stack, officer) if source == "upload" else case(officer, "CLM010")
+    sending_off(stack)
+    found = view(officer, found["id"])
+    assert found["sends_to_core"] is False
+    assert found["policy"]["source"] == "core"  # members are still looked up
+    assert send(officer, found, action="approve").status_code == 204
+    assert override(officer, view(officer, found["id"])).status_code == 204
+    work(stack)
+    assert count(stack, CoreSubmission) == 0
+    assert stack.core.calls["SubmitClaimDecision"] == 0
+    after = view(officer, found["id"])
+    assert (after["status"], after["core"]) == ("decided", None)
+    trail = officer.get(f"/api/claims/{found['id']}/audit").json()["events"]
+    decided = [event for event in trail if event["action"] == "claim.decided"]
+    assert [event["after"]["sent_to_core"] for event in decided] == [False, False]
+
+
+def test_a_failed_decision_is_not_sent_again_when_sending_is_off(
+    stack: Stack, officer: TestClient
+) -> None:
+    found = upload(stack, officer)
+    assert send(officer, found, action="approve").status_code == 204
+    with Session(stack.engine) as session, session.begin():
+        session.execute(update(CoreSubmission).values(state=SubmissionState.FAILED))
+    sending_off(stack)
+    assert view(officer, found["id"])["core"]["can_retry"] is False
+    answer = officer.post(f"/api/claims/{found['id']}/core/retry")
+    assert (answer.status_code, message(answer)) == (409, "Sending to the core is switched off.")
 
 
 def test_new_files_for_a_decided_claim_open_it_again(stack: Stack, officer: TestClient) -> None:

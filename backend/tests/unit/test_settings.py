@@ -8,6 +8,7 @@ def test_defaults_are_safe() -> None:
     settings = Settings()
     assert settings.eval_hook_enabled is False
     assert settings.eval_auto_submit_to_core is False
+    assert settings.core_submit_enabled is True
 
 
 @pytest.mark.parametrize("model", ["global.vendor.model", "us.vendor.model", "vendor.model"])

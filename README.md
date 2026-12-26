@@ -83,6 +83,8 @@ Create an account; the command prints its password once. Run it again to replace
 docker compose exec api python -m app.users officer1 "First Officer"
 ```
 
+On the live site, decisions are **not** sent to the core (`CORE_SUBMIT_ENABLED=false`): the login is public, and a decision there cannot be undone. The screen says so before you confirm.
+
 ## Feature status
 
 | Requirement | Status |

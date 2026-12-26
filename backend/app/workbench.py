@@ -234,15 +234,17 @@ def rules_changed(session: Session, claim: Claim, run: Run, made: AdjudicationRo
 
 
 def goes_to_core(claim: Claim, settings: Settings) -> bool:
-    """Decisions on test claims stay here unless the setting says otherwise."""
-    return claim.source is not ClaimSource.EVAL or settings.eval_auto_submit_to_core
+    """No decision leaves when sending is off. Otherwise test claims stay here unless asked."""
+    return settings.core_submit_enabled and (
+        claim.source is not ClaimSource.EVAL or settings.eval_auto_submit_to_core
+    )
 
 
 def may_change(decision: OfficerDecision, officer: User) -> bool:
     return decision.officer_id == officer.id or officer.role is Role.ADMIN
 
 
-def case(session: Session, claim: Claim, viewer: User) -> dict[str, Any]:
+def case(session: Session, claim: Claim, viewer: User, settings: Settings) -> dict[str, Any]:
     run = latest_run(session, claim)
     made = latest_adjudication(session, run)
     holder = session.get(User, claim.assigned_to) if claim.assigned_to else None
@@ -271,7 +273,8 @@ def case(session: Session, claim: Claim, viewer: User) -> dict[str, Any]:
             "state": core.state.value,
             "error": core.last_error,
             "reference_number": core.reference_number,
-            "can_retry": core.state is SubmissionState.FAILED
+            "can_retry": settings.core_submit_enabled
+            and core.state is SubmissionState.FAILED
             and decision is not None
             and core.decision_id == decision.id,
         }

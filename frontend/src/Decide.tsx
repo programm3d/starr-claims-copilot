@@ -197,7 +197,7 @@ export function Decide({
         <p className="note">
           {seen.sends_to_core
             ? "This is sent to the core system."
-            : "This is a test claim: the decision is kept here and not sent to the core system."}
+            : "The decision is kept here and not sent to the core system: this is a test claim, or sending is switched off."}
         </p>
         <Alert>{problem}</Alert>
         <div className="buttons">

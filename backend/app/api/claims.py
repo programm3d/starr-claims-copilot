@@ -149,7 +149,7 @@ def case(claim_id: UUID, session: Tx, officer: Officer, settings: Config) -> dic
     )
     if not seen:
         record(session, "claim.viewed", actor=me, claim_id=claim.id)
-    return workbench.case(session, claim, officer) | {
+    return workbench.case(session, claim, officer, settings) | {
         "sends_to_core": workbench.goes_to_core(claim, settings)
     }
 

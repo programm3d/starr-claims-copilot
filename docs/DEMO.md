@@ -3,8 +3,8 @@
 ## Before the demo
 
 1. Create a login on the server (see "Test logins" in the README) and sign in at https://insurance-ocr-pushan.duckdns.org.
-2. In the queue, look for CLM003, CLM008 and CLM012. They came through the test hook, so a decision on them is **not** sent to the core.
-3. Do not decide a claim added with "Add a claim": that decision goes to the sandbox core and cannot be undone.
+2. In the queue, look for CLM003, CLM008 and CLM012. They came through the test hook.
+3. No decision on the live site goes to the core (`CORE_SUBMIT_ENABLED=false`), because the login is public. If asked, show the core tests instead: `backend/tests/integration/test_core_submission.py`.
 
 ## Demo, about 5 minutes
 
@@ -21,7 +21,7 @@
 | Audit trail | "Every step, every view and every decision, with versions. It cannot be edited." |
 | Metrics, with "Include test claims" ticked | "Turnaround, time and cost of each step, and every override with its reason." |
 
-To show the duplicate check, upload the files of any pack claim with "Add a claim". It is flagged as already used. Do not decide it.
+To show the duplicate check, upload the files of any pack claim with "Add a claim". It is flagged as already used.
 
 If a claim is missing, use any other. If the site is down, run it locally with `docker compose up --build --wait`.
 

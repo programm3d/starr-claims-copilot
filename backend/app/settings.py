@@ -26,6 +26,8 @@ class Settings(BaseSettings):
     core_base_url: str = ""
     core_username: str = ""
     core_password: str = ""
+    core_submit_enabled: bool = True
+    """Off: officers' decisions stay here. Members are still looked up."""
 
     llm_provider: Literal["sarvam", "bedrock", "none"] = "none"
     sarvam_api_key: SecretStr = SecretStr("")
