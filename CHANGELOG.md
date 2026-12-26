@@ -15,6 +15,11 @@ Shipped to the live site on **25 Dec 2026**. Applies to admissions from **1 Jan 
 
 Evals, before and after: change request cases 3/15 and 15/15; gold 20/20 and 20/20.
 
+## New look for the workbench
+
+- All screens have one design: a new sign-in page, the payable amount first on a claim with a bar for the share of the bill, clearer flags and states, and drawn icons instead of text symbols. What the screens do has not changed.
+- The decision dialog fits on phone screens.
+
 ## Before and after the change request, live by 26 Dec 2026
 
 - With an LLM, the claim view explains the result and each cited clause in plain words. Quotes that are not in the policy and figures that are not in the result are dropped.

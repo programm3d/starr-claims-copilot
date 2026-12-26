@@ -2,6 +2,7 @@ import type { MouseEvent, ReactNode } from "react";
 import type { ClaimType, Decision, QueueRow } from "./api";
 import { words } from "./format";
 import { navigate } from "./hooks";
+import { Icon } from "./icons";
 
 export const DECISION: Record<Decision, string> = {
   approve: "Approve",
@@ -23,7 +24,8 @@ export const CLAIM_TYPE: Record<ClaimType, string> = { inpatient: "Inpatient", d
 export function FlagTags({ flags }: { flags: string[] }) {
   return flags.map((flag) => (
     <span className="tag" data-kind="flag" key={flag}>
-      ⚑ {words(flag)}
+      <Icon name="flag" />
+      {words(flag)}
     </span>
   ));
 }
@@ -55,16 +57,29 @@ export function progress(row: Pick<QueueRow, "status" | "step">): string {
   ];
 }
 
-export function Link({ to, children }: { to: string; children: ReactNode }) {
+export function Link(props: { to: string; current?: boolean; children: ReactNode }) {
+  const { to, current, children } = props;
   const go = (event: MouseEvent) => {
     if (event.ctrlKey || event.metaKey || event.shiftKey || event.button) return;
     event.preventDefault();
     navigate(to);
   };
   return (
-    <a href={to} onClick={go}>
+    <a href={to} onClick={go} aria-current={current ? "page" : undefined}>
       {children}
     </a>
+  );
+}
+
+/** Grey bars where the content will be, so the page does not jump when it comes. */
+export function Loading({ rows = 6 }: { rows?: number }) {
+  return (
+    <div className="loading" role="status">
+      <span>Loading…</span>
+      {Array.from({ length: rows }, (_, index) => (
+        <i key={index} />
+      ))}
+    </div>
   );
 }
 

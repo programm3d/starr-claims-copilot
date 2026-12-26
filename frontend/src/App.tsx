@@ -4,7 +4,7 @@ import { AuditView } from "./AuditView";
 import { ClaimView } from "./ClaimView";
 import { useAction, usePath } from "./hooks";
 import { MetricsView } from "./MetricsView";
-import { Alert, Link } from "./parts";
+import { Alert, Link, Loading } from "./parts";
 import { QueueView } from "./QueueView";
 
 type Session = "unknown" | "none" | "ended" | Me;
@@ -25,7 +25,7 @@ export function App() {
   }, []);
 
   if (session === "unknown") {
-    return <main className="center">{problem ? <Alert>{problem}</Alert> : <p>Loading…</p>}</main>;
+    return <main className="center">{problem ? <Alert>{problem}</Alert> : <Loading rows={3} />}</main>;
   }
   if (typeof session === "string") {
     return <Login ended={session === "ended"} onDone={setSession} />;
@@ -37,11 +37,15 @@ export function App() {
         <Link to="/">
           <strong>Starr Health</strong> Claims Copilot
         </Link>
-        <nav>
-          <Link to="/">Queue</Link>
-          <Link to="/metrics">Metrics</Link>
+        <nav aria-label="Main">
+          <Link to="/" current={path === "/"}>
+            Queue
+          </Link>
+          <Link to="/metrics" current={path === "/metrics"}>
+            Metrics
+          </Link>
         </nav>
-        <span>{session.display_name}</span>
+        <span className="who">{session.display_name}</span>
         <button
           type="button"
           disabled={out.busy}
@@ -77,9 +81,18 @@ function Login({ ended, onDone }: { ended: boolean; onDone: (me: Me) => void }) 
     void run(async () => onDone(await api<Me>("POST", "/auth/login", Object.fromEntries(form))));
   };
   return (
-    <main className="center">
+    <main className="door">
+      <div className="about">
+        <p className="name">
+          <strong>Starr Health</strong> Claims Copilot
+        </p>
+        <p className="line">A reason for every rupee.</p>
+        <p>
+          Reads the claim file, works out what the policy pays, and leaves the decision to you.
+        </p>
+      </div>
       <form className="login" onSubmit={submit}>
-        <h1>Starr Health Claims Copilot</h1>
+        <h1>Sign in</h1>
         {ended && !problem && <p role="status">Your session has ended. Sign in to carry on.</p>}
         <label>
           User name

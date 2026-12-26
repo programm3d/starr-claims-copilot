@@ -172,7 +172,7 @@ export function Decide({
           </p>
         )}
         {mode === "override" && (
-          <p role="status">
+          <p role="status" className="change">
             {difference === 0
               ? "Same amount as recommended"
               : `${money(String(Math.abs(difference)))} ${difference > 0 ? "more" : "less"} than recommended`}

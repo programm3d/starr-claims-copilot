@@ -13,8 +13,9 @@ import {
 import { Decide, type Mode } from "./Decide";
 import { age, date, fieldValue, money, pageType, time, words } from "./format";
 import { navigate, useAction, useKeys, useLoad } from "./hooks";
+import { Icon } from "./icons";
 import { PageViewer } from "./PageViewer";
-import { Alert, CLAIM_TYPE, DecisionTag, FlagTags, Link, progress, STEPS } from "./parts";
+import { Alert, CLAIM_TYPE, DecisionTag, FlagTags, Link, Loading, progress, STEPS } from "./parts";
 import { openNextClaim } from "./QueueView";
 
 const LABELS: Record<string, string> = {
@@ -144,7 +145,7 @@ export function ClaimView({ id, me }: { id: string; me: Me }) {
   }, [shown]);
 
   if (!data)
-    return <main className="center">{error ? <Alert>{error}</Alert> : <p>Loading…</p>}</main>;
+    return <main className="center">{error ? <Alert>{error}</Alert> : <Loading />}</main>;
 
   const change = (method: string, path: string, body?: unknown) =>
     action.run(async () => {
@@ -165,8 +166,11 @@ export function ClaimView({ id, me }: { id: string; me: Me }) {
       <PageViewer pages={data.pages} shown={shown} onPage={setShown} />
       <section className="case" aria-label="Case">
         <header>
-          <p>
-            <Link to="/">← Queue</Link>
+          <p className="back">
+            <Link to="/">
+              <Icon name="back" />
+              Queue
+            </Link>
           </p>
           <div className="toolbar">
             <h1>{data.claim_id}</h1>
@@ -222,41 +226,44 @@ export function ClaimView({ id, me }: { id: string; me: Me }) {
         )}
         {made && !working && (
           <>
-            <dl className="totals">
-              <div>
-                <dt>Recommendation</dt>
-                <dd>
-                  <DecisionTag decision={made.decision} /> <FlagTags flags={made.flags} />
-                </dd>
-              </div>
-              <div>
-                <dt>{data.decision ? "Recommended payable" : "Payable"}</dt>
-                <dd className="big">{money(made.payable)}</dd>
-              </div>
-              <div>
-                <dt>Billed</dt>
-                <dd>{money(made.billed)}</dd>
-              </div>
-              <div>
-                <dt>Claim type</dt>
-                <dd>{CLAIM_TYPE[made.claim_type]}</dd>
-              </div>
-              <div>
-                <dt>Core</dt>
-                <dd>
-                  {data.core ? words(data.core.state) : "Not sent"}
-                  {data.core?.reference_number && (
-                    <span className="note"> {data.core.reference_number}</span>
-                  )}
-                </dd>
-              </div>
-            </dl>
-            {made.reason && <p>{made.reason}</p>}
-            <Network
-              claim={data}
-              busy={action.busy}
-              onSet={(network) => change("PUT", "network", { network })}
-            />
+            <div className="slip">
+              <dl className="totals">
+                <div className="lead">
+                  <dt>{data.decision ? "Recommended payable" : "Payable"}</dt>
+                  <dd className="big">{money(made.payable)}</dd>
+                </div>
+                <div className="lead">
+                  <dt>Recommendation</dt>
+                  <dd className="tags">
+                    <DecisionTag decision={made.decision} /> <FlagTags flags={made.flags} />
+                  </dd>
+                </div>
+                <PaidShare payable={made.payable} billed={made.billed} />
+                <div>
+                  <dt>Billed</dt>
+                  <dd>{money(made.billed)}</dd>
+                </div>
+                <div>
+                  <dt>Claim type</dt>
+                  <dd>{CLAIM_TYPE[made.claim_type]}</dd>
+                </div>
+                <div>
+                  <dt>Core</dt>
+                  <dd>
+                    {data.core ? words(data.core.state) : "Not sent"}
+                    {data.core?.reference_number && (
+                      <span className="note"> {data.core.reference_number}</span>
+                    )}
+                  </dd>
+                </div>
+              </dl>
+              {made.reason && <p className="reason">{made.reason}</p>}
+              <Network
+                claim={data}
+                busy={action.busy}
+                onSet={(network) => change("PUT", "network", { network })}
+              />
+            </div>
             {data.decision && <Decided made={data.decision} again={open} />}
             {data.core?.error && <Alert>Core system: {data.core.error}</Alert>}
             {(mayDecide || mayChange || data.core?.can_retry) && (
@@ -305,20 +312,28 @@ export function ClaimView({ id, me }: { id: string; me: Me }) {
               {...place}
             />
             {made.explanation && <InPlainWords told={made.explanation} />}
-            <h2>
-              Claim{" "}
-              <span className="note">
-                <kbd>J</kbd> next, <kbd>K</kbd> previous
-              </span>
-            </h2>
-            <Fields groups={groups.filter(isMain)} {...place} />
-            <h2>Bill lines</h2>
-            <Lines lines={made.lines} {...place} />
-            <h2>How we got here</h2>
-            <RunningTotal made={made} />
+            <section className="part">
+              <h2>
+                Claim{" "}
+                <span className="note keys">
+                  <kbd>J</kbd> next, <kbd>K</kbd> previous
+                </span>
+              </h2>
+              <Fields groups={groups.filter(isMain)} {...place} />
+            </section>
+            <section className="part">
+              <h2>Bill lines</h2>
+              <Lines lines={made.lines} {...place} />
+            </section>
+            <section className="part">
+              <h2>How we got here</h2>
+              <RunningTotal made={made} />
+            </section>
             <PolicyCard claim={data} />
-            <h2>Other details on the documents</h2>
-            <Fields groups={groups.filter((group) => !isMain(group))} {...place} />
+            <section className="part">
+              <h2>Other details on the documents</h2>
+              <Fields groups={groups.filter((group) => !isMain(group))} {...place} />
+            </section>
             {Object.entries(made.clauses).map(([number, text]) => (
               <div popover="auto" id={`clause-${number}`} className="clause" key={number}>
                 <h3>
@@ -332,6 +347,16 @@ export function ClaimView({ id, me }: { id: string; me: Me }) {
         )}
       </section>
     </main>
+  );
+}
+
+/** How much of the bill is paid, as a bar. The amounts are written next to it. */
+function PaidShare({ payable, billed }: { payable: string; billed: string }) {
+  const share = Number(billed) > 0 ? Math.min(1, Number(payable) / Number(billed)) : 0;
+  return (
+    <div className="share" aria-hidden="true">
+      <i style={{ transform: `scaleX(${share})` }} />
+    </div>
   );
 }
 
@@ -464,7 +489,7 @@ function Progress({ claim }: { claim: Case }) {
       <ol className="steps">
         {STEPS.map(([name, label], index) => (
           <li key={name} aria-current={index === at ? "step" : undefined}>
-            {index < at ? "✓ " : ""}
+            {index < at && <Icon name="check" />}
             {label}
           </li>
         ))}
@@ -473,7 +498,8 @@ function Progress({ claim }: { claim: Case }) {
   );
 }
 
-const SEVERITY = { flag: "⚑ Suspected fraud", issue: "Needs a check", info: "Good to know" };
+const SEVERITY = { flag: "Suspected fraud", issue: "Needs a check", info: "Good to know" };
+const SEVERITY_ICON = { flag: "flag", issue: "look", info: "info" } as const;
 
 function Findings({
   findings,
@@ -486,6 +512,7 @@ function Findings({
     <ul className="findings" aria-label="Findings">
       {findings.map((finding) => (
         <li data-kind={finding.severity} key={finding.code + finding.message}>
+          <Icon name={SEVERITY_ICON[finding.severity]} />
           <strong>{SEVERITY[finding.severity]}</strong> {finding.message}{" "}
           {finding.severity === "flag" && fraudClause && <Clauses numbers={["7.4"]} />}
           {finding.other_claim && (
@@ -579,7 +606,7 @@ function PolicyCard({ claim }: { claim: Case }) {
     ["First started", policy.first_start && date(policy.first_start)],
   ];
   return (
-    <>
+    <section className="part">
       <h2>
         Policy <span className="note">{POLICY_SOURCE[policy.source]}</span>
       </h2>
@@ -593,7 +620,7 @@ function PolicyCard({ claim }: { claim: Case }) {
           ))}
         </tbody>
       </table>
-    </>
+    </section>
   );
 }
 

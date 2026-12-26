@@ -112,7 +112,6 @@ On the live site, decisions are **not** sent to the core (`CORE_SUBMIT_ENABLED=f
 - **India-only processing by the LLM provider is not confirmed in writing**, so only synthetic claims may go there. See [ARCHITECTURE.md](ARCHITECTURE.md#data-residency).
 - **When a small deduction still counts as `approve`** is not in the policies. We use 95% of the bill, which fits the gold claims.
 - **One server.** No automatic failover. Not tested with more than 20 claims at once, nor with many at once and the LLM on.
-- The decision dialog is cut off on phone screens.
 
 ## Change request, before and after
 
@@ -200,5 +199,6 @@ Times are from the scans on 2 CPUs of a laptop. Downloads and the insurer's core
 | 26 Dec 2026 | An AI coding agent tested the LLM on set G and the gold claims, and switched it on for the live site | 48 and 20 claims compared with the known answers; one made-up claim through the live site |
 | 26 Dec 2026 | An AI coding agent wrote the rollout plan, the demo notes and this README | Figures compared with the eval reports; commands run |
 | 26 Dec 2026 | An AI coding agent wrote the clause explanations and the suggested types for unfamiliar bill items | Tests written first, with made-up LLM answers; 11 deliberate breakages, all caught; the screen tried in a browser with an invented quote, which was dropped; then the gold claims with the real LLM, every text read, which showed a skipped fraud clause and led to a better prompt |
+| 26 Dec 2026 | An AI coding agent restyled the officer workbench, using the public AntiSlopUI design guide | Every screen looked at from 375 to 1440 pixels wide; text contrast calculated; all 25 source links of a claim stepped through by keyboard; full test suite |
 
 The product itself uses an LLM to read pages, to explain a finished result, and to suggest what an unfamiliar bill item is.

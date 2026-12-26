@@ -2,7 +2,8 @@ import { type ReactNode, useEffect, useState } from "react";
 import type { Metrics, Override } from "./api";
 import { duration, money, time } from "./format";
 import { useLoad } from "./hooks";
-import { Alert, DECISION, DecisionTag, Link, stepName } from "./parts";
+import { Icon } from "./icons";
+import { Alert, DECISION, DecisionTag, Link, Loading, stepName } from "./parts";
 
 const BASELINE_DAYS = 4;
 const NONE = "–";
@@ -15,12 +16,16 @@ export function MetricsView() {
   useEffect(() => {
     document.title = "Metrics";
   }, []);
+  const slowest = Math.max(1, ...(data?.steps ?? []).map((step) => step.median_ms ?? 0));
   const overrides = (list.data?.overrides ?? []).filter((row) => tests || row.source === "upload");
 
   return (
-    <main className="queue">
-      <p>
-        <Link to="/">← Queue</Link>
+    <main className="queue figures">
+      <p className="back">
+        <Link to="/">
+          <Icon name="back" />
+          Queue
+        </Link>
       </p>
       <div className="toolbar">
         <h1>Metrics</h1>
@@ -34,7 +39,7 @@ export function MetricsView() {
         </label>
       </div>
       <Alert>{error ?? list.error}</Alert>
-      {!data && !error && <p>Loading…</p>}
+      {!data && !error && <Loading />}
       {data && (
         <>
           {data.received === 0 && (
@@ -90,7 +95,11 @@ export function MetricsView() {
                     <td>{stepName(step.step)}</td>
                     <td className="number">{step.count}</td>
                     <td className="number">{step.failed}</td>
-                    <td className="number">
+                    <td className="number meter">
+                      <i
+                        aria-hidden="true"
+                        style={{ transform: `scaleX(${(step.median_ms ?? 0) / slowest})` }}
+                      />
                       {step.median_ms === null ? NONE : duration(step.median_ms)}
                     </td>
                     <td className="number">{step.p90_ms === null ? NONE : duration(step.p90_ms)}</td>
@@ -160,7 +169,7 @@ export function MetricsView() {
 
 function Figure(props: { name: string; big?: boolean; children: ReactNode }) {
   return (
-    <div>
+    <div className={props.big ? "lead" : undefined}>
       <dt>{props.name}</dt>
       <dd className={props.big ? "big" : undefined}>{props.children}</dd>
     </div>

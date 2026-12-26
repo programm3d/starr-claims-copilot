@@ -2,7 +2,8 @@ import { useEffect } from "react";
 import type { AuditEvent, AuditTrail } from "./api";
 import { duration, money, time, words } from "./format";
 import { useLoad } from "./hooks";
-import { Alert, DECISION, Link, stepName } from "./parts";
+import { Icon } from "./icons";
+import { Alert, DECISION, Link, Loading, stepName } from "./parts";
 
 type Data = Record<string, unknown>;
 
@@ -63,7 +64,7 @@ function details({ action, before, after }: AuditEvent): string[] {
       return [
         result(after),
         data.claim_type === "daycare" ? "Day care" : "",
-        ...((data.fraud_flags as string[]) ?? []).map((flag) => `⚑ ${words(flag)}`),
+        ...((data.fraud_flags as string[]) ?? []).map((flag) => `flag: ${words(flag).toLowerCase()}`),
       ];
     case "claim.extracted":
       return [`${data.fields} values`, `${data.lines} bill lines`, `cost ₹${data.cost_inr}`];
@@ -101,18 +102,24 @@ export function AuditView({ id }: { id: string }) {
   }, [data]);
   return (
     <main className="queue">
-      <p>
-        <Link to={`/claims/${id}`}>← Claim</Link>
+      <p className="back">
+        <Link to={`/claims/${id}`}>
+          <Icon name="back" />
+          Claim
+        </Link>
       </p>
       <div className="toolbar">
         <h1>Audit trail{data && ` of ${data.claim_id}`}</h1>
-        <a href={`/api/claims/${id}/audit?download=true`}>Download as JSON</a>
+        <a className="button" href={`/api/claims/${id}/audit?download=true`}>
+          <Icon name="download" />
+          Download as JSON
+        </a>
       </div>
       <Alert>{error}</Alert>
-      {!data && !error && <p>Loading…</p>}
+      {!data && !error && <Loading rows={10} />}
       {data && (
         <div className="scroll">
-          <table>
+          <table className="trail">
             <thead>
               <tr>
                 <th>Time</th>
@@ -123,7 +130,7 @@ export function AuditView({ id }: { id: string }) {
             </thead>
             <tbody>
               {data.events.map((event) => (
-                <tr key={event.id}>
+                <tr key={event.id} data-by={event.actor === "system" ? "system" : "person"}>
                   <td className="nowrap">{time(event.at)}</td>
                   <td>{event.actor === "system" ? "System" : event.actor}</td>
                   <td>
