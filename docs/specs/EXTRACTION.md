@@ -69,6 +69,18 @@ Not handled by OCR alone, so an officer decides: item names not in the catalogue
 | Cost | About ₹0.15 a claim with five pages |
 | Time | 7 to 56 s a claim in one run, 3 to 5 s in another with three pages a claim. The cause of the slow replies is not known |
 
+**Set G with the LLM (26 Dec, `gemma4`, ₹5.02 for 48 claims).** The answers do not depend on our reader, so they were also settled with the reader from before sets E, F and G, for which these layouts are new.
+
+| Set G, 48 claims | Older reader, OCR alone | Older reader with the LLM | Today's reader, OCR alone | Today's reader with the LLM |
+|---|---|---|---|---|
+| Right decision | 24 | 31 | 40 | 43 |
+| Clean claims sent to an officer | 24 of 24 | 17 of 24 | 8 of 24 | 5 of 24 |
+| Fraud caught | 18 of 24 | 21 of 24 | 23 of 24 | 24 of 24 |
+| Claims with a false fraud flag | 14 | 1 | 0 | 0 |
+| Wrong without an officer | 0 | 0 | 0 | 0 |
+
+Today's reader was improved with set G, so its two columns are too good for new layouts. Four of the last five claims do not print a room rate, which only an officer can settle. The LLM alone copied every amount on 45 of 48 bills; the other three had one wrong amount each, and comparing with OCR settled all three. It took 4.2 s a claim (9 of 10 within 9.3 s, the slowest 16 s) and cost about ₹0.10 with three pages.
+
 Set C has now been used to write rules, so it no longer shows how unseen layouts are read.
 
 **Sets E, F and G, OCR alone, 26 Dec.** 48 claims in 6 new layouts each, scored once before the reader was changed for them. First scores are in the README. What they showed and what was done:
