@@ -49,7 +49,7 @@ curl -fsSLO https://raw.githubusercontent.com/programm3d/starr-claims-copilot/ma
 bash setup.sh claims.example.org
 ```
 
-It installs Docker, writes a `.env` with random passwords, gets a certificate and starts everything. The stack comes back by itself after a reboot. Run it again to update. Without an LLM the pages are read by OCR alone, and claim documents then never leave the server.
+It installs Docker, writes a `.env` with random passwords, gets a certificate and starts everything. The stack comes back by itself after a reboot. Run it again to update. Without an LLM the pages are read by OCR alone, and claim documents then never leave the server. The live site uses an LLM since 26 Dec 2026, so its page images go to Sarvam AI.
 
 On AWS in Mumbai (`ap-south-1`): one instance with 4 GB such as `c7i-flex.large`, a 30 GB encrypted gp3 disk, an Elastic IP so the address stays, and a security group with 80 and 443 open to all and 22 to your own address only.
 
