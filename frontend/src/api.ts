@@ -149,6 +149,11 @@ export interface Step {
   reason: string;
 }
 
+export interface Explanation {
+  summary: string | null;
+  clauses: Record<string, { meaning: string; quote: string }>;
+}
+
 export interface Finding {
   code: string;
   severity: "flag" | "issue" | "info";
@@ -195,6 +200,8 @@ export interface Case extends ClaimSummary {
         /** Null for recommendations made before reasons were kept. */
         reason: string | null;
         clauses: Record<string, string>;
+        /** Written by the LLM a little after the claim is ready, and checked. Often missing. */
+        explanation: Explanation | null;
         lines: Line[];
         steps: Step[];
       })

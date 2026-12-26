@@ -393,6 +393,16 @@ def test_unknown_item_is_not_paid_until_an_officer_decides() -> None:
     assert result.payable == 1000
 
 
+def test_a_suggested_item_is_counted_but_an_officer_checks_it() -> None:
+    aide = line(Category.NON_PAYABLE, 700).model_copy(update={"suggested": True})
+    result = run(facts(line(Category.PHARMACY, 1000), aide))
+    assert (result.payable, result.decision) == (1000, Decision.QUERY)
+    assert codes(result) == {"item_suggested"}
+    assert "5.1" in result.lines[1].clauses
+    assert "suggested" in result.lines[1].reason
+    assert "suggested" not in result.lines[0].reason
+
+
 def test_unknown_plan_is_an_error() -> None:
     with pytest.raises(KeyError):
         adjudicate(facts(), policy("Starr Gold"), RULES)

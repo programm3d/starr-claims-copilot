@@ -67,9 +67,10 @@ Each line stores billed, payable, clause IDs and a sentence built by a template,
 
 ## What the LLM does here
 
-- **Map unfamiliar names**: "Attendant's meals" → diet charges for attendant; "ACL repair" → no 3.2 match. It returns a category from a fixed list, or `unknown`. `unknown` gives `query`. Exact and fuzzy matching runs first, so most claims never need this.
-- **Explain**: given the finished trace and the policy text, write a short summary. It must return clause IDs and verbatim quotes.
-- **Check the citation in code**: each quote must appear in that plan's wording, after whitespace is normalised, under that clause. If not, drop it and show the template sentence. Every rupee figure in the summary must appear in the trace, or the summary is dropped.
+- **Suggest what an unfamiliar bill item is** (`extraction/items.py`): a category from a fixed list, or `unknown`. Only for names that neither the list nor the known words cover, so most claims never need it. The amount is worked out with the suggestion, but the claim is always a `query` with the issue `item_suggested`, and the line says that AI suggested the type. Without an answer the item stays `unknown` and is not paid. Unknown diagnoses are not mapped: they go to an officer.
+- **Explain** (`explain/explain.py`): a separate step after the claim is ready, so nothing waits for it and nothing it writes can change the result. It gets the plan, amounts, steps and cited clauses, but no name, claim number, policy number or diagnosis. Item names are sent only if they are made of known words, because other text on a bill could be an instruction. It returns a summary, and for each cited clause a meaning and a verbatim quote.
+- **Check the citation in code**: each quote must appear in that plan's wording, after whitespace is normalised, under that clause. It must also be cited by this claim and be at least four words long. If not, drop the entry; the template sentence is on screen anyway. Every rupee figure, percentage and number in the summary must appear in the trace, or the summary is dropped. A meaning may also use the figures of its own clause. Figures in words ("one lakh") are refused, and so is a summary that states a decision. What was dropped is in the audit trail.
+- **Not checked**: whether the wording itself is right. A true figure in a false sentence would pass, so the screen says that AI wrote it.
 
 `clauses.yaml` holds the policy text by wording and clause, with page numbers. Rebuild it with `python -m tools.build_clauses`; a test fails if it differs from the PDFs.
 

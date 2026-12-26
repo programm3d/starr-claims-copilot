@@ -11,6 +11,7 @@ from sqlalchemy.orm import Session
 from app.db.models import AdjudicationRow, Claim, Hospital, Run
 from tests.file_server import NEW, picture
 from tests.integration.test_decisions import message, send, view, work
+from tests.integration.test_explanations import Explainer, use
 from tests.integration.test_pipeline import Stack, stack
 from tests.integration.test_workbench import JSON, case, login, officer, queue, send_files
 
@@ -70,6 +71,15 @@ def test_the_hook(stack: Stack) -> None:
     assert (made["payable_amount"], made["policy_clauses"]) == (31661, ["1.2", "6.1"])
     assert "limited to 30%" in made["lines"][-1]["reason"]
     assert sum(line["payable"] for line in made["lines"]) == 31661
+
+
+def test_nothing_is_explained_when_no_clause_applies(stack: Stack) -> None:
+    llm = Explainer()
+    use(stack, llm)
+    assert result(stack, TONSILS, network=True)["policy_clauses"] == []
+    assert llm.asked == []
+    assert result(stack, CHEMO, network=False)["policy_clauses"] == ["1.2", "6.1"]
+    assert set(llm.asked[0]["clauses"]) == {"1.2", "6.1"}
 
 
 def test_an_unknown_network_is_set_by_the_officer(stack: Stack, officer: TestClient) -> None:

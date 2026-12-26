@@ -197,7 +197,9 @@ class NetworkIn(BaseModel):
 
 
 @router.put("/claims/{claim_id}/network", status_code=204)
-def set_network(claim_id: UUID, body: NetworkIn, session: Tx, officer: Officer) -> None:
+def set_network(
+    claim_id: UUID, body: NetworkIn, session: Tx, officer: Officer, settings: Config
+) -> None:
     """Works the claim out again, and remembers the answer for later claims from this hospital."""
     rules.one_at_a_time(session)  # before the claim is locked, in the same order as the worker
     claim = locked_claim(session, claim_id)
@@ -231,7 +233,7 @@ def set_network(claim_id: UUID, body: NetworkIn, session: Tx, officer: Officer) 
         before=before,
         after={"network": body.network, "hospital": facts.hospital},
     )
-    rules.decide(session, run_id=run.id)
+    rules.decide(session, run_id=run.id, explain=settings.llm_provider != "none")
 
 
 @router.get("/pages/{page_id}/image")

@@ -6,7 +6,7 @@ Reads scanned hospital claims, works out the payable amount with a reason on eve
 
 How a claim moves: files arrive by upload or the test hook, OCR and an LLM each read the pages, and the two readings are compared. Plain code then checks for fraud and works out the amount. An officer accepts, changes or sends back the result, and the decision goes to the core once.
 
-- **The LLM never decides money.** It only copies what is printed. Amounts, dates, fraud flags and decisions come from code.
+- **The LLM never decides money.** It copies what is printed and, once the result is fixed, explains it. Amounts, dates, fraud flags and decisions come from code.
 - **Unsure means an officer looks.** Missing or conflicting evidence makes the claim a `query` with a reason, never a guess.
 - **Every number can be checked.** Click a value to see where it stands on the scan, and a clause to read the policy text.
 
@@ -91,7 +91,7 @@ On the live site, decisions are **not** sent to the core (`CORE_SUBMIT_ENABLED=f
 |---|---|
 | M1 Discovery, architecture, rollout | Done: [plan](docs/DISCOVERY_AND_ROLLOUT.md) and [ARCHITECTURE.md](ARCHITECTURE.md) |
 | M2 Ingestion and extraction | Done. Several files per claim, a queue with retries, crash recovery and progress. Pages are sorted into types (286 of 286 right in the pack). OCR and an LLM read each page and are compared |
-| M3 Adjudication | Rules done, with a clause for every deduction and the policy text one click away. **Not done:** the LLM explaining clauses in plain language |
+| M3 Adjudication | Done: rules in code, a clause for every deduction, the policy text one click away. With an LLM set, it explains each cited clause in plain words. A quote that is not word for word in the policy, or a figure that is not in the result, is dropped. **Tested with made-up LLM answers only, not yet with the real LLM** |
 | M4 Fraud signals | Done: duplicate bills, impossible dates, totals that do not add up, name or age mismatch. 7 suspicious pack claims flagged, none of the other 53. Gold confirms 2 of the 7 |
 | M5 Officer workbench | Done: login, queue, claim view with source highlights, accept, override with a reason, send back, upload, metrics |
 | M6 SOAP core adapter | Done: sessions, retries, one submission per decision, reconciling. Tested against a fake core. On the real sandbox only login and member lookup have been tried, because a decision there cannot be undone |
@@ -182,5 +182,6 @@ Times are from the scans on 2 CPUs of a laptop. Downloads and the insurer's core
 | 26 Dec 2026 | An AI coding agent widened the OCR reader with sets E, F and G | F and G each scored once before the reader changed for them; 5,760 random missed words, false fraud flags down from 86 to 4; 17 deliberate breakages, 16 caught at first and one test corrected |
 | 26 Dec 2026 | An AI coding agent tested the LLM on set G and the gold claims, and switched it on for the live site | 48 and 20 claims compared with the known answers; one made-up claim through the live site |
 | 26 Dec 2026 | An AI coding agent wrote the rollout plan, the demo notes and this README | Figures compared with the eval reports; commands run |
+| 26 Dec 2026 | An AI coding agent wrote the clause explanations and the suggested types for unfamiliar bill items (T08) | Tests written first, with made-up LLM answers; 11 deliberate breakages, all caught; the screen tried in a browser with an invented quote, which was dropped |
 
-The product itself uses an LLM only to read pages.
+The product itself uses an LLM to read pages, to explain a finished result, and to suggest what an unfamiliar bill item is.

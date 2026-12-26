@@ -17,6 +17,7 @@ from app.db.models import (
     ClaimStatus,
     CoreSubmission,
     Document,
+    ExplanationRow,
     ExtractedField,
     FindingRow,
     NetworkSource,
@@ -419,25 +420,38 @@ def _recommendation(session: Session, run: Run, made: AdjudicationRow) -> dict[s
                 **_place(source.page_id if source else None, source.bbox if source else None),
             }
         )
-    plan = (run.policy or {}).get("plan")
-    cited = {number for row in [*lines, *adjustments] for number in row.clauses}
-    cited |= set(made.clauses)
-    if any(flag in made.trace["fraud_flags"] for flag in FraudFlag):
-        cited |= set(FRAUD_CLAUSES)
     return _totals(made) | {
         "ruleset_version": made.ruleset_version,
         "reason": made.trace.get("reason"),
-        "clauses": _clause_texts(plan, cited),
+        "clauses": cited_clauses(run, made),
+        "explanation": _explanation(session, made),
         "lines": shown,
         "steps": running_total(made.billed, made.payable, lines, adjustments),
     }
 
 
-def _clause_texts(plan: str | None, numbers: Iterable[str]) -> dict[str, str]:
+def cited_clauses(run: Run, made: AdjudicationRow) -> dict[str, str]:
     """As worded in this member's own policy."""
+    plan = (run.policy or {}).get("plan")
     if plan not in latest_ruleset().plans:
         return {}
-    return {number: clause(plan, number).text for number in sorted(numbers)}
+    cited = {
+        n for row in [*made.trace["lines"], *made.trace["adjustments"]] for n in row["clauses"]
+    }
+    cited |= set(made.clauses)
+    if any(flag in made.trace["fraud_flags"] for flag in FraudFlag):
+        cited |= set(FRAUD_CLAUSES)
+    return {number: clause(plan, number).text for number in sorted(cited)}
+
+
+def _explanation(session: Session, made: AdjudicationRow) -> dict[str, Any] | None:
+    """None until it is written, without an LLM, and when nothing passed the checks."""
+    row = session.scalars(
+        select(ExplanationRow).where(ExplanationRow.adjudication_id == made.id)
+    ).first()
+    if row is None or not (row.summary or row.clauses):
+        return None
+    return {"summary": row.summary, "clauses": row.clauses}
 
 
 def running_total(

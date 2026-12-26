@@ -21,7 +21,7 @@ Code: `tools/metrics.py` counts, `tools/suites.py` runs the claims, `tools/evals
 - **Line items**: F1 on (category, amount).
 - **Payable error**: share exact, mean absolute error in rupees, largest error.
 - **Decision accuracy**, with a confusion matrix.
-- **Citations**: precision and recall of clause IDs. The share of quotes found verbatim comes with T08.
+- **Citations**: precision and recall of clause IDs. Quotes in explanations are not scored: one that is not verbatim is never shown, and the audit trail says what was dropped.
 - **Fraud**: precision and recall per code. Labels are gold for claims 1 to 20 and ours for the rest; report the two separately.
 - **Wrong without an officer**: claims decided by themselves with a wrong decision, amount or field. The number that matters most.
 - **Cost** per claim in rupees, and **latency** per step (median, 90th percentile).

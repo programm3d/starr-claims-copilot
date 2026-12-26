@@ -2,6 +2,7 @@ import { type ReactNode, useEffect, useMemo, useState } from "react";
 import {
   api,
   type Case,
+  type Explanation,
   type Field,
   type Finding,
   type Line,
@@ -303,6 +304,7 @@ export function ClaimView({ id, me }: { id: string; me: Me }) {
               fraudClause={"7.4" in made.clauses}
               {...place}
             />
+            {made.explanation && <InPlainWords told={made.explanation} />}
             <h2>
               Claim{" "}
               <span className="note">
@@ -360,6 +362,29 @@ function Network(props: { claim: Case; busy: boolean; onSet: (network: boolean) 
             </button>
           ))}
     </p>
+  );
+}
+
+function InPlainWords({ told }: { told: Explanation }) {
+  const clauses = Object.entries(told.clauses);
+  return (
+    <section className="told">
+      <h2>In plain words</h2>
+      {told.summary && <p>{told.summary}</p>}
+      {clauses.length > 0 && (
+        <ul>
+          {clauses.map(([number, note]) => (
+            <li key={number}>
+              <Clauses numbers={[number]} /> {note.meaning} <q>{note.quote}</q>
+            </li>
+          ))}
+        </ul>
+      )}
+      <p className="note">
+        Written by AI after the amount was worked out. Quotes and figures were checked against the
+        policy and the steps below.
+      </p>
+    </section>
   );
 }
 

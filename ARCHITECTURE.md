@@ -40,7 +40,7 @@ Not used, on purpose: Kubernetes, Kafka, Redis, a vector database, an agent fram
 
 | We chose | Instead of | What it costs us |
 |---|---|---|
-| Rules in code, LLM only reads | Letting the LLM adjudicate | Every new rule needs a code or config change and a test |
+| Rules in code, LLM only reads and explains | Letting the LLM adjudicate | Every new rule needs a code or config change and a test |
 | Two readings of each page, OCR and LLM | One reading | More compute and time per claim |
 | Uncertain claims go to an officer | A best guess | Fewer claims are decided automatically |
 | Postgres as the queue | A message broker | Would need revisiting well above 40,000 claims a month |
@@ -57,7 +57,8 @@ backend/app/
   reports.py      audit trail, overrides, metrics
   users.py        accounts, passwords, session cookies
   domain/         pure models: Claim, Bill, LineItem, Finding, Adjudication
-  extraction/     files, ocr, classify, labels (from OCR), vision (from the LLM), parse, reconcile, prompts/
+  extraction/     files, ocr, classify, labels (from OCR), vision (from the LLM), parse, items (suggested types), reconcile, prompts/
+  explain/        a finished result in plain words, with checked quotes
   rules/          engine.py, one rules file per version, clauses.yaml     (no I/O)
   fraud/          signals.py                              (no I/O)
   core_adapter/   soap, client (session, retries), faults, policies, outbox, reconcile
@@ -91,6 +92,7 @@ Defined in `backend/app/db/models.py`. Everything read from documents belongs to
 | `policies` | policy_number, plan, member_name, age, date_of_birth, sum_insured, first_start_date, fetched_at |
 | `findings` | id, run_id, code, severity (`flag`, `info`), message, evidence (json) |
 | `adjudications` | id, run_id, ruleset_version, decision, billed, payable, clauses, trace (json: claim type, reason, lines, adjustments, issues), created_at |
+| `explanations` | id, adjudication_id (unique), summary, clauses (json: meaning and quote for each), created_at |
 | `decisions` | id, claim_id, version, adjudication_id, officer_id, action, decision, payable, reason, line_changes (json), created_at |
 | `core_submissions` | id, decision_id, request_id (unique), state, attempts, reference_number, last_error |
 | `jobs` | id, claim_id, run_id, step, payload, dedupe_key, state, attempts, run_after, lease, locked_until, last_error, duration_ms, cost_inr |
@@ -106,6 +108,7 @@ Defined in `backend/app/db/models.py`. Everything read from documents belongs to
 - A job that raises is retried with backoff (3 tries for the claim steps, 5 for the core), then the claim gets a finding and becomes `query`, or `failed` only if there is nothing to read.
 - A worker holds a job through a 30-second lease that it keeps renewing. If it crashes, the job is picked up again when the lease ends. If it was only slow, its old lease is refused and its results are dropped. Steps must be safe to run twice.
 - LLM down: carry on with OCR only. If required fields are missing, the decision is `query`.
+- Explanations are written after the claim is ready, when no other work waits. If that fails twice, the reasons from the rules are still there.
 - Core down: keep retrying the lookup for 90 s. Then use an older copy of the member record, or else the ID card for plan and sum insured, add the issue `policy_unverified`, and return `query`. With only the ID card, waiting periods cannot be checked.
 
 ## Data residency

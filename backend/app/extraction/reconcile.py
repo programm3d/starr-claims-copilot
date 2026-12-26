@@ -76,6 +76,7 @@ class Value(Model):
 class Line(Model):
     description: str
     category: Category
+    suggested: bool = False
     amount: Decimal
     page_id: str
     box: Box | None = None
@@ -120,6 +121,7 @@ class Extraction(Model):
                 category=line.category,
                 amount=line.amount,
                 room=self._room_of(line),
+                suggested=line.suggested,
             )
             for bill in self.bills
             for line in bill.lines

@@ -95,7 +95,7 @@ Status: done. From fixtures and core records, exactly the seven pack claims are 
 **Done when** exactly the seven pack claims are flagged from fixtures, and the order and resend tests pass.
 
 ### T08 Clause explanations
-Status: todo. Needs T03, T05.
+Status: done, with made-up LLM answers. Not yet run with the real LLM. An unfamiliar item always goes to an officer, also when the LLM suggests its type (D60). Needs T03, T05. Owns: `explain/`, `jobs/explain`, `extraction/items`.
 Item mapping, summary, quote checking.
 **Done when** every quote shown is verbatim in the right plan's wording, and a made-up quote or amount is dropped in a test.
 

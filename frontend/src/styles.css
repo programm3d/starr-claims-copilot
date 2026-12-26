@@ -487,6 +487,26 @@ thead th {
   color: var(--ink);
   font-weight: 700;
 }
+.told {
+  margin: 1rem 0;
+  padding: 0.75rem 1rem;
+  border-left: 3px solid var(--accent);
+}
+.told h2 {
+  margin-top: 0;
+}
+.told ul {
+  margin: 0.5rem 0;
+  padding: 0;
+  list-style: none;
+}
+.told li {
+  margin: 0.4rem 0;
+}
+.told q {
+  color: var(--soft);
+}
+
 .clause {
   max-width: 34rem;
   border: 1px solid var(--line);

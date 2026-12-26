@@ -73,11 +73,15 @@ def enqueue(
     return session.scalar(statement) is not None
 
 
+LAST = ("explain",)
+"""Steps that nobody waits for."""
+
+
 def lease_next(session: Session, steps: list[str], lease_seconds: float) -> LeasedJob | None:
     """Take a due job, or one whose worker stopped renewing its lease.
 
     From the claim that came first: otherwise a batch is read page by page for everyone, and even
-    its first claim is ready only at the end.
+    its first claim is ready only at the end. Steps in `LAST` come after all others.
     """
     due = and_(Job.state == JobState.QUEUED, Job.run_after <= func.now())
     abandoned = and_(
@@ -89,7 +93,7 @@ def lease_next(session: Session, steps: list[str], lease_seconds: float) -> Leas
     candidate = (
         select(Job.id)
         .where(Job.step.in_(steps), or_(due, abandoned))
-        .order_by(func.coalesce(came, Job.created_at), Job.run_after, Job.id)
+        .order_by(Job.step.in_(LAST), func.coalesce(came, Job.created_at), Job.run_after, Job.id)
         .limit(1)
         .with_for_update(skip_locked=True)
         .scalar_subquery()

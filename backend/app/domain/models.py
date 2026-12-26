@@ -69,6 +69,8 @@ class LineItem(Model):
     amount: Decimal
     room: int | None = None
     """Index into ClaimFacts.rooms. Needed only when the stay used more than one room."""
+    suggested: bool = False
+    """The category is the LLM's suggestion, so an officer must check it."""
 
 
 class Room(Model):

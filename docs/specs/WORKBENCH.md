@@ -14,6 +14,7 @@ Two panes. Left: the page image, with thumbnails labelled by type. Right: the ca
 - **Hospital network**: in, not in, or not known, and who said it. The officer can set it unless it came with the claim; the amount is worked out again at once.
 - **Fields**: each value is a link. Clicking opens its page, scrolls to it and highlights the box. Low confidence is marked. If documents disagree, show each value with its source.
 - **Lines**: billed, payable, reason, clause. Clicking a line highlights it on the bill. Clicking a clause shows the exact policy text.
+- **In plain words**: the LLM's summary and, for each cited clause, its meaning and a quote. Marked as written by AI. Missing until it is written, and without an LLM.
 - **How we got here**: the running total from billed to payable, including room ratio, cataract cap and co-pay. It must add up on screen.
 - **Findings**: what is wrong, with links to both places. For a duplicate, link to the other claim.
 - **Actions**: Accept recommendation, Override, Send back (query).
@@ -22,7 +23,7 @@ Override: choose a decision, edit line amounts or the total, and give a reason. 
 
 Every decision is confirmed in a dialog, since the core has no undo. The officer who decided, or an admin, can change it later with a reason.
 
-Order on the right: findings, the five main fields, lines, how we got here, policy, other details.
+Order on the right: findings, in plain words, the five main fields, lines, how we got here, policy, other details.
 
 Keyboard: `J`/`K` next and previous field or line, `A` accept, `O` override, `N` next claim. Status is never shown by colour alone.
 

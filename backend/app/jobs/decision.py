@@ -132,7 +132,8 @@ def _not_worked_out(
     )
 
 
-def decide(session: Session, *, run_id: UUID) -> None:
+def decide(session: Session, *, run_id: UUID, explain: bool = False) -> None:
+    """`explain` also asks for an explanation, which is written later. Only with an LLM."""
     one_at_a_time(session)
     run = session.get_one(Run, run_id, with_for_update=True)
     claim = session.get_one(Claim, run.claim_id, with_for_update=True)
@@ -182,6 +183,8 @@ def decide(session: Session, *, run_id: UUID) -> None:
         _index_bills(session, claim, facts, fraud)
         _recheck_later_claims(session, claim, facts)
     _finish(session, run, claim, result)
+    if explain and (result.clauses or result.fraud_flags):
+        enqueue(session, "explain", claim_id=claim.id, run_id=run.id, max_attempts=2)
 
 
 def hospital_key(facts: Facts) -> str:
@@ -198,7 +201,7 @@ def _network_from_hospital(session: Session, claim: Claim, facts: Facts) -> None
     claim.network_source = NetworkSource.HOSPITAL if known else None
 
 
-def recheck(session: Session, *, run_id: UUID) -> None:
+def recheck(session: Session, *, run_id: UUID, explain: bool = False) -> None:
     """An earlier claim turned out to have the same bill. Its files took longer than ours."""
     run = session.get_one(Run, run_id)
     claim = session.get_one(Claim, run.claim_id)
@@ -216,7 +219,7 @@ def recheck(session: Session, *, run_id: UUID) -> None:
         )
         record(session, "claim.duplicate_found_late", claim_id=claim.id, after={"run": run.number})
         return
-    decide(session, run_id=run_id)
+    decide(session, run_id=run_id, explain=explain)
 
 
 def give_up(session: Session, job: LeasedJob, _error: str) -> None:

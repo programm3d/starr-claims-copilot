@@ -37,7 +37,11 @@ export const STEPS: [name: string, label: string][] = [
 ];
 
 export const stepName = (id: string) =>
-  ({ "core.submit": "Send to core", recheck: "Check again for a duplicate" })[id] ??
+  ({
+    "core.submit": "Send to core",
+    recheck: "Check again for a duplicate",
+    explain: "Explain in plain words",
+  })[id] ??
   STEPS.find(([name]) => name === id)?.[1] ??
   id;
 

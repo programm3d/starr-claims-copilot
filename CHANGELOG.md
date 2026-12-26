@@ -17,6 +17,8 @@ Evals, before and after: change request cases 3/15 and 15/15; gold 20/20 and 20/
 
 ## Before and after the change request, live by 26 Dec 2026
 
+- With an LLM, the claim view explains the result and each cited clause in plain words. Quotes that are not in the policy and figures that are not in the result are dropped.
+- With an LLM, an unfamiliar bill item gets a suggested type, and an officer checks it.
 - `CORE_SUBMIT_ENABLED=false` keeps officers' decisions out of the core. The live site uses it, because its login is public.
 - The live site reads with an LLM as well as OCR.
 - The OCR reader knows more wordings of labels, totals and items. Fewer false fraud alarms, and a bill or summary without a readable name goes to an officer.

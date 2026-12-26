@@ -228,7 +228,7 @@ def _price_lines(
             doubt("room_type_unknown", "It is not clear whether the room was normal or ICU.")
         shares.append(_RoomShare(room, rate, limit))
 
-    rows = []
+    rows: list[TraceRow] = []
     for line in facts.lines:
         depends_on_room = (
             line.category is Category.ROOM_RENT
@@ -260,6 +260,11 @@ def _price_lines(
             rows.append(_room_row(line, share, ruleset.room_rent.clauses))
         else:
             rows.append(_row(line, line.amount, (), "Payable in full."))
+        if line.suggested:
+            doubt("item_suggested", "A bill item is not on our list, and its type was suggested.")
+            kind = line.category.value.replace("_", " ")
+            reason = f"{rows[-1].reason} Counted as {kind}, which AI suggested: check it."
+            rows[-1] = rows[-1].model_copy(update={"reason": reason})
     return rows, list(issues.values())
 
 

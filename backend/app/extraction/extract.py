@@ -8,7 +8,8 @@ import cv2
 import numpy as np
 
 from app.db.models import DocType
-from app.extraction import labels, ocr, vision
+from app.domain.models import Category
+from app.extraction import items, labels, ocr, vision
 from app.extraction.classify import classify
 from app.extraction.files import Image
 from app.extraction.readings import PageReading
@@ -65,4 +66,33 @@ def extract(policy_number: str, pages: Sequence[PageInput], llm: Llm | None) -> 
         return labels.read(page_id, text, types[page_id])
 
     result = reconcile(policy_number, first, by_llm, look_again)
+    if llm and not error:  # when it just failed, the claim should not wait for it again
+        result, reply = _with_suggestions(result, llm)
+        replies += [reply] if reply else []
     return Extracted(result, tuple(replies), error)
+
+
+def _with_suggestions(found: Extraction, llm: Llm) -> tuple[Extraction, Reply | None]:
+    """Types for items that are not on our list. Without an answer they stay `unknown`."""
+    lines = [line for bill in found.bills for line in bill.lines]
+    unknown = [line.description for line in lines if line.category is Category.UNKNOWN]
+    if not unknown:
+        return found, None
+    try:
+        kinds, reply = items.suggest(llm, unknown)
+    except LlmError:
+        return found, None
+    bills = tuple(
+        bill.model_copy(
+            update={
+                "lines": tuple(
+                    line.model_copy(update={"category": kind, "suggested": True})
+                    if line.category is Category.UNKNOWN and (kind := kinds.get(line.description))
+                    else line
+                    for line in bill.lines
+                )
+            }
+        )
+        for bill in found.bills
+    )
+    return found.model_copy(update={"bills": bills}), reply

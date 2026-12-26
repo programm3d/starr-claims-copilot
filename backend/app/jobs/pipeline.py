@@ -34,13 +34,13 @@ from app.db.models import (
     Run,
     RunStatus,
 )
-from app.extraction import ocr, parse
+from app.extraction import items, ocr, parse, vision
 from app.extraction.classify import classify
 from app.extraction.extract import Extracted, PageInput, extract
 from app.extraction.files import Image, UnreadableFile, render, sniff, to_jpeg
 from app.extraction.reconcile import Value
-from app.extraction.vision import PROMPT_VERSION
 from app.jobs import decision
+from app.jobs.explain import explain
 from app.jobs.facts import Facts, PolicySource, PolicyUsed, Problem
 from app.jobs.fetch import Blocked, Unreachable, fetch, file_name
 from app.jobs.queue import LeasedJob, enqueue
@@ -52,7 +52,7 @@ from app.storage import Storage
 log = logging.getLogger(__name__)
 
 DOWNLOAD, CLASSIFY, EXTRACT = "download", "classify", "extract"
-POLICY, DECIDE, RECHECK = "policy_lookup", "decide", "recheck"
+POLICY, DECIDE, RECHECK, EXPLAIN = "policy_lookup", "decide", "recheck", "explain"
 
 DOWNLOADS_AT_ONCE = 5
 DOWNLOAD_PAUSES = (1.0, 3.0)
@@ -80,6 +80,7 @@ class Pipeline:
             POLICY: Step(self.policy_lookup, _no_policy),
             DECIDE: Step(self.decide, decision.give_up),
             RECHECK: Step(self.recheck),
+            EXPLAIN: Step(partial(explain, self.engine, self.llm)),
         }
 
     def download(self, job: LeasedJob) -> Done:
@@ -215,10 +216,10 @@ class Pipeline:
 
     def decide(self, job: LeasedJob) -> Done:
         self._start(job)
-        return Done(partial(decision.decide, run_id=_run_id(job)))
+        return Done(partial(decision.decide, run_id=_run_id(job), explain=self.llm is not None))
 
     def recheck(self, job: LeasedJob) -> Done:
-        return Done(partial(decision.recheck, run_id=_run_id(job)))
+        return Done(partial(decision.recheck, run_id=_run_id(job), explain=self.llm is not None))
 
     def _start(self, job: LeasedJob) -> "_Started":
         """Shows progress. The only write outside `save`: repeating it changes nothing."""
@@ -353,7 +354,10 @@ def _save_extraction(session: Session, *, job: LeasedJob, done: Extracted) -> No
         log.warning("run %s: read without the LLM: %s", run.id, done.llm_error)
         message = "The second reader was not available, so only OCR read the pages."
         _add_problem(run, Problem(code="llm_unavailable", message=message, needs_officer=False))
+    suggested = sum(line.suggested for line in lines)
+    prompts = [vision.PROMPT_VERSION, *([items.PROMPT_VERSION] if suggested else [])]
     used = {
+        "suggested_items": suggested,
         "input_tokens": sum(r.input_tokens for r in done.replies),
         "output_tokens": sum(r.output_tokens for r in done.replies),
         "llm_ms": max((r.latency_ms for r in done.replies), default=0),
@@ -365,7 +369,7 @@ def _save_extraction(session: Session, *, job: LeasedJob, done: Extracted) -> No
         claim_id=run.claim_id,
         after={"run": run.number, "fields": len(found.values), "lines": len(lines)} | used,
         model_id=done.replies[0].model_id if done.replies else None,
-        prompt_version=PROMPT_VERSION if done.replies else None,
+        prompt_version=", ".join(prompts) if done.replies else None,
     )
     _next(session, POLICY, job)
 

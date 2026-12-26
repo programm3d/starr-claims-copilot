@@ -331,6 +331,19 @@ class AdjudicationRow(Base):
     created_at: Mapped[datetime] = created()
 
 
+class ExplanationRow(Base):
+    """A recommendation in plain words, written by the LLM and checked. Shown, never used."""
+
+    __tablename__ = "explanations"
+
+    id: Mapped[int] = number_key()
+    adjudication_id: Mapped[int] = mapped_column(ForeignKey("adjudications.id"), unique=True)
+    summary: Mapped[str | None]
+    clauses: Mapped[dict[str, Any]]
+    """For each clause number, what it means here and a quote from the policy."""
+    created_at: Mapped[datetime] = created()
+
+
 class OfficerDecision(Base):
     __tablename__ = "decisions"
     __table_args__ = (UniqueConstraint("claim_id", "version"),)

@@ -63,6 +63,8 @@
 | D57 | A bill or summary without a readable patient name goes to an officer, even if another page shows the name (26 Dec) | Otherwise a summary of someone else passes when its name is not read |
 | D58 | A room rate printed nowhere is not worked out from rent and dates by the reader (26 Dec) | Hospitals count days differently, and a wrong rate changes the payment. |
 | D59 | `CORE_SUBMIT_ENABLED=false` keeps all decisions on our side, uploads included. The live site uses it (T13, 26 Dec) | The README gives a public login, and the core has no undo. Decisions already queued when it is switched off are still sent |
+| D60 | A suggested item type never settles a claim: the amount uses it, but an officer checks it (T08, 26 Dec) | A wrong type pays a wrong amount, and the name on the bill is untrusted text |
+| D61 | Explanations are a separate step after the claim is ready, last in the queue (T08, 26 Dec) | The tests wait for `ready`, and the officer has the reasons from the rules either way |
 
 Add new rows here with the date and the task.
 

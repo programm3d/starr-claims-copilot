@@ -27,7 +27,7 @@ We had the claims pack, the policies and the sandbox, but no interviews. These a
 
 See [ARCHITECTURE.md](../ARCHITECTURE.md). In short: files are queued and read twice, by OCR and by an LLM. The two readings are compared. Rules in plain code work out the amount, fraud checks run, an officer decides, and the decision goes to the SOAP core exactly once. Every step is logged.
 
-**The LLM never decides money.** It only copies what is printed on a page. Where the two readings disagree and nothing on the documents settles it, an officer looks.
+**The LLM never decides money.** It copies what is printed on a page, and explains the result once it is fixed. Where the two readings disagree and nothing on the documents settles it, an officer looks.
 
 ### Capacity
 

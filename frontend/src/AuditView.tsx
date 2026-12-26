@@ -12,6 +12,7 @@ const ACTION: Record<string, string> = {
   "claim.extracted": "Documents read",
   "policy.looked_up": "Policy looked up",
   "claim.adjudicated": "Recommendation made",
+  "claim.explained": "Explanation written",
   "claim.network_set": "Hospital network set",
   "claim.viewed": "Claim opened",
   "claim.taken": "Claim taken",
@@ -66,6 +67,14 @@ function details({ action, before, after }: AuditEvent): string[] {
       ];
     case "claim.extracted":
       return [`${data.fields} values`, `${data.lines} bill lines`, `cost ₹${data.cost_inr}`];
+    case "claim.explained": {
+      const dropped = (data.dropped as string[]) ?? [];
+      return [
+        `${(data.clauses as string[]).length} clauses`,
+        dropped.length ? `left out: ${dropped.join("; ")}` : "",
+        `cost ₹${data.cost_inr}`,
+      ];
+    }
     case "policy.looked_up":
       return [String(data.plan ?? "plan not known"), `source: ${words(String(data.source))}`];
     case "claim.network_set":

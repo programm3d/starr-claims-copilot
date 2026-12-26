@@ -128,3 +128,22 @@ def test_a_page_ocr_cannot_sort_takes_the_llm_type() -> None:
     assert found.result.doc_types == {"a": DocType.DISCHARGE}
     assert found.result.diagnosis == "Dengue fever"
     assert found.cost_inr == Decimal("1.5")
+
+
+def test_an_unfamiliar_item_gets_a_suggested_type() -> None:
+    lines = [
+        {"description": "Bedside aide", "amount": "700.00"},
+        {"description": "Medicines", "amount": "300.00"},
+    ]
+    page = {"pages": [entry("P1", lines=lines, printed_total="1,000.00")]}
+    sorted_as = {"items": [{"item": "N1", "category": "nursing"}]}
+    pages = [PageInput("a", PAGE, PageText((), 0, 0))]
+
+    done = extract("STH2400074", pages, Scripted(page, sorted_as))
+    kinds = {x.description: (x.category.value, x.suggested) for x in done.result.lines}
+    assert kinds == {"Bedside aide": ("nursing", True), "Medicines": ("pharmacy", False)}
+    assert (len(done.replies), done.cost_inr) == (2, Decimal("3.0"))
+
+    failed = extract("STH2400074", pages, Scripted(page, LlmError("busy")))
+    assert failed.result.lines[0].category.value == "unknown"
+    assert failed.llm_error is None, "the pages were read"
