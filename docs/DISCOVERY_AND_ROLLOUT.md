@@ -36,7 +36,7 @@ See [ARCHITECTURE.md](../ARCHITECTURE.md). In short: files are queued and read t
 | | Measured | What that means at full volume |
 |---|---|---|
 | Reading | 20 claims (92 files) in about 185 s on the live 2-CPU server, OCR alone: 2 s a file | At 25 pages a claim†, about 45,000 pages a day. Plan for 8 CPUs of workers and test with real files first |
-| LLM | ₹0.14 for a claim of 5 pages, so about ₹0.03 a page | About ₹0.75 a claim, or ₹30,000 a month |
+| LLM | ₹0.14 to read a claim of 5 pages, so about ₹0.03 a page, and ₹0.05 to explain the result | About ₹0.80 a claim, or ₹32,000 a month |
 | Core | 2 to 6 s a call, at least 3 calls a claim | On average less than one call at a time. Peaks and retries need more, so agree a limit with IT |
 
 Workers can be added without a change to the code, because the queue hands each job to one worker only. We have not tested more than 20 claims at once.

@@ -91,7 +91,7 @@ On the live site, decisions are **not** sent to the core (`CORE_SUBMIT_ENABLED=f
 |---|---|
 | M1 Discovery, architecture, rollout | Done: [plan](docs/DISCOVERY_AND_ROLLOUT.md) and [ARCHITECTURE.md](ARCHITECTURE.md) |
 | M2 Ingestion and extraction | Done. Several files per claim, a queue with retries, crash recovery and progress. Pages are sorted into types (286 of 286 right in the pack). OCR and an LLM read each page and are compared |
-| M3 Adjudication | Done: rules in code, a clause for every deduction, the policy text one click away. With an LLM set, it explains each cited clause in plain words. A quote that is not word for word in the policy, or a figure that is not in the result, is dropped. **Tested with made-up LLM answers only, not yet with the real LLM** |
+| M3 Adjudication | Done: rules in code, a clause for every deduction, the policy text one click away. With an LLM set, it explains each cited clause in plain words. A quote that is not word for word in the policy, or a figure that is not in the result, is dropped. [Tried with the real LLM](evals/reports/2026-12-26-explanations.md) on the gold claims |
 | M4 Fraud signals | Done: duplicate bills, impossible dates, totals that do not add up, name or age mismatch. 7 suspicious pack claims flagged, none of the other 53. Gold confirms 2 of the 7 |
 | M5 Officer workbench | Done: login, queue, claim view with source highlights, accept, override with a reason, send back, upload, metrics |
 | M6 SOAP core adapter | Done: sessions, retries, one submission per decision, reconciling. Tested against a fake core. On the real sandbox only login and member lookup have been tried, because a decision there cannot be undone |
@@ -150,10 +150,12 @@ What this shows: with OCR alone, about two of three clean claims in a layout wit
 |---|---|---|
 | 20 gold claims: decision, amount, fields and clauses right | 20/20 | 20/20 |
 | Time for one gold claim, median | 3.4 s | 8.3 s |
-| LLM cost for one gold claim | ₹0 | ₹0.14 |
+| LLM cost of reading one gold claim | ₹0 | ₹0.14 |
 | Set G, right decision, reader from before sets E, F and G | 24/48 | 31/48 |
 | Set G, right decision, today's reader | 40/48 | 43/48 |
 | Set G, wrong without an officer, either reader | 0 | 0 |
+
+Explaining the result takes one more call after the claim is ready: about 1.6 s and ₹0.05 a claim.
 
 The LLM helps most in layouts the OCR rules do not know.
 
@@ -182,6 +184,6 @@ Times are from the scans on 2 CPUs of a laptop. Downloads and the insurer's core
 | 26 Dec 2026 | An AI coding agent widened the OCR reader with sets E, F and G | F and G each scored once before the reader changed for them; 5,760 random missed words, false fraud flags down from 86 to 4; 17 deliberate breakages, 16 caught at first and one test corrected |
 | 26 Dec 2026 | An AI coding agent tested the LLM on set G and the gold claims, and switched it on for the live site | 48 and 20 claims compared with the known answers; one made-up claim through the live site |
 | 26 Dec 2026 | An AI coding agent wrote the rollout plan, the demo notes and this README | Figures compared with the eval reports; commands run |
-| 26 Dec 2026 | An AI coding agent wrote the clause explanations and the suggested types for unfamiliar bill items (T08) | Tests written first, with made-up LLM answers; 11 deliberate breakages, all caught; the screen tried in a browser with an invented quote, which was dropped |
+| 26 Dec 2026 | An AI coding agent wrote the clause explanations and the suggested types for unfamiliar bill items (T08) | Tests written first, with made-up LLM answers; 11 deliberate breakages, all caught; the screen tried in a browser with an invented quote, which was dropped; then the gold claims with the real LLM, every text read, which showed a skipped fraud clause and led to a better prompt |
 
 The product itself uses an LLM to read pages, to explain a finished result, and to suggest what an unfamiliar bill item is.
