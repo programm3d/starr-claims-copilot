@@ -104,7 +104,7 @@ On the live site, decisions on uploaded claims are sent to the sandbox core, whe
 | M3 Adjudication | Done: rules in code, a clause for every deduction, the policy text one click away. With an LLM set, it explains each cited clause in plain words. A quote that is not word for word in the policy, or a figure that is not in the result, is dropped. [Tried with the real LLM](evals/reports/2026-12-26-explanations.md) on the gold claims |
 | M4 Fraud signals | Done: duplicate bills, impossible dates, totals that do not add up, name or age mismatch. 7 suspicious pack claims flagged, none of the other 53. Gold confirms 2 of the 7 |
 | M5 Officer workbench | Done: login, queue, claim view with source highlights, accept, override with a reason, send back, upload, metrics |
-| M6 SOAP core adapter | Done: sessions, retries, one submission per decision, reconciling. Tested against a fake core. On the real sandbox only login and member lookup have been tried, because a decision there cannot be undone |
+| M6 SOAP core adapter | Done: sessions, retries, one submission per decision, reconciling. Failures are tested against a fake core. On 27 Dec 2026 a decision from the live site was sent to the real sandbox and confirmed by it, reference and amount equal |
 | M7 Change request | Done, live since 25 Dec 2026. See [below](#change-request-before-and-after) |
 | G1 Evals | Done: `make eval`, also in CI. See [below](#evals) |
 | G2 Audit trail | Done: append-only, for every step, view and decision, with a JSON download |
@@ -114,7 +114,7 @@ On the live site, decisions on uploaded claims are sent to the sandbox core, whe
 ## Known limits
 
 - **Unfamiliar bill layouts often go to an officer.** With OCR alone, 17 of 24 clean claims did in the last new set. None passed wrongly without one.
-- **The formats for sending a decision and asking its status** are taken from the core's published contract, not seen on the real core.
+- **One decision has been sent to the real sandbox core.** Lost replies and repeated sending were tested only against a fake core.
 - **India-only processing by the LLM provider is not confirmed in writing**, so only synthetic claims may go there. See [ARCHITECTURE.md](ARCHITECTURE.md#data-residency).
 - **When a small deduction still counts as `approve`** is not in the policies. We use 95% of the bill, which fits the gold claims.
 - **The test hook is open to anyone, as the brief asks.** Its requests are checked and limited in size, but not in number, so many of them would delay other claims and use up LLM credit. Then OCR goes on alone.

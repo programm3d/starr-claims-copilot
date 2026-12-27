@@ -372,7 +372,7 @@ The workbench already shows turnaround, step times, cost, overrides and what bec
 | False fraud accusations | A flag means "check this" and never rejects a claim. Unclear readings do not raise flags |
 | The core is slow or down | Retries. Claims and decisions wait safely |
 | A decision is sent twice | One fixed request number per decision, saved before sending, then checked against the core |
-| The sending step differs on the real core | Only login and member lookup have been tried on the real sandbox; sending was tested against a copy we wrote. Try it with IT in week 0 |
+| The real core behaves differently from the sandbox | One decision was sent to the sandbox and confirmed. Failures were tested against a copy we wrote. Try both with IT in week 0 |
 | Policy rules change | Each version of the rules applies by admission date, so old claims keep their result |
 | Text on a page tries to steer the LLM | The LLM cannot set an amount or a decision |
 | The LLM is down or slow | OCR carries on alone, and the claim says so |

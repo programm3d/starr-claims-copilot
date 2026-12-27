@@ -15,6 +15,10 @@ Shipped to the live site on **25 Dec 2026**. Applies to admissions from **1 Jan 
 
 Evals, before and after: change request cases 3/15 and 15/15; gold 20/20 and 20/20.
 
+## Decisions go to the sandbox core
+
+- Since 27 Dec 2026 the live site sends officers' decisions on uploaded claims to the sandbox core. The first one was accepted at once and confirmed with the same reference and amount. Claims from the test hook are still not sent.
+
 ## Hardening
 
 Found by attacking a local copy. Rules, amounts and the test hook's format have not changed.
@@ -38,7 +42,7 @@ Found by attacking a local copy. Rules, amounts and the test hook's format have 
 
 - With an LLM, the claim view explains the result and each cited clause in plain words. Quotes that are not in the policy and figures that are not in the result are dropped.
 - With an LLM, an unfamiliar bill item gets a suggested type, and an officer checks it.
-- `CORE_SUBMIT_ENABLED=false` keeps officers' decisions out of the core. The live site uses it, because its login is public.
+- `CORE_SUBMIT_ENABLED=false` keeps officers' decisions out of the core. The live site used it until 27 Dec 2026.
 - The live site reads with an LLM as well as OCR.
 - The OCR reader knows more wordings of labels, totals and items. Fewer false fraud alarms, and a bill or summary without a readable name goes to an officer.
 - `make eval` measures the whole product and fails when it gets worse.
