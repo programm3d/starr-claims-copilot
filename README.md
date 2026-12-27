@@ -81,13 +81,19 @@ The test hook has no login, as the brief asks. Anyone who knows the address can 
 
 ## Test logins
 
-Create an account; the command prints its password once. Run it again to replace a lost password. Add `--admin` for an admin.
+| Live site | User name | Password | Role |
+|---|---|---|---|
+| https://insurance-ocr-pushan.duckdns.org | `reviewer` | `8n_KM2722mqEYjlg` | Officer |
+
+All claims there are synthetic. Open CLM003 for a room rent deduction, CLM012 for the cataract limit and CLM008 for a fraud flag. For the metrics, tick "Include test claims".
+
+On your own installation, create an account; the command prints its password once. Run it again to replace a lost password. Add `--admin` for an admin.
 
 ```
 docker compose exec api python -m app.users officer1 "First Officer"
 ```
 
-On the live site, decisions are **not** sent to the core (`CORE_SUBMIT_ENABLED=false`): the login is public, and a decision there cannot be undone. The screen says so before you confirm.
+On the live site, decisions on uploaded claims are sent to the sandbox core, where they cannot be undone. Decisions on claims from the test hook stay in the copilot. The screen says which it is before you confirm. `CORE_SUBMIT_ENABLED=false` keeps every decision here.
 
 ## Feature status
 
