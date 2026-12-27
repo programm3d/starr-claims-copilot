@@ -172,7 +172,7 @@ def extract_one(claim: str) -> tuple[str, list[tuple[str, int, int, bool]], list
     pages = []
     for name in FIXTURE[claim]["doc_types"]:
         (page,) = render((CLAIMS / claim / name).read_bytes())
-        pages.append(PageInput(name, page.image, ocr.read(page.image)))
+        pages.append(PageInput(name, partial(getattr, page, "image"), ocr.read(page.image)))
     found = extract(FIXTURE[claim]["policy_number"], pages, None).result
     bills = [
         (b.bill_no or "", int(b.line_total), int(b.printed_total or 0), b.amounts_agree)

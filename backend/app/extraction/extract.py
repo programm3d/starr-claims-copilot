@@ -1,6 +1,6 @@
 """Page images in, one reconciled extraction out."""
 
-from collections.abc import Sequence
+from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 from decimal import Decimal
 
@@ -20,7 +20,8 @@ from app.llm.base import Llm, LlmError, Reply
 @dataclass(frozen=True)
 class PageInput:
     page_id: str
-    image: Image
+    load: Callable[[], Image]
+    """Reads the image from its file."""
     text: ocr.PageText
 
 
@@ -43,12 +44,12 @@ def extract(policy_number: str, pages: Sequence[PageInput], llm: Llm | None) -> 
     if llm:
         try:
             by_llm, replies = vision.read(
-                llm, [(p.page_id, p.image, p.text.quarter_turns, p.text.tilt) for p in pages]
+                llm, [(p.page_id, p.load, p.text.quarter_turns, p.text.tilt) for p in pages]
             )
         except LlmError as exc:
             error = str(exc)
 
-    images = {p.page_id: p.image for p in pages}
+    images = {p.page_id: p.load for p in pages}
     types: dict[str, DocType | None] = {}
     first = []
     for page in pages:
@@ -60,7 +61,7 @@ def extract(policy_number: str, pages: Sequence[PageInput], llm: Llm | None) -> 
 
     def look_again(page_id: str) -> PageReading:
         """A smoothed, smaller copy, so that specks do not cause the same mistake twice."""
-        smooth = cv2.medianBlur(images[page_id], 3)
+        smooth = cv2.medianBlur(images[page_id](), 3)
         small = cv2.resize(smooth, None, fx=0.8, fy=0.8, interpolation=cv2.INTER_AREA)
         text = ocr.read(np.asarray(small, dtype=np.uint8))
         return labels.read(page_id, text, types[page_id])

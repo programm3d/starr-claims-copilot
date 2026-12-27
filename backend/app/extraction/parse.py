@@ -28,11 +28,18 @@ def squash(text: str) -> str:
     return re.sub(r"[\W_]+", "", text).casefold()
 
 
+MAX_AMOUNT = Decimal(10) ** 8
+"""10 crore. Anything above is a misreading, such as two numbers read as one."""
+
+
 def amount(text: str) -> Decimal | None:
     # One sign or foreign letter in front is a rupee sign that OCR did not know.
     cleaned = re.sub(r"(?i)\s|rs\.?|inr|/-", "", text)
     cleaned = re.sub(r"^(?:[^\w.,()-]|[^\W\d_a-zA-Z])", "", cleaned)
-    return Decimal(cleaned.replace(",", "")) if re.fullmatch(AMOUNT, cleaned) else None
+    if not re.fullmatch(AMOUNT, cleaned):
+        return None
+    value = Decimal(cleaned.replace(",", ""))
+    return value if value < MAX_AMOUNT else None
 
 
 def leading_amount(text: str) -> Decimal | None:
@@ -127,7 +134,7 @@ def rooms(text: str) -> tuple[Room, ...] | None:
     found = []
     pattern = (
         rf"([a-z][a-z \-]*?)\s*@\s*(?:rs\.?|₹|inr)?\s*({AMOUNT})\s*/?\s*(?:per\s*)?day"
-        r"\s*[x*\N{MULTIPLICATION SIGN}]\s*(\d+)"
+        r"\s*[x*\N{MULTIPLICATION SIGN}]\s*(\d{1,3})(?!\d)"
     )
     for kind, rate, days in re.findall(pattern, _zeros(text.lower())):
         found.append(Room(room_type=room_type(kind), rate=amount(rate), days=int(days)))

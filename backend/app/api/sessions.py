@@ -2,11 +2,12 @@
 
 from typing import Annotated
 
-from fastapi import APIRouter, Cookie, Depends, HTTPException, Response
+from fastapi import APIRouter, Cookie, Depends, HTTPException, Request, Response
 from pydantic import BaseModel, StringConstraints
 from sqlalchemy import Engine
 from sqlalchemy.orm import Session
 
+from app.api.guard import SignInLimit, address_of
 from app.db.models import Role, User
 from app.db.session import get_engine
 from app.settings import Settings, get_settings
@@ -46,11 +47,27 @@ class Me(BaseModel):
         return cls(username=user.username, display_name=user.display_name, role=user.role)
 
 
+def sign_in_limit(request: Request) -> SignInLimit:
+    limit: SignInLimit = request.app.state.sign_in_limit
+    return limit
+
+
 @router.post("/auth/login")
-def login(body: Credentials, response: Response, engine: Db, settings: Config) -> Me:
+def login(
+    body: Credentials,
+    request: Request,
+    response: Response,
+    engine: Db,
+    settings: Config,
+    limit: Annotated[SignInLimit, Depends(sign_in_limit)],
+) -> Me:
+    address = address_of(request)
     with Session(engine) as db:
-        user = sign_in(db, body.username, body.password)
+        with limit:
+            limit.check(address)
+            user = sign_in(db, body.username, body.password)
         if user is None:
+            limit.failed(address)
             raise HTTPException(401, "The user name or password is wrong.")
         response.set_cookie(
             COOKIE,

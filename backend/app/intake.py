@@ -32,6 +32,10 @@ class StoredFile:
     mime: str
 
 
+class NotYours(Exception):
+    """The claim came from an officer, and this request did not."""
+
+
 def start_run(
     session: Session,
     *,
@@ -53,6 +57,9 @@ def start_run(
     claim = session.scalars(
         select(Claim).where(Claim.external_id == external_id).with_for_update()
     ).one()
+    if claim.source is ClaimSource.UPLOAD:
+        # The test hook needs no login, so it must never change an officer's claim.
+        raise NotYours
     latest = session.scalar(
         select(Run).where(Run.claim_id == claim.id).order_by(Run.number.desc()).limit(1)
     )

@@ -11,6 +11,7 @@ import time
 from collections.abc import Iterator, Sequence
 from contextlib import contextmanager
 from datetime import date, datetime, timedelta
+from functools import partial
 from types import ModuleType
 from typing import Any
 
@@ -198,7 +199,10 @@ def scanned_cases(names: Sequence[str], llm: Llm | None) -> Iterator[Case]:
                 for file in claim["doc_types"]
             }
         with timed("read pages"):
-            pages = [PageInput(file, image, ocr.read(image)) for file, image in images.items()]
+            pages = [
+                PageInput(file, partial(images.__getitem__, file), ocr.read(images[file]))
+                for file in images
+            ]
         with timed("find values"):
             extracted = extract(claim["policy_number"], pages, llm)
         with timed("check and decide"):

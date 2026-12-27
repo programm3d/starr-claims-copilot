@@ -1,5 +1,6 @@
 import io
 import threading
+import zlib
 
 import pytest
 from PIL import Image
@@ -101,3 +102,32 @@ def test_png_is_lossless() -> None:
     (page,) = render(encoded("PNG"))
     (again,) = render(to_png(page.image))
     assert (again.image == page.image).all()
+
+
+@pytest.mark.parametrize("size", [(1, 3000), (3000, 1), (3000, 60)])
+@pytest.mark.parametrize("kind", ["PNG", "PDF"])
+def test_shapes_that_break_the_reader_are_refused(kind: str, size: tuple[int, int]) -> None:
+    with pytest.raises(UnreadableFile):
+        render(encoded(kind, size))
+
+
+def test_a_dot_is_refused() -> None:
+    with pytest.raises(UnreadableFile, match="too small"):
+        render(encoded("PNG", (5, 5)))
+
+
+def test_an_image_that_claims_to_be_enormous_is_refused() -> None:
+    data = bytearray(encoded("PNG"))
+    data[16:24] = (60_000).to_bytes(4, "big") * 2
+    data[29:33] = zlib.crc32(data[12:29]).to_bytes(4, "big")
+    with pytest.raises(UnreadableFile, match="too large"):
+        render(bytes(data))
+
+
+def test_any_decoder_error_means_damaged(monkeypatch: pytest.MonkeyPatch) -> None:
+    def broken(_data: bytes) -> None:
+        raise RuntimeError("decoder")
+
+    monkeypatch.setattr(files, "_photo", broken)
+    with pytest.raises(UnreadableFile, match="damaged"):
+        render(encoded("PNG"))

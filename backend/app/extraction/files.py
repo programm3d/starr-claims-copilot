@@ -2,6 +2,8 @@
 
 import io
 import threading
+from collections.abc import Iterator
+from contextlib import contextmanager
 from dataclasses import dataclass
 
 import numpy as np
@@ -19,8 +21,11 @@ MAX_SIDE = 2500
 MAX_SOURCE_PIXELS = 80_000_000
 DPI = 200
 
-_PDFIUM = threading.Lock()
-"""PDFium is not thread-safe, and the worker runs several jobs at once."""
+MIN_SIDE = 10
+MAX_RATIO = 20
+"""A longer strip breaks the OCR engine."""
+
+_ONE_AT_A_TIME = threading.Lock()
 
 
 class UnreadableFile(Exception):
@@ -45,34 +50,60 @@ def sniff(data: bytes) -> str:
 
 
 def render(data: bytes) -> list[RenderedPage]:
-    """Every page, upright, with the longest side at most MAX_SIDE."""
+    """Every page at once. For claims use `page`: sixty pages take 650 MB."""
+    return [RenderedPage(n, page(data, n)) for n in range(1, page_count(data) + 1)]
+
+
+def page_count(data: bytes) -> int:
     if len(data) > MAX_FILE_BYTES:
         raise UnreadableFile("the file is too large")
-    mime = sniff(data)
-    try:
-        images = _pdf(data) if mime == "application/pdf" else [_photo(data)]
-        return [RenderedPage(number, image) for number, image in enumerate(images, start=1)]
-    except UnreadableFile:
-        raise
-    except (pypdfium2.PdfiumError, OSError, ValueError, SyntaxError) as exc:
-        raise UnreadableFile(f"the file is damaged: {type(exc).__name__}") from exc
+    if sniff(data) != "application/pdf":
+        return 1
+    with _decoding(), pypdfium2.PdfDocument(data) as pdf:
+        count = len(pdf)
+    if count == 0:
+        raise UnreadableFile("the PDF has no pages")
+    if count > MAX_PAGES:
+        raise UnreadableFile(f"the PDF has more than {MAX_PAGES} pages")
+    return count
 
 
-def _pdf(data: bytes) -> list[Image]:
-    images: list[Image] = []
-    with _PDFIUM, pypdfium2.PdfDocument(data) as pdf:
-        if len(pdf) == 0:
-            raise UnreadableFile("the PDF has no pages")
-        if len(pdf) > MAX_PAGES:
-            raise UnreadableFile(f"the PDF has more than {MAX_PAGES} pages")
-        for page in pdf:
-            longest = max(page.get_size())
-            if longest <= 0:
-                raise UnreadableFile("the PDF has an empty page")
-            scale = min(DPI / 72, MAX_SIDE / longest)
-            photo = page.render(scale=scale).to_pil().convert("RGB")
-            images.append(np.array(photo, dtype=np.uint8))
-    return images
+def page(data: bytes, number: int) -> Image:
+    """One page, counted from 1, upright, with the longest side at most MAX_SIDE."""
+    is_pdf = sniff(data) == "application/pdf"
+    with _decoding():
+        image = _pdf_page(data, number) if is_pdf else _photo(data)
+    short, long = sorted(image.shape[:2])
+    if short < MIN_SIDE or long > MAX_RATIO * short:
+        raise UnreadableFile("a page is too small or too narrow to read")
+    return image
+
+
+@contextmanager
+def _decoding() -> Iterator[None]:
+    """One file at a time: PDFium is not thread-safe, and a large photo needs 500 MB for a moment.
+
+    A file can be made to break a decoder in any way, so every error means "damaged".
+    """
+    with _ONE_AT_A_TIME:
+        try:
+            yield
+        except UnreadableFile:
+            raise
+        except Pillow.DecompressionBombError as exc:
+            raise UnreadableFile("the image is too large") from exc
+        except Exception as exc:
+            raise UnreadableFile(f"the file is damaged: {type(exc).__name__}") from exc
+
+
+def _pdf_page(data: bytes, number: int) -> Image:
+    with pypdfium2.PdfDocument(data) as pdf:
+        sheet = pdf[number - 1]
+        longest = max(sheet.get_size())
+        if longest <= 0:
+            raise UnreadableFile("the PDF has an empty page")
+        photo = sheet.render(scale=min(DPI / 72, MAX_SIDE / longest)).to_pil().convert("RGB")
+        return np.array(photo, dtype=np.uint8)
 
 
 def _photo(data: bytes) -> Image:

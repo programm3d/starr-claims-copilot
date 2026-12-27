@@ -1,5 +1,6 @@
 """Finds fields in the OCR words by their printed labels and their position. No LLM."""
 
+import math
 import re
 from collections.abc import Iterator
 from dataclasses import dataclass
@@ -297,7 +298,7 @@ def _only_labels(row: _Row) -> bool:
 def _cell_under(row: _Row, left: float, right: float) -> tuple[int, int] | None:
     """The cell that starts closest to where the label starts."""
     cells = [(abs(row.span(a, b)[0] - left), a, b) for a, b, _ in row.cells()]
-    gap, start, end = min(cells)
+    gap, start, end = min(cells, default=(math.inf, 0, 0))
     return (start, end) if gap < max(right - left, 60) else None
 
 

@@ -425,3 +425,10 @@ def test_a_room_is_known_by_its_form() -> None:
     assert field("room", DocType.BILL, "Stay:", "ICU @ Rs 14,000/day x 4") == (
         "ICU @ Rs 14,000/day x 4"
     )
+
+
+def test_a_line_without_text_is_passed_over() -> None:
+    blank = [Word("", Box(100, 100, 180, 120), 0.9, 0)]
+    dated = [Word("12-10-2026", Box(100, 140, 260, 160), 0.9, 1)]
+    found = labels.read("p", PageText((*blank, *dated), 0, 0.0), DocType.DISCHARGE)
+    assert not found.fields

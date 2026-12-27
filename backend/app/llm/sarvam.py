@@ -8,7 +8,7 @@ import urllib.error
 import urllib.request
 from typing import Any
 
-from app.llm.base import LabelledImage, LlmError, Reply, ResidencyError
+from app.llm.base import LabelledImage, LlmError, Reply, ResidencyError, read_answer
 from app.llm.cost import cost_inr
 from app.settings import Settings
 
@@ -124,14 +124,8 @@ class SarvamLlm:
             raise LlmError("the reply has an unknown format") from exc
         if stop != "stop":
             raise LlmError(f"stopped early: {stop}")
-        try:
-            data = json.loads(text or "")
-        except (ValueError, TypeError) as exc:
-            raise LlmError("the answer is not JSON") from exc
-        if not isinstance(data, dict):
-            raise LlmError("the answer is not a JSON object")
         return Reply(
-            data=data,
+            data=read_answer(text),
             model_id=self._settings.llm_model,
             input_tokens=tokens_in,
             output_tokens=tokens_out,

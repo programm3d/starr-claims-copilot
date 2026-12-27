@@ -7,7 +7,7 @@ import boto3
 from botocore.config import Config
 from botocore.exceptions import BotoCoreError, ClientError
 
-from app.llm.base import LabelledImage, Llm, LlmError, Reply, ResidencyError
+from app.llm.base import LabelledImage, Llm, LlmError, Reply, ResidencyError, read_answer
 from app.llm.cost import cost_inr
 from app.settings import INDIA_REGIONS, Settings
 
@@ -81,15 +81,9 @@ class BedrockLlm:
         if response["stopReason"] != "end_turn":
             raise LlmError(f"stopped early: {response['stopReason']}")
         blocks = response["output"]["message"]["content"]
-        try:
-            data = json.loads("".join(block.get("text", "") for block in blocks))
-        except json.JSONDecodeError as exc:
-            raise LlmError("the answer is not JSON") from exc
-        if not isinstance(data, dict):
-            raise LlmError("the answer is not a JSON object")
         usage = response["usage"]
         return Reply(
-            data=data,
+            data=read_answer("".join(block.get("text", "") for block in blocks)),
             model_id=self._settings.llm_model,
             input_tokens=usage["inputTokens"],
             output_tokens=usage["outputTokens"],

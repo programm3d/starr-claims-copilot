@@ -38,7 +38,7 @@ def entry(page: str, **values: Any) -> dict[str, Any]:
 def test_reads_pages_by_label() -> None:
     lines = [{"description": "Gloves", "amount": "250.00"}]
     llm = Scripted({"pages": [entry("P2", name="Asha Rao", lines=lines), entry("P1", type="id")]})
-    found, _ = vision.read(llm, [("a", PAGE, 0, 0.0), ("b", PAGE, 1, 0.0)])
+    found, _ = vision.read(llm, [("a", lambda: PAGE, 0, 0.0), ("b", lambda: PAGE, 1, 0.0)])
     assert found["a"].doc_type is DocType.ID
     assert found["b"].fields["name"].text == "Asha Rao"
     assert found["b"].lines[0].amount.text == "250.00"
@@ -54,20 +54,20 @@ def test_tilted_pages_are_straightened() -> None:
     tilt = find_tilt(tilted)
     assert tilt == 1.5
     llm = Scripted({"pages": [entry("P1")]})
-    vision.read(llm, [("a", tilted, 0, tilt)])
+    vision.read(llm, [("a", lambda: tilted, 0, tilt)])
     sent = Pillow.open(io.BytesIO(llm.calls[0][0].jpeg))
     assert find_tilt(np.asarray(sent, dtype=np.uint8)) == 0
 
 
 def test_unknown_and_repeated_pages_are_ignored() -> None:
     answer = {"pages": [entry("P1", name="A B"), entry("P1", name="C D"), entry("P9")]}
-    found, _ = vision.read(Scripted(answer), [("a", PAGE, 0, 0.0)])
+    found, _ = vision.read(Scripted(answer), [("a", lambda: PAGE, 0, 0.0)])
     assert {k: v.fields["name"].text for k, v in found.items()} == {"a": "A B"}
 
 
 def test_long_claims_take_several_calls() -> None:
     llm = Scripted(*[{"pages": [entry("P1")]}] * 3)
-    found, replies = vision.read(llm, [(str(n), PAGE, 0, 0.0) for n in range(12)])
+    found, replies = vision.read(llm, [(str(n), lambda: PAGE, 0, 0.0) for n in range(12)])
     assert sorted(len(call) for call in llm.calls) == [2, 5, 5]
     assert found.keys() == {"0", "5", "10"}
     assert len(replies) == 3
@@ -85,7 +85,7 @@ def test_long_claims_take_several_calls() -> None:
 )
 def test_answers_that_break_the_schema(answer: dict[str, Any]) -> None:
     with pytest.raises(LlmError):
-        vision.read(Scripted(answer), [("a", PAGE, 0, 0.0)])
+        vision.read(Scripted(answer), [("a", lambda: PAGE, 0, 0.0)])
 
 
 def test_schema_stays_within_the_service_limits() -> None:
@@ -112,7 +112,7 @@ def test_prompt_treats_pages_as_data() -> None:
 
 
 def test_without_an_llm_or_when_it_fails_the_claim_still_goes_on() -> None:
-    pages = [PageInput("a", PAGE, PageText((), 0, 0))]
+    pages = [PageInput("a", lambda: PAGE, PageText((), 0, 0))]
     off = extract("STH2400074", pages, None)
     assert off.llm_error is None
     assert off.cost_inr == 0
@@ -124,7 +124,9 @@ def test_without_an_llm_or_when_it_fails_the_claim_still_goes_on() -> None:
 
 def test_a_page_ocr_cannot_sort_takes_the_llm_type() -> None:
     answer = {"pages": [entry("P1", type="discharge", diagnosis="Dengue fever (A90)")]}
-    found = extract("STH2400074", [PageInput("a", PAGE, PageText((), 0, 0))], Scripted(answer))
+    found = extract(
+        "STH2400074", [PageInput("a", lambda: PAGE, PageText((), 0, 0))], Scripted(answer)
+    )
     assert found.result.doc_types == {"a": DocType.DISCHARGE}
     assert found.result.diagnosis == "Dengue fever"
     assert found.cost_inr == Decimal("1.5")
@@ -137,7 +139,7 @@ def test_an_unfamiliar_item_gets_a_suggested_type() -> None:
     ]
     page = {"pages": [entry("P1", lines=lines, printed_total="1,000.00")]}
     sorted_as = {"items": [{"item": "N1", "category": "nursing"}]}
-    pages = [PageInput("a", PAGE, PageText((), 0, 0))]
+    pages = [PageInput("a", lambda: PAGE, PageText((), 0, 0))]
 
     done = extract("STH2400074", pages, Scripted(page, sorted_as))
     kinds = {x.description: (x.category.value, x.suggested) for x in done.result.lines}

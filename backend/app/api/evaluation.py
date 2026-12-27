@@ -9,6 +9,7 @@ from pydantic import BaseModel, Field, StringConstraints
 from sqlalchemy import Engine, select
 from sqlalchemy.orm import Session
 
+from app.api.guard import MAX_FILES
 from app.db.models import (
     AdjudicationRow,
     ClaimSource,
@@ -17,12 +18,10 @@ from app.db.models import (
     RunStatus,
 )
 from app.db.session import get_engine
-from app.intake import start_run
+from app.intake import NotYours, start_run
 from app.jobs.pipeline import OUTPUTS
 from app.settings import Settings, get_settings
 from app.workbench import claim_type
-
-MAX_FILES = 40
 
 Text = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=200)]
 
@@ -52,14 +51,18 @@ def receive(
     body: ClaimIn, engine: Db, settings: Annotated[Settings, Depends(get_settings)]
 ) -> Accepted:
     with Session(engine) as session, session.begin():
-        run_id = start_run(
-            session,
-            external_id=body.claim_id,
-            policy_number=body.policy_number.upper(),
-            urls=body.files,
-            network=body.network,
-            source=ClaimSource.EVAL,
-        )
+        try:
+            run_id = start_run(
+                session,
+                external_id=body.claim_id,
+                policy_number=body.policy_number.upper(),
+                urls=body.files,
+                network=body.network,
+                source=ClaimSource.EVAL,
+            )
+        except NotYours:
+            message = "This number belongs to a claim that an officer added."
+            raise HTTPException(409, message) from None
     base = settings.public_base_url.rstrip("/")
     return Accepted(status_url=f"{base}/api/eval/claims/{run_id}/status")
 

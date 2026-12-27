@@ -15,6 +15,19 @@ Shipped to the live site on **25 Dec 2026**. Applies to admissions from **1 Jan 
 
 Evals, before and after: change request cases 3/15 and 15/15; gold 20/20 and 20/20.
 
+## Hardening
+
+Found by attacking a local copy. Rules, amounts and the test hook's format have not changed.
+
+- The test hook can no longer change a claim that an officer uploaded.
+- Password guessing is limited, and very large requests are refused before they are read.
+- Damaged, tiny or extremely narrow images no longer cost a claim its good pages.
+- Slow file servers are cut off on time and do not hold up other claims.
+- Long claims need much less memory: four with 120 pages each took 0.8 GB instead of 3 GB.
+- Hidden characters, a missing page image, a full disk and a stopped database get a clear answer instead of a server error.
+- Amounts of ₹10 crore or more are treated as misread.
+- Browsers are told to use HTTPS only.
+
 ## New look for the workbench
 
 - All screens have one design: a new sign-in page, the payable amount first on a claim with a bar for the share of the bill, clearer flags and states, and drawn icons instead of text symbols. What the screens do has not changed.

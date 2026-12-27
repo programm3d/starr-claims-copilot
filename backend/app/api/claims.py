@@ -11,6 +11,7 @@ from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from app import workbench
+from app.api.guard import MAX_FILES
 from app.api.sessions import Config, Db, Officer
 from app.audit.log import record, user
 from app.db.models import (
@@ -31,7 +32,6 @@ from app.jobs import decision as rules
 from app.jobs.facts import Facts
 from app.storage import Storage
 
-MAX_FILES = 40
 VIEW_AGAIN_AFTER = timedelta(hours=1)
 """The page reloads itself while a claim is processed. That is one view, not fifty."""
 
@@ -102,7 +102,8 @@ def upload(
         if len(data) > MAX_FILE_BYTES:
             raise HTTPException(422, f"{name} is larger than {MAX_FILE_BYTES // 2**20} MB.")
         try:
-            stored.append(StoredFile(files_store.put(data), name, sniff(data)))
+            mime = sniff(data)  # first, so that only files we can use are kept
+            stored.append(StoredFile(files_store.put(data), name, mime))
         except UnreadableFile as exc:
             raise HTTPException(422, f"{name} cannot be used: {exc}.") from exc
     claim_id = receive_upload(
@@ -241,8 +242,12 @@ def page_image(page_id: UUID, session: Tx, _officer: Officer, files_store: Files
     page = session.get(Page, page_id)
     if page is None:
         raise HTTPException(404, "There is no such page.")
+    try:
+        image = files_store.get(page.image_key)
+    except FileNotFoundError:
+        raise HTTPException(404, "The image of this page is missing.") from None
     return Response(
-        files_store.get(page.image_key),
+        image,
         media_type="image/jpeg",
         headers={"Cache-Control": "private, max-age=3600", "X-Content-Type-Options": "nosniff"},
     )

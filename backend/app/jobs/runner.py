@@ -92,7 +92,7 @@ class Runner:
                 "job %s step %s claim %s attempt %s failed: %s",
                 job.id, job.step, job.claim_id, job.attempt, type(exc).__name__,
             )  # fmt: skip
-            error = f"{type(exc).__name__}: {exc}"[:500]
+            error = f"{type(exc).__name__}: {exc}"[:500].replace("\0", "")
             if isinstance(exc, PermanentError) or job.attempt >= job.max_attempts:
                 self._give_up(job, error)
             else:

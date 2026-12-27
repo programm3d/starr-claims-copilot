@@ -53,7 +53,7 @@ const MONEY = new Set(["total_billed", "printed_total", "sum_insured"]);
 
 export function fieldValue(field: Field): string {
   const value = field.value ?? field.text ?? "";
-  if (/^\d{4}-\d\d-\d\d$/.test(value)) return date(value);
+  if (/^\d{4}-\d\d-\d\d$/.test(value) && !Number.isNaN(Date.parse(value))) return date(value);
   if (MONEY.has(field.name) && value !== "" && !Number.isNaN(Number(value))) return money(value);
   return value;
 }

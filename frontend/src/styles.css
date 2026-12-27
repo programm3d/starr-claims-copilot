@@ -1076,3 +1076,9 @@ thead th {
     padding: 1.15rem;
   }
 }
+
+.crash {
+  max-width: 32rem;
+  margin: 15vh auto;
+  padding: 0 1rem;
+}

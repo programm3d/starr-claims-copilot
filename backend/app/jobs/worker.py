@@ -14,6 +14,7 @@ from sqlalchemy.orm import Session
 
 from app.db.models import WorkerHeartbeat
 from app.db.session import get_engine
+from app.jobs.pipeline import DOWNLOAD
 from app.jobs.runner import Runner
 from app.jobs.steps import build_steps
 from app.settings import get_settings
@@ -22,6 +23,7 @@ log = logging.getLogger(__name__)
 HEARTBEAT = Path("/tmp/worker-heartbeat")  # noqa: S108  read by the container health check
 HEARTBEAT_SECONDS = 5.0
 IDLE_SECONDS = 0.5
+DOWNLOAD_THREADS = 4
 
 
 def beat(engine: Engine, name: str, heartbeat: Path) -> bool:
@@ -66,11 +68,14 @@ def main() -> None:
     signal.signal(signal.SIGINT, _stop)
 
     engine = get_engine()
-    runner = Runner(engine, build_steps(engine))
+    steps = dict(build_steps(engine))
+    # Downloads have their own threads, so slow file servers cannot stop the rest of the work.
+    downloads = Runner(engine, {DOWNLOAD: steps.pop(DOWNLOAD)})
+    runners = [Runner(engine, steps)] * settings.worker_threads + [downloads] * DOWNLOAD_THREADS
     # Daemon threads: a job cut short by shutdown is picked up again when its lease ends.
     threads = [
         threading.Thread(target=work, args=(runner, stop), name=f"work-{i}", daemon=True)
-        for i in range(settings.worker_threads)
+        for i, runner in enumerate(runners)
     ]
     for thread in threads:
         thread.start()

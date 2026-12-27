@@ -128,3 +128,10 @@ def test_other_print_styles() -> None:
     assert parse.diagnosis("Kidney Stones") == "Kidney Stones", "a normal way to print it"
     for sign in ("₹ 2 , 7 7 0", "\N{CJK UNIFIED IDEOGRAPH-5929} 2 , 7 7 0"):
         assert parse.amount(sign) == 2770
+
+
+def test_absurd_numbers_are_not_values() -> None:
+    assert parse.amount("99,999,999.99") == Decimal("99999999.99")
+    assert parse.amount("100000000") is None
+    assert parse.amount("9" * 25) is None
+    assert parse.rooms("Single room @ Rs 5,000/day x 99999") is None

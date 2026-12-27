@@ -11,7 +11,7 @@ from dataclasses import dataclass
 from datetime import date
 from decimal import Decimal
 from functools import partial
-from time import sleep
+from time import monotonic, sleep
 from typing import Any
 from uuid import UUID
 
@@ -37,17 +37,18 @@ from app.db.models import (
 from app.extraction import items, ocr, parse, vision
 from app.extraction.classify import classify
 from app.extraction.extract import Extracted, PageInput, extract
-from app.extraction.files import Image, UnreadableFile, render, sniff, to_jpeg
+from app.extraction.files import Image, UnreadableFile, page_count, sniff, to_jpeg
+from app.extraction.files import page as page_image
 from app.extraction.reconcile import Value
 from app.jobs import decision
 from app.jobs.explain import explain
 from app.jobs.facts import Facts, PolicySource, PolicyUsed, Problem
-from app.jobs.fetch import Blocked, Unreachable, fetch, file_name
+from app.jobs.fetch import SECONDS, Blocked, Unreachable, fetch, file_name
 from app.jobs.queue import LeasedJob, enqueue
 from app.jobs.runner import Done, Step
 from app.llm.base import Llm
 from app.rules.ruleset import latest_ruleset
-from app.storage import Storage
+from app.storage import Storage, StorageFull
 
 log = logging.getLogger(__name__)
 
@@ -57,6 +58,10 @@ POLICY, DECIDE, RECHECK, EXPLAIN = "policy_lookup", "decide", "recheck", "explai
 DOWNLOADS_AT_ONCE = 5
 DOWNLOAD_PAUSES = (1.0, 3.0)
 """Waits between tries, so three tries for each file."""
+DOWNLOAD_SECONDS = 240.0
+"""For all files of a claim together. Forty slow servers must not hold a thread for an hour."""
+READING_SECONDS = 1800.0
+"""OCR reads one page at a time for all claims, so a long claim among others can take a while."""
 POLICY_SECONDS = 90.0
 MAX_PAGES = 100
 OUTPUTS = ("patient_name", "admission_date", "discharge_date", "diagnosis", "total_billed")
@@ -75,8 +80,8 @@ class Pipeline:
     def steps(self) -> dict[str, Step]:
         return {
             DOWNLOAD: Step(self.download, _failed),
-            CLASSIFY: Step(self.classify, _unread),
-            EXTRACT: Step(self.extract, _unread),
+            CLASSIFY: Step(self.classify, _unread, READING_SECONDS),
+            EXTRACT: Step(self.extract, _unread, READING_SECONDS),
             POLICY: Step(self.policy_lookup, _no_policy),
             DECIDE: Step(self.decide, decision.give_up),
             RECHECK: Step(self.recheck),
@@ -85,8 +90,9 @@ class Pipeline:
 
     def download(self, job: LeasedJob) -> Done:
         urls = self._start(job).file_urls
+        get = partial(self._download_one, give_up_at=monotonic() + DOWNLOAD_SECONDS)
         with ThreadPoolExecutor(DOWNLOADS_AT_ONCE) as pool:
-            files = list(pool.map(self._download_one, urls))
+            files = list(pool.map(get, urls))
 
         def save(session: Session) -> None:
             run = _run(session, job)
@@ -112,13 +118,20 @@ class Pipeline:
 
         return Done(save)
 
-    def _download_one(self, url: str) -> tuple[str, str] | Problem:
+    def _download_one(self, url: str, give_up_at: float) -> tuple[str, str] | Problem:
         for pause in (*self.pauses, None):
+            left = give_up_at - monotonic()
             try:
-                data = fetch(url, allow_private=self.allow_private_downloads)
-                return self.storage.put(data), sniff(data)
+                if left <= 0:
+                    raise Blocked("the files of this claim took too long")
+                private = self.allow_private_downloads
+                data = fetch(url, allow_private=private, seconds=min(SECONDS, left))
+                mime = sniff(data)  # first, so that only files we can use are kept
+                return self.storage.put(data), mime
             except UnreadableFile as exc:
                 return Problem(code="file_unreadable", message=f"could not be read: {exc}.")
+            except StorageFull as exc:
+                return Problem(code="file_unreachable", message=f"could not be kept: {exc}.")
             except Unreachable as exc:
                 if pause is None or isinstance(exc, Blocked):
                     return Problem(
@@ -133,34 +146,49 @@ class Pipeline:
         pages: list[Page] = []
         problems = []
         for document in self._documents(job):
+            data = self.storage.get(document.storage_key)
+            damaged = partial(_unreadable, document.position)
             try:
-                rendered = render(self.storage.get(document.storage_key))
+                count = page_count(data)
             except UnreadableFile as exc:
-                problem = Problem(code="file_unreadable", message=f"could not be read: {exc}.")
-                problems.append(_numbered(problem, document.position))
+                problems.append(damaged(exc))
                 continue
-            for sheet in rendered:
+            for number in range(1, count + 1):
                 if len(pages) == MAX_PAGES:
-                    problems.append(
-                        Problem(code="too_many_pages", message=f"Only {MAX_PAGES} pages were read.")
-                    )
                     break
-                text = ocr.read(sheet.image)
+                try:
+                    image = page_image(data, number)
+                except UnreadableFile as exc:  # the other pages may still be fine
+                    problems.append(damaged(exc))
+                    continue
+                try:
+                    text = ocr.read(image)
+                except Exception as exc:
+                    if job.attempt < job.max_attempts:
+                        raise
+                    # It is this page, not a passing problem. The other pages may still be fine.
+                    reason = f"page {number} broke the reader: {type(exc).__name__}"
+                    problems.append(damaged(UnreadableFile(reason)))
+                    continue
                 pages.append(
                     Page(
                         document_id=document.id,
-                        page_no=sheet.page_no,
+                        page_no=number,
                         doc_type=classify(text.text),
-                        width=sheet.image.shape[1],
-                        height=sheet.image.shape[0],
-                        image_key=self.storage.put(to_jpeg(sheet.image)),
+                        width=image.shape[1],
+                        height=image.shape[0],
+                        image_key=self.storage.put(to_jpeg(image)),
                         ocr_words=[[w.text, list(w.box), w.confidence, w.line] for w in text.words],
                         quarter_turns=text.quarter_turns,
                         tilt=text.tilt,
                     )
                 )
-            if len(pages) == MAX_PAGES and problems and problems[-1].code == "too_many_pages":
-                break
+            else:
+                continue
+            problems.append(
+                Problem(code="too_many_pages", message=f"Only {MAX_PAGES} pages were read.")
+            )
+            break
 
         def save(session: Session) -> None:
             run = _run(session, job)
@@ -184,15 +212,15 @@ class Pipeline:
                 .where(Document.run_id == job.run_id)
                 .order_by(Document.position, Page.page_no)
             ).all()
-        images: dict[UUID, dict[int, Image]] = {}
         for page, document in rows:
-            if document.id not in images:
-                rendered = render(self.storage.get(document.storage_key))
-                images[document.id] = {sheet.page_no: sheet.image for sheet in rendered}
-            image = images[document.id][page.page_no]
-            inputs.append(PageInput(str(page.id), image, _page_text(page)))
+            # Loaded when it is needed and then dropped: a hundred pages do not fit in memory.
+            load = partial(self._page_image, document.storage_key, page.page_no)
+            inputs.append(PageInput(str(page.id), load, _page_text(page)))
         done = extract(policy_number, inputs, self.llm)
         return Done(partial(_save_extraction, job=job, done=done), done.cost_inr)
+
+    def _page_image(self, key: str, number: int) -> Image:
+        return page_image(self.storage.get(key), number)
 
     def policy_lookup(self, job: LeasedJob) -> Done:
         number = self._start(job).policy_number
@@ -268,6 +296,11 @@ def _next(session: Session, step: str, job: LeasedJob) -> None:
 
 def _add_problem(run: Run, problem: Problem) -> None:
     run.problems = [*run.problems, problem.model_dump(mode="json")]
+
+
+def _unreadable(position: int, exc: UnreadableFile) -> Problem:
+    problem = Problem(code="file_unreadable", message=f"could not be read: {exc}.")
+    return _numbered(problem, position)
 
 
 def _numbered(problem: Problem, position: int) -> Problem:

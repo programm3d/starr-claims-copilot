@@ -11,6 +11,7 @@
 		X-Content-Type-Options nosniff
 		X-Frame-Options DENY
 		Referrer-Policy no-referrer
+		Strict-Transport-Security "max-age=2592000"
 		-Server
 	}
 

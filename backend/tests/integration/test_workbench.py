@@ -3,6 +3,7 @@
 import threading
 from collections.abc import Iterator
 from decimal import Decimal
+from pathlib import Path
 from typing import Any
 
 import pytest
@@ -12,6 +13,7 @@ from sqlalchemy.orm import Session
 
 from app.api.claims import storage
 from app.db.models import AuditEvent, Claim, ClaimStatus, Role, Run
+from app.storage import Storage
 from app.users import make_token, read_token, set_password, sign_in
 from tests.claims import CLAIMS
 from tests.file_server import picture
@@ -343,3 +345,46 @@ def test_a_file_that_cannot_be_used_is_named(stack: Stack, officer: TestClient) 
     assert "40" in send_files(officer, many, "STH1").json()["error"]["message"]
     with Session(stack.engine) as session:
         assert session.scalar(select(func.count()).select_from(Run)) == 0
+
+
+# Attacks
+
+
+def test_the_test_hook_cannot_change_an_officers_claim(stack: Stack, officer: TestClient) -> None:
+    files = [(name, picture(f"CLM010/{name}")) for name in CLAIMS["CLM010"]["doc_types"]]
+    assert send_files(officer, files, CLAIMS["CLM010"]["policy_number"]).status_code == 201
+    stack.work()
+    before = queue(officer)
+    body = {"claim_id": names(before)[0], "policy_number": "EVIL", "files": ["http://h/a"]}
+    answer = stack.http.post("/api/eval/claims", json=body)
+    assert answer.status_code == 409, answer.text
+    assert queue(officer) == before
+
+
+def test_guessing_passwords_is_stopped(stack: Stack, officer: TestClient) -> None:
+    guess = {"username": "asha", "password": "wrong"}
+    evil = {"X-Forwarded-For": "asha, 6.6.6.6"}
+    answers = [stack.http.post("/api/auth/login", json=guess, headers=evil) for _ in range(21)]
+    assert [a.status_code for a in answers] == [401] * 20 + [429]
+    assert "minutes" in answers[-1].json()["error"]["message"]
+    # Nobody else is locked out, not even from the same account.
+    assert stack.http.post("/api/auth/login", json=guess).status_code == 401
+    assert officer.get("/api/me").status_code == 200
+
+
+def test_hidden_characters_from_an_officer(stack: Stack, officer: TestClient) -> None:
+    page = picture("CLM010/" + next(iter(CLAIMS["CLM010"]["doc_types"])))
+    assert officer.get("/api/claims", params={"q": "\0"}).status_code == 422
+    assert send_files(officer, [("a.png", page)], "A\0B").status_code == 422
+    login_try = {"username": "a\0", "password": "x"}
+    assert stack.http.post("/api/auth/login", json=login_try).status_code == 422
+
+
+def test_a_page_whose_image_is_gone(stack: Stack, officer: TestClient, tmp_path: Path) -> None:
+    stack.result("CLM010")
+    page = case(officer, "CLM010")["pages"][0]["id"]
+    app: Any = stack.http.app
+    app.dependency_overrides[storage] = lambda: Storage(tmp_path / "empty")
+    answer = officer.get(f"/api/pages/{page}/image")
+    assert answer.status_code == 404
+    assert answer.json()["error"]["message"]

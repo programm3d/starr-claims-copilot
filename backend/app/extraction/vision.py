@@ -1,7 +1,7 @@
 """Asks the LLM to read the page images. It copies text; it does not decide or calculate."""
 
 import io
-from collections.abc import Sequence
+from collections.abc import Callable, Sequence
 from concurrent.futures import ThreadPoolExecutor
 from functools import lru_cache
 from pathlib import Path
@@ -21,6 +21,9 @@ PROMPT_VERSION = "extract_v1"
 MAX_SIDE = 1600
 PAGES_PER_CALL = 5  # Sarvam takes 10 MB per request
 CALLS_AT_ONCE = 4
+
+type PageToRead = tuple[str, Callable[[], Image], int, float]
+"""Page ID, how to load its image, quarter turns and tilt."""
 
 
 class _Line(BaseModel):
@@ -53,24 +56,22 @@ def schema() -> dict[str, Any]:
     return closed({"pages": {"type": "array", "items": closed(page)}})
 
 
-def read(
-    llm: Llm, pages: Sequence[tuple[str, Image, int, float]]
-) -> tuple[dict[str, PageReading], list[Reply]]:
-    """`pages` holds page ID, image, quarter turns and tilt. Returns readings by page ID."""
+def read(llm: Llm, pages: Sequence[PageToRead]) -> tuple[dict[str, PageReading], list[Reply]]:
+    """Returns readings by page ID."""
     batches = []
     for start in range(0, len(pages), PAGES_PER_CALL):
         # Short labels: the model does not see our IDs, and cannot return one it was not given.
         some = pages[start : start + PAGES_PER_CALL]
         batches.append({f"P{n}": page for n, page in enumerate(some, 1)})
 
-    def ask(batch: dict[str, tuple[str, Image, int, float]]) -> Reply:
+    def ask(batch: dict[str, PageToRead]) -> Reply:
         return llm.ask(
             system=system_prompt(),
             prompt=f"Copy the values from these {len(batch)} pages.",
             schema=schema(),
             images=tuple(
-                LabelledImage(label, _jpeg(image, turns, tilt))
-                for label, (_, image, turns, tilt) in batch.items()
+                LabelledImage(label, _jpeg(load(), turns, tilt))
+                for label, (_, load, turns, tilt) in batch.items()
             ),
         )
 

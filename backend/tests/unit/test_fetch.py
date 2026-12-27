@@ -1,6 +1,9 @@
 import _socket
 import socket
+import threading
+import time
 from collections.abc import Iterator
+from contextlib import suppress
 from typing import Any
 
 import pytest
@@ -137,3 +140,24 @@ def test_file_name() -> None:
     assert file_name("https://h/a/scan%2001.pdf?token=secret") == "scan 01.pdf"
     assert file_name("https://h/") == "file"
     assert file_name("http://[") == "file"
+    assert file_name("https://h/a%00b%0a.pdf") == "ab.pdf"
+
+
+@pytest.mark.parametrize("start", [b"", b"HTTP/1.1 200 OK\r\nTransfer-Encoding: chunked\r\n\r\n1;"])
+def test_a_server_that_drips_bytes_is_cut_off(start: bytes) -> None:
+    """Each byte starts a socket's own timeout again."""
+    with socket.create_server(("127.0.0.1", 0)) as server:
+
+        def drip() -> None:
+            peer, _ = server.accept()
+            with peer, suppress(OSError):
+                peer.sendall(start or b"HTTP/1.1 200 OK\r\nX: ")
+                for _ in range(100):
+                    peer.sendall(b"a")
+                    time.sleep(0.1)
+
+        threading.Thread(target=drip, daemon=True).start()
+        began = time.monotonic()
+        with pytest.raises(Unreachable):
+            fetch(f"http://127.0.0.1:{server.getsockname()[1]}/a", allow_private=True, seconds=0.5)
+        assert time.monotonic() - began < 3

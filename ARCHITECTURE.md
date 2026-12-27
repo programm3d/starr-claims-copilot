@@ -215,6 +215,7 @@ It answers at once with `{"status_url": "https://host/api/eval/claims/<run>/stat
 - `status` is `queued`, `processing`, `ready` or `failed`. `failed` is only for claims with no readable file. `result` is `null` until `ready`.
 - `result` also has `policy_clauses`, and `lines` with a reason for each. A field that could not be read is `null`.
 - The same request again gives the same address. The same claim number with other files starts a new run.
+- `409` for the number of a claim that an officer uploaded: this address needs no login, so it cannot change those. `413` for a request above 1 MB.
 - For impossible dates, `discharge_date` is admission plus room days, as in the gold claims.
 
 The workbench API is described at `/api/docs`.
@@ -263,8 +264,13 @@ If neither provider works: `LLM_PROVIDER=none` (OCR only). Google lists Gemini F
 
 ## Security
 
-- The test hook must be open, so guard its downloads: `http`/`https` only, resolve the host and block private, loopback, link-local and metadata addresses (re-check on redirect), 25 MB per file, 40 files, 100 pages per claim, PDF/JPEG/PNG by content, 30 s timeout. The connection goes to the address that was checked, so a second DNS answer cannot lead elsewhere. Allow localhost only when `APP_ENV=test`.
+- The test hook must be open, so guard its downloads: `http`/`https` only, resolve the host and block private, loopback, link-local and metadata addresses (re-check on redirect), 25 MB per file, 40 files, 100 pages per claim, PDF/JPEG/PNG by content, 30 s for a file and 4 minutes for all files of a claim, also when a server sends one byte at a time. The connection goes to the address that was checked, so a second DNS answer cannot lead elsewhere. Allow localhost only when `APP_ENV=test`.
 - The workbench needs a login: accounts made with `python -m app.users`, which prints the password once; a signed `httpOnly`, `SameSite=Strict` cookie, `Secure` when the site is on HTTPS. Roles: officer, admin.
+- Wrong passwords: 20 in 5 minutes from one address, then that address waits. Counted by address, because counting by name would let anyone lock an officer out. At most 4 passwords are checked at once, since each check takes 16 MB.
+- A request above 1 MB is refused before it is read. Uploads may be larger, but the login is checked first.
+- Any error while opening a file means "damaged", and very narrow or tiny images are refused. One bad page does not lose the other pages of a claim.
+- Pages are loaded one at a time, so long claims do not fill the memory. Downloads have their own threads, so slow file servers do not hold up claims that are being read.
+- No new files are kept when less than 1 GB of disk is free, because the database is on the same disk.
 - Uploaded files are served only to signed-in users, with `nosniff`. Render page images, never the raw PDF.
 - XML: escape every value going out; parse with `defusedxml`.
 

@@ -3,8 +3,16 @@
 import hashlib
 import os
 import re
+import shutil
 import tempfile
 from pathlib import Path
+
+MIN_FREE_BYTES = 2**30
+"""The database is on the same disk, and it stops when the disk is full."""
+
+
+class StorageFull(OSError):
+    """No room for more files."""
 
 
 class Storage:
@@ -17,6 +25,8 @@ class Storage:
         path = self._path(key)
         if not path.exists():
             path.parent.mkdir(parents=True, exist_ok=True)
+            if shutil.disk_usage(path.parent).free < MIN_FREE_BYTES:
+                raise StorageFull("the server has no room for more files")
             # Written beside its place and then moved, so nobody reads half a file.
             handle, temporary = tempfile.mkstemp(dir=path.parent)
             with os.fdopen(handle, "wb") as file:

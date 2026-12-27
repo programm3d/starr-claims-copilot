@@ -7,9 +7,10 @@ from dataclasses import dataclass, replace
 from pathlib import Path
 from typing import Any
 
+import numpy as np
 import pytest
 from fastapi.testclient import TestClient
-from sqlalchemy import Engine, func, select, update
+from sqlalchemy import Engine, create_engine, func, select, update
 from sqlalchemy.orm import Session
 
 from app.core_adapter.client import CoreClient
@@ -33,8 +34,9 @@ from app.db.models import (
 )
 from app.db.session import get_engine
 from app.extraction import ocr
-from app.jobs import decision
-from app.jobs.pipeline import DECIDE, OUTPUTS, Pipeline
+from app.extraction.files import to_png
+from app.jobs import decision, pipeline
+from app.jobs.pipeline import DECIDE, DOWNLOAD, OUTPUTS, Pipeline
 from app.jobs.runner import Runner
 from app.llm.base import LlmError
 from app.main import create_app
@@ -136,7 +138,7 @@ def stack(engine: Engine, tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> It
     )
     with FileServer() as files, FakeCore(policies=CORE) as core:
         client = CoreClient(core.url, USERNAME, PASSWORD, sleep=lambda _: None)
-        pipeline = Pipeline(
+        steps = Pipeline(
             engine=engine,
             storage=Storage(tmp_path),
             llm=None,
@@ -145,7 +147,7 @@ def stack(engine: Engine, tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> It
             pauses=(0.0, 0.0),
             policy_seconds=2,
         )
-        yield Stack(engine, TestClient(app), files, core, pipeline)
+        yield Stack(engine, TestClient(app), files, core, steps)
 
 
 # The contract
@@ -466,3 +468,72 @@ def test_nothing_is_kept_if_the_decision_breaks_halfway(
         assert session.scalar(select(func.count()).select_from(Document)) == len(
             CLAIMS["CLM010"]["doc_types"]
         )
+
+
+# Attacks
+
+
+def test_a_page_that_breaks_the_reader_does_not_lose_the_others(
+    stack: Stack, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    def fragile(image: Any) -> Any:
+        if image[10, 10].tolist() == [9, 9, 9]:
+            raise RuntimeError("the reader broke")
+        return read(image)
+
+    monkeypatch.setattr(ocr, "read", fragile)
+    evil = stack.pipeline.storage.put(to_png(np.full((20, 30, 3), 9, dtype=np.uint8)))
+    url = stack.send("CLM010")
+    # The first step only, then one more file as if it had been downloaded too.
+    steps = stack.pipeline.steps()
+    assert Runner(stack.engine, {DOWNLOAD: steps[DOWNLOAD]}).run_one()
+    with Session(stack.engine) as session, session.begin():
+        run = session.scalars(select(Run)).one()
+        session.add(
+            Document(
+                run_id=run.id,
+                position=99,
+                original_name="x.png",
+                storage_key=evil,
+                sha256=evil,
+                mime="image/png",
+            )
+        )
+    stack.work()
+    result = stack.status(url)["result"]
+    assert (result["decision"], result["payable_amount"]) == ("query", 44145)
+    assert "file_unreadable" in stack.codes("CLM010")
+
+
+def test_all_downloads_together_have_a_limit(stack: Stack, monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(pipeline, "DOWNLOAD_SECONDS", 0.0)
+    url = stack.send("CLM010")
+    stack.work()
+    assert stack.status(url)["status"] == "failed"
+    assert stack.files.hits.total() == 0
+
+
+@pytest.mark.parametrize(
+    "change", [{"claim_id": "a\0b"}, {"policy_number": "\0"}, {"files": ["http://h/\0"]}]
+)
+def test_a_hidden_character_is_refused(stack: Stack, change: dict[str, Any]) -> None:
+    body = {"claim_id": "A", "policy_number": "P", "files": ["http://h/"], "network": True}
+    answer = stack.http.post("/api/eval/claims", json=body | change)
+    assert answer.status_code == 422
+    assert answer.json()["error"]["message"]
+
+
+def test_a_request_that_is_too_large(stack: Stack) -> None:
+    answer = stack.http.post("/api/eval/claims", content=b" " * (2**20 + 1))
+    assert answer.status_code == 413
+    assert answer.json()["error"]["code"] == "http_413"
+
+
+def test_a_database_that_is_down_is_said_clearly(stack: Stack) -> None:
+    dead = create_engine("postgresql+psycopg://x:x@127.0.0.1:1/x")
+    app: Any = stack.http.app
+    app.dependency_overrides[get_engine] = lambda: dead
+    body = {"claim_id": "A", "policy_number": "P", "files": ["http://h/"], "network": True}
+    answer = stack.http.post("/api/eval/claims", json=body)
+    assert answer.status_code == 503
+    assert "Try again" in answer.json()["error"]["message"]
