@@ -22,6 +22,8 @@
 
 	handle {
 		header Content-Security-Policy "default-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'"
+		# Asks for a newer page each time. Otherwise a browser can show the old site after an update.
+		header Cache-Control no-cache
 		root * /srv
 		try_files {path} /index.html
 		file_server

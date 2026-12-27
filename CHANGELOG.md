@@ -27,6 +27,7 @@ Found by attacking a local copy. Rules, amounts and the test hook's format have 
 - Hidden characters, a missing page image, a full disk and a stopped database get a clear answer instead of a server error.
 - Amounts of ₹10 crore or more are treated as misread.
 - Browsers are told to use HTTPS only.
+- Browsers ask for a newer page each time, so nobody sees the old site after an update.
 
 ## New look for the workbench
 
